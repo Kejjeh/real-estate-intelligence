@@ -79,7 +79,8 @@ def total(*vals):
 
 def build():
     coverage = (DATA / "coverage.js").read_text(encoding="utf-8-sig").strip()
-    ids = {c["id"] for c in json.loads(coverage.split("=", 1)[1].rstrip(";"))["metros"]}
+    metros, _ = json.JSONDecoder().raw_decode(coverage.split("window.Coverage.metros=", 1)[1])
+    ids = {c[0] for c in metros}
     if len(ids) != 387:
         raise ValueError("Review the metro list before rebuilding.")
     tables = list(COLUMNS)
