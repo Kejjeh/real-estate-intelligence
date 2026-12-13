@@ -244,12 +244,12 @@ function render(root,ctx) {
   section('Debt, partner exit and conversion',fields(terms)+'<p class="small muted">Conversion and buyout years count from purchase. Zero disables each. A conversion adds rent on the last unit and increases tax and insurance by 15% and 25%. A refinance resets the original term at the specified year if the note drops at least one point and LTV is at most 80% for residents or 75% for investors. Available reserves earn zero and return at sale.</p>')+
   (!buyTab?section('Delay the purchase',fields(delays)+'<p class="muted small">Use zero for immediate purchase. A positive wait changes the rate to the delayed note. Both strategies invest identically until purchase.</p>'):'')+
   section('Tax sensitivity · simplified federal assumptions',fields(taxes)+'<p class="small muted">Check Tax illustration above to turn on the after-tax scenario. Annual positive rental income is taxed after allocated operating costs, interest and straight-line building depreciation over 27.5 years. Each eligible owner may exclude gains on the occupied share after two of the last five years. Depreciation gain is taxed separately. Positive fund gains are taxed at exit.</p><p class="small muted">The state overlay adds one rate to federal estimates. Enter the applicable rate after checking local rules. This does not reproduce state conformity, mid-month timing, passive loss carryforwards, dividends, mixed holding periods, nonqualified use, buyout basis changes or individual eligibility. No tax filing estimate is implied.</p>')+
-  '<div class="row"><button type="button" data-op="reset">Reset</button><button type="button" data-op="save">Save in browser</button><button type="button" data-op="load">Restore saved</button><button type="button" data-op="clear">Forget saved</button><button type="button" data-op="csv">Annual CSV</button><button type="button" data-op="xlsx">Annual Excel</button></div><div class="small muted" role="status"></div></form>';
+  '<div class="row"><button type="button" data-op="reset">Reset</button><button type="button" data-op="save">Save in browser</button><button type="button" data-op="load">Restore saved</button><button type="button" data-op="clear">Forget saved</button><button type="button" data-op="csv">Annual CSV</button><button type="button" data-op="xlsx">Annual Excel</button><button type="button" data-op="report">Investment report ↗</button></div><div class="small muted" role="status"></div></form>';
  root.innerHTML='<div class="stack">'+form+'<div class="stack" data-finres></div>'+source+'</div>';
  const f=root.querySelector('form'),res=root.querySelector('[data-finres]'),msg=f.querySelector('[role=status]');
  function update(){
   const ok=f.checkValidity()&&f.elements.namedItem('wait').valueAsNumber<f.elements.namedItem('years').valueAsNumber;
-  f.querySelectorAll('[data-op=csv],[data-op=xlsx],[data-op=save]').forEach(b=>b.disabled=!ok);
+  f.querySelectorAll('[data-op=csv],[data-op=xlsx],[data-op=save],[data-op=report]').forEach(b=>b.disabled=!ok);
   if(!ok){res.innerHTML='<div class="notice">Complete all numeric fields within their stated ranges and set wait shorter than the horizon.</div>';return}
   for(const el of f.elements)if(el.name)x[el.name]=el.type==='checkbox'?el.checked:el.valueAsNumber;
   drafts.set(id,x);
@@ -268,6 +268,7 @@ function render(root,ctx) {
  f.onclick=e=>{
   const op=e.target.dataset.op;if(!op)return;
   msg.textContent='';
+  if(op==='report'){global.Briefing?.choose('finance');ctx.go('report',c.id,inv);return}
   if(op==='reset'){reload(orig);return}
   if(op==='csv'||op==='xlsx'){
    const rows=run(x).years,cols=Object.keys(rows[0]);
@@ -284,6 +285,6 @@ function render(root,ctx) {
  };
  update();
 }
-global.Finance={defaults,run,solve,render,pay,mip};
+global.Finance={selected:(id,inv)=>drafts.get(id+"-"+!!inv),defaults,run,solve,render,pay,mip};
 })(typeof window==='undefined'?globalThis:window);
 

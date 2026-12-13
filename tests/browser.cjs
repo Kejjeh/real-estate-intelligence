@@ -16,8 +16,9 @@ const types = {
   '.geojson': 'application/geo+json', '.csv': 'text/csv', '.svg': 'image/svg+xml',
   '.png': 'image/png', '.woff2': 'font/woff2', '.ico': 'image/x-icon'
 };
-const tabs = ['overview', 'cities', 'map', 'landlord', 'buy', 'property',
-  'backtest', 'risk', 'clusters', 'lab', 'data', 'methods'];
+const tabs = ['overview', 'analyst', 'cities', 'map', 'areas', 'draft', 'replay',
+  'partners', 'deals', 'landlord', 'buy', 'property', 'building', 'report',
+  'backtest', 'risk', 'clusters', 'lab', 'validation', 'data', 'methods'];
 
 async function serve(req, res) {
   try {
@@ -61,16 +62,19 @@ async function checkPage(page, tab, width, report) {
   await page.waitForURL(url => url.hash.split('/')[0] === '#' + tab);
   await page.locator('h1:visible').first().waitFor();
   await page.locator('#content').waitFor();
-  await page.waitForFunction(() => document.getElementById('content')?.innerText.trim().length > 30);
+  // Playwright CSS locators pierce the game's open shadow root. A text read on
+  // the host alone can be empty even when the game is fully interactive.
+  if (tab === 'draft') await page.locator('#content #title').waitFor();
+  else await page.waitForFunction(() => document.getElementById('content')?.innerText.trim().length > 30);
   assert.ok((await page.locator('h1:visible').first().innerText()).trim(), 'Missing heading for ' + tab);
   await checkLayout(page, tab, width).catch(err => report(err.message));
-  return page.locator('#content').innerText();
+  return page.locator(tab === 'draft' ? '#content #title' : '#content').innerText();
 }
 
 async function checkDownload(page, ext) {
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    page.locator('[data-export="' + ext + '"]:visible').first().click()
+    page.locator(ext === 'pdf' ? '#makePdf' : '[data-export="' + ext + '"]:visible').first().click()
   ]);
   assert.equal(path.extname(download.suggestedFilename()).toLowerCase(), '.' + ext);
   assert.equal(await download.failure(), null);
@@ -81,6 +85,9 @@ async function checkDownload(page, ext) {
     const lines = body.toString('utf8').trim().split(/\r?\n/);
     assert.ok(lines.length >= 3 && lines[0].includes(','), 'Missing Cities CSV header or rows');
     assert.match(body.toString('utf8'), /Cleveland|Pittsburgh|Milwaukee|Buffalo/i);
+  } else if (ext === 'pdf') {
+    assert.equal(body.subarray(0, 4).toString('ascii'), '%PDF', 'Missing PDF signature');
+    assert.ok(body.includes(Buffer.from('%%EOF')), 'Missing PDF trailer');
   } else {
     assert.equal(body.readUInt32LE(0), 0x04034b50, 'Missing ZIP signature');
     for (const part of ['[Content_Types].xml', 'xl/workbook.xml', 'xl/worksheets/sheet1.xml']) {
@@ -118,6 +125,65 @@ async function checkBacktest(page) {
   await length.selectOption('10');
   assert.equal(await page.locator('#bt-year option').count(), 16, 'Wrong 10-year cohort count');
   assert.ok(await page.locator('#bt-scenario').isEnabled());
+}
+
+async function checkStudio(page, tab, width) {
+  const content = page.locator('#content');
+  switch (tab) {
+    case 'analyst': {
+      const prompt = content.locator('input[aria-label="Investment question"]');
+      await content.locator('[data-clear]').click();
+      assert.equal(await prompt.inputValue(), '');
+      await content.locator('[data-question="1"]').click();
+      assert.ok((await prompt.inputValue()).trim(), 'Suggested question was not applied');
+      break;
+    }
+    case 'areas':
+      await content.locator('#dt-select').waitFor();
+      assert.ok(await content.locator('#dt-select option').count() > 1, 'Neighborhood selector empty');
+      break;
+    case 'draft': {
+      const title = content.locator('#title');
+      const opening = await title.innerText();
+      await content.locator('#next').click();
+      await content.locator('#chart').waitFor();
+      assert.notEqual(await title.innerText(), opening, 'Draft did not advance');
+      await checkLayout(page, 'draft reveal', width);
+      break;
+    }
+    case 'replay': {
+      await content.locator('[data-era="2006"]').click();
+      const banner = content.locator('.tm-banner');
+      const start = await banner.innerText();
+      await content.locator('[data-act="buy"]').click();
+      assert.notEqual(await banner.innerText(), start, 'Historical replay did not advance');
+      await checkLayout(page, 'replay after purchase', width);
+      break;
+    }
+    case 'deals': {
+      await content.locator('#dr-q').fill('Pittsburgh');
+      assert.equal(await content.locator('#dr-list tbody tr').count(), 1);
+      await content.locator('[data-dr="score-4"]').click();
+      await content.locator('[data-dr="score-2"]').click();
+      const scores = await content.locator('#dr-vote').innerText();
+      assert.match(scores, /4\s*\/\s*5/);
+      assert.match(scores, /2\s*\/\s*5/);
+      await content.locator('#feed').click();
+      await page.waitForFunction(() => document.querySelector('#dealbody')?.innerText.trim().length > 30);
+      assert.equal(await content.locator('#dr-q').count(), 0, 'Pilot did not replace the deal table');
+      await checkLayout(page, 'Milwaukee pilot', width);
+      break;
+    }
+    case 'building':
+      await content.locator('#bx-count').selectOption('3');
+      assert.equal(await content.locator('#bx-rows [data-month]').count(), 3);
+      await checkLayout(page, 'three-unit building', width);
+      break;
+    case 'report':
+      await checkDownload(page, 'pdf');
+      break;
+    // Partners and Validation use the common navigation and layout checks.
+  }
 }
 
 async function followTab(page, tab, phone) {
@@ -167,6 +233,7 @@ async function exercise(browser, origin, viewport, phone, errors) {
         }
         if (tab === 'property') await checkProperty(page, viewport.width);
         if (tab === 'backtest') await checkBacktest(page);
+        await checkStudio(page, tab, viewport.width);
         console.log('Checked ' + viewport.width + 'px ' + tab);
       } catch (err) {
         report(err.stack || err.message);
@@ -193,7 +260,7 @@ async function main() {
     await exercise(browser, origin, { width: 1440, height: 960 }, false, errors);
     await exercise(browser, origin, { width: 390, height: 844 }, true, errors);
     if (errors.length) throw Error(errors.length + ' browser test failure(s)\n' + errors.join('\n\n'));
-    console.log('Chromium passed all 12 tabs at both sizes, exports, watchlist and backtest controls.');
+    console.log('Chromium passed all ' + tabs.length + ' tabs at both sizes, game controls, deal review, CSV, Excel and PDF exports.');
   } finally {
     server.close();
     server.closeAllConnections();

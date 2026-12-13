@@ -120,6 +120,7 @@ function underwriting(F,x,target){
  return {base,limits,stress,stressLimits};
 }
 const drafts=new Map();
+let selected=null;
 function render(root,ctx){
  const F=window.Finance, city=ctx.city, inv=!!ctx.inv, key=city.n+'|'+inv;
  const init=()=>{
@@ -198,7 +199,7 @@ function render(root,ctx){
  const checks={};
  function update(){
    const error=valid();
-   if(error){last=null;find('results').innerHTML='<div class="notice">'+esc(error)+'</div>';find('neighbors').hidden=true;return}
+   if(error){last=null;selected=null;find('results').innerHTML='<div class="notice">'+esc(error)+'</div>';find('neighbors').hidden=true;return}
    const x=F.defaults(city,inv);
    for(const k of Object.keys(x))if(k in d)x[k]=d[k];
    const rents=Array.from({length:d.units},(_,i)=>d['rent'+(i+1)]),leased=inv?rents:rents.slice(1);
@@ -206,6 +207,7 @@ function render(root,ctx){
    const opts={target:d.target,minFlow:d.minFlow,minReturn:d.minReturn};
    const result=underwriting(F,x,opts),{base:b,limits:l,stress:s,stressLimits:sl}=result;
    const offer=d.require==='both'?(l.offer!=null&&sl.offer!=null?Math.min(l.offer,sl.offer):null):l.offer;
+   selected={x:{...x},label:String(d.address||''),cityId:city.id,inv,kind:'property',target:opts,require:d.require,offer,rents:[...rents]};
    const net=offer==null?null:offer-d.p;
    const budget=project=>{
      const now=F.run({...project,reno:0},true),end=F.run({...project,reno:10000},true);
@@ -231,7 +233,7 @@ function render(root,ctx){
      ])+
      '<p class="small muted">Each ceiling holds rent and quotes fixed while tax and repair percentages follow the price. Monthly targets use the first year’s average. The hurdle requires nonnegative net present value at your chosen rate. A dash means no solution in the search range. Stress reduces rent and avoided rent 10%, adds 3 points to vacancy and cuts annual appreciation by 2 points. Premiums and upfront work rise 25%. These conditional results have no assigned probability.</p>'+
      '<p class="small">At asking price, '+(budgetLimit==null?'the ending target fails even before initial repairs.':'upfront work can cost up to <b>'+usd(Math.floor(budgetLimit))+'</b> for the whole building before the base ending gap misses its target. This limit ignores the cash flow and NPV filters.')+' Reserve need tracks the deepest cumulative shortfall relative to renting. Verify closing liquidity independently.</p>'+
-     selfCheck+'</div>';
+     selfCheck+'<div class="row">'+button('report','Investment report ↗','primary')+button('building','Explore in 3D')+'</div></div>';
    find('neighbors').hidden=false;
    last={offer,gap:b.gap,stress:s.gap,first:b.first,cash:b.cash};
    const title='<div class="between"><h2>Comparable evidence</h2>'+(draft.records.length?button('clear','Clear records'):'')+'</div>';
@@ -278,6 +280,7 @@ function render(root,ctx){
  function action(e){
    const btn=e.target.closest('button[data-action]');if(!btn||!root.contains(btn))return;
    const [cmd,index]=btn.dataset.action.split('-');
+   if((cmd==='report'||cmd==='building')&&selected){window.Briefing?.choose('property');ctx.go(cmd,city.id,inv);return}
    if(cmd==='template'){
       const a=document.createElement('a');a.download='property-columns.csv';
       a.href=URL.createObjectURL(new Blob([header+'\r\n'],{type:'text/csv;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
@@ -300,6 +303,6 @@ function render(root,ctx){
  mount();
 
 }
-window.Property={render,parseCSV,knn,validation,underwriting};
+window.Property={selected:()=>selected,render,parseCSV,knn,validation,underwriting};
 })();
 

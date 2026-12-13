@@ -25,13 +25,28 @@
 <script defer src="lab.js"></script>
 <script defer src="registry.js"></script>
 <script defer src="map.js"></script>
+<script defer src="data/intent.js"></script>
+<script defer src="data/areas.js"></script>
+<script defer src="data/validation.js"></script>
+<script defer src="data/replay.js"></script>
+<script defer src="draft.js"></script>
+<script defer src="replay.js"></script>
+<script defer src="areas.js"></script>
+<script defer src="partners.js"></script>
+<script defer src="analyst.js"></script>
+<script defer src="validation.js"></script>
+<script defer src="deals.js"></script>
+<script defer src="offers.js"></script>
+<script defer src="report.js"></script>
+<script defer src="building.js"></script>
 <script defer src="app.js"></script>
+<link rel="stylesheet" href="studio.css">
 </head>
 <body>
 <a class="skip" href="#content">Skip to results</a>
 <aside id="sidebar">
 <a class="brand" href="#overview"><img src="mark.svg" width="40" height="40" alt=""><span>Real Estate<br>Intelligence</span></a>
-<nav id="nav" aria-label="Research workspace"></nav>
+<button id="jump">Find a view or city <kbd>Ctrl K</kbd></button><nav id="nav" aria-label="Research workspace"></nav>
 <a class="source" href="https://github.com/Kejjeh/real-estate-intelligence" rel="noopener" target="_blank">Source &amp; research ↗</a>
 </aside>
 <div id="page">
@@ -47,6 +62,7 @@
 <noscript>This research workspace needs JavaScript to run locally.</noscript>
 <footer>For research only. Verify local rents, assessments, loan eligibility and insurance before bidding. <a href="https://www.redfin.com/news/data-center/">Redfin</a> supplied housing market data. <a href="https://www.zillow.com/research/data/">Data Provided by Zillow Group.</a> No endorsement implied. <a href="atlas-license.txt">Map credits</a> · <a href="https://github.com/Kejjeh/real-estate-intelligence">Code &amp; documentation</a></footer>
 </main></div>
+<dialog id="finder" aria-label="Find a view or city"><div class="row"><input id="findView" aria-label="Find a view or city" placeholder="Type a city or view"><button id="dismiss" aria-label="Close search">×</button></div><div id="options"></div></dialog>
 <div id="status" role="status"></div>
 </body></html>
 

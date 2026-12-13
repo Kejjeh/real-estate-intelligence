@@ -4,15 +4,24 @@
 
 const tabs=[
 ['overview','Overview','M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z','Explore'],
+['analyst','Ask a question','M4 4h16v12H9l-5 4zM8 8h8m-8 4h4'],
 ['cities','Cities','M2 21h20M4 21V8h6v13m0-16 9-2v18M7 12h.1M7 16h.1M14 8h1M14 12h1M14 16h1'],
 ['map','Interactive Map','M2.5 5.5 9 3l6 3 6.5-2.5v15L15 21l-6-3-6.5 2.5zM9 3v15m6-12v15'],
-['landlord','Landlord','M3 11 12 3l9 8M5 10v11h14V10m-10 11v-7h6v7','Underwrite'],
+['areas','Neighborhoods','M4 4l6 2 5-3 6 3-2 14-8-1-5 2-3-7 1-10M10 6l1 13m4-16 1 9 4 2'],
+['draft','Duplex Draft','M12 8 6 3 1 8v12h10V8m1 0 6-5 5 5v12H13V8M6 20v-6m12 6v-6','Play together'],
+['replay','Time Machine','M2 12 11 5v14L2 12M12 12l9-7v14l-9-7'],
+['partners','Partners & Portfolio','M10 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M20 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M2 20v-2a5 5 0 0 1 10 0v2M12 20v-2a5 5 0 0 1 10 0v2'],
+['deals','Deal Room','M3 5h7l2 3h9v12H3zM7 12h10m-10 4h6','Underwrite'],
+['landlord','Landlord','M3 11 12 3l9 8M5 10v11h14V10m-10 11v-7h6v7'],
 ['buy','Buy vs. Rent','M4 7h16l-4-4m4 14H4l4 4M4 7v4m16 6v-4'],
 ['property','Property Analyzer','M13 3H5v18h7m0-18v6h6l-6-6M8 13h2M8 17h2M19 19l3 3M20 16a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0'],
+['building','3D Explorer','M12 2 2 7v10l10 5 10-5V7L12 2M2 7l10 5 10-5M12 12v10M2 12l10 5 10-5'],
+['report','Investment Report','M6 3h12v18H6zM9 7h6m-6 4h6m-6 4h3'],
 ['backtest','Backtesting','M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5m4-2v6l4 3','Research'],
 ['risk','Forecasts & Risk','M3 19h18M4 16l5-7 4 5 6-11M4 12l6-8 5 4'],
 ['clusters','Market Clusters','M9 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 8a3 3 0 1 1-6 0 3 3 0 1 1 6 0M15 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0M7 9l3 6m4 0 3-4M9 6l6 1'],
 ['lab','Model Lab','M8 3h8m-6 0v7l-6 9q-1 2 2 2h12q3 0 2-2l-6-9V3M7 15h10'],
+['validation','Validation','M12 3 4 6v6q0 5 8 9 8-4 8-9V6zM8 12l3 3 5-6'],
 ['data','Data Library','M3 6C3 1 21 1 21 6S3 11 3 6v12c0 4 18 4 18 0V6M3 12c0 4 18 4 18 0','Reference'],
 ['methods','Methodology','M12 5q-4-3-10-1v15q6-2 10 1 4-3 10-1V4q-6-2-10 1v15']
 ];
@@ -34,6 +43,15 @@ function overview(el,{city,inv}){
  const recent=Coverage.metros.filter(c=>c.hpiYoY!==null),freq=recent.filter(c=>c.hpiYoY<0).length;
  const rehab=g.filter(c=>c.stress+c.shocks[1]>=0);
  el.innerHTML=`<div class="stack">
+ <section class="showcase">
+ <div class="show-copy"><div class="eyebrow">The Duplex Draft &nbsp; / &nbsp; Two players</div>
+ <h2>Two friends.<br>One building.</h2>
+ <p>Detroit or Pittsburgh? Each of you picks a city. Open the leases, read the inspection and find out who still beats the stock market.</p>
+ <div class="row"><a class="cta" href="#draft/14/rental">Play the matchup <span>↗</span></a>${jump('replay','Rewind time  →','replay-link')}</div></div>
+ <a class="hero-house" href="#building/${city.id}/${inv?'rental':'owner'}" aria-label="Explore the illustrative 3D duplex">${Building.scene(2,34,.68,-1,true)}
+ <span>Explore in 3D ↗</span></a>
+ </section>
+ <div class="quick-flow">${[['analyst','Ask a question','Compare 53 markets'],['deals','Review deals','Screen and vote'],['partners','Plan together','Test a partner exit'],['report','Write a report','Download a PDF']].map(([t,a,b])=>`<button data-go="${t}">${icon(tabs.find(q=>q[0]===t)[2])}<span>${a}<small>${b}</small></span></button>`).join('')}</div>
  <section class="spotlight"><div><div class="eyebrow">${mode(inv)} duplex · 10 years</div>
  <h2>${g.length} of ${a.length} markets earn a green signal</h2><p>${lead.n.split(',')[0]} has the largest cushion relative to price. ${lead.id===strong.id?'It also leads':strong.n.split(',')[0]+' leads'} in dollars, at <b>${money(strong.stress)}</b> per owner after stress.</p>
  ${jump('cities','Explore rankings  →','cta')}</div>${MapView.mini(inv)}</section>
@@ -188,6 +206,7 @@ function methodology(el,ctx){
  <h3>Privacy and sharing</h3><p>Only the selected market ID, view and strategy go into the link. Optional saved inputs use local storage in this browser profile. Other users of the same profile and scripts on the same web origin may have access. Keep sensitive information out of public or shared browsers. Files you download and print can include your own inputs. Issuing a browser print command includes visible columns. Export the table for all fields.</p></section>
  </div>`;
 }
+let lifetime;
 let state={tab:'overview',id:14,inv:false},toastTimer;
 function feedback(s){$('status').textContent=s;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('status').textContent='',3600)}
 function hash(tab=state.tab,id=state.id,inv=state.inv){return '#'+tab+'/'+id+'/'+(inv?'rental':'owner')}
@@ -197,6 +216,12 @@ function navigate(tab,id=state.id,inv=state.inv,profile=false){
  const url=hash(tab,id,inv);
  if(location.hash!==url)history.pushState(null,'',url);
  loadRoute(profile)
+}
+function inventory(target,ctx){
+ target.innerHTML='<div class="row bridge"><button id="desk">Screen & compare</button><button id="feed">Milwaukee city offers</button></div><div id="dealbody"></div>';
+ const renderSection=pilot=>{ $('desk').className=pilot?'':'primary';$('feed').className=pilot?'primary':'';
+ const view=document.createElement('div');$('dealbody').replaceChildren(view);(pilot?PublicOffers:Deals).render(view,ctx)};
+ $('feed').onclick=()=>renderSection(true);$('desk').onclick=()=>renderSection(false);renderSection(false)
 }
 function loadRoute(profile=false){
  const [t,raw,mode]=location.hash.slice(1).split('/');
@@ -213,9 +238,18 @@ function loadRoute(profile=false){
  for(let a of $('nav').querySelectorAll('a')){
   if(a.dataset.tab===tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');a.href=hash(a.dataset.tab)
  }
- const ctx={city:current(id),cities:Markets,tab,inv,select:id=>navigate(tab,id),go:navigate};
+ lifetime?.abort();lifetime=new AbortController();
+ document.body.dataset.view=tab;
+ const reflect=(id,inv)=>{state={...state,id,inv};history.replaceState(null,'',hash());$('city').value=id;
+ $('rental').setAttribute('aria-pressed',String(inv));$('owner').setAttribute('aria-pressed',String(!inv));
+ $('section').textContent='Play together / '+(inv?'Pure rental':'Owner-occupied');
+ for(const a of $('nav').querySelectorAll('a'))a.href=hash(a.dataset.tab)};
+ const ctx={city:current(id),cities:Markets,tab,inv,select:id=>navigate(tab,id),go:navigate,reflect,signal:lifetime.signal};
  const target=document.createElement('div');root.replaceChildren(target);
- const views={overview,cities,map:MapView.render,landlord:Finance.render,buy:Finance.render,property:Property.render,backtest:Backtest.render,risk:window.Risk?.render,lab:Lab.render,clusters:Lab.render,data:library,methods:methodology};
+ const views={overview,cities,analyst:window.Analyst?.render,draft:Draft.render,replay:window.Replay?.render,partners:window.Partners?.render,areas:window.Areas?.render,deals:inventory,building:Building.render,report:Briefing.render,validation:window.Validation?.render,map:MapView.render,landlord:Finance.render,buy:Finance.render,property:Property.render,backtest:Backtest.render,risk:window.Risk?.render,lab:Lab.render,clusters:Lab.render,data:library,methods:methodology};
+ if(tab==='lab'||tab==='validation'){
+ const tools=document.createElement('div');tools.className='row bridge';tools.innerHTML=jump('lab','Model Lab',tab==='lab'?'primary':'btn')+jump('validation','External validation',tab==='validation'?'primary':'btn')+'<small>Compare results in unseen markets.</small>';root.prepend(tools)}
+ if(tab==='areas'||tab==='map'){const tools=document.createElement('div');tools.className='row bridge';tools.innerHTML=jump('map','387 metros',tab==='map'?'primary':'btn')+jump('areas','Detroit neighborhoods',tab==='areas'?'primary':'btn');root.prepend(tools)}
  views[tab](target,ctx);
  if(profile&&$('profile')){ $('profile').style.scrollMarginTop='112px';$('profile').scrollIntoView({block:'start'}) }
  else window.scrollTo(0,0);
@@ -239,13 +273,27 @@ $('theme').onclick=()=>{const m=document.documentElement.dataset.theme==='light'
 $('menu').onclick=()=>$('menu').setAttribute('aria-expanded',String($('sidebar').classList.toggle('open')));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 document.addEventListener('click',e=>{
- const b=e.target.closest('[data-tab],[data-city],[data-go]');
+ const b=e.target.closest('#nav [data-tab],button[data-city],button[data-go]');
  if(!e.target.closest('#sidebar,#menu'))closeMenu();
  if(!b||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
  e.preventDefault();
  if(b.dataset.city)navigate('cities',+b.dataset.city,state.inv,true);
  else navigate(b.dataset.tab||b.dataset.go)
 });
+$('jump').onclick=()=>openFinder();
+function openFinder(){
+ const finder=$('finder'),input=$('findView');
+ function matches(){
+  const q=input.value.toLowerCase().trim();
+  $('options').innerHTML=tabs.filter(row=>row[1].toLowerCase().includes(q)).map(([id,title,d])=>`<button data-route="${id}">${icon(d)}${title}<small>View ↗</small></button>`).join('')+Markets.filter(c=>c.n.toLowerCase().includes(q)&&q).map(c=>`<button data-region="${c.id}">${c.n}<small>Study ↗</small></button>`).join('');
+  if(!$('options').children.length)$('options').textContent='No views or markets match.';
+ }
+ input.value='';input.oninput=matches;matches();finder.showModal();input.focus();
+ $('options').onclick=e=>{const b=e.target.closest('button');if(!b)return;finder.close();if(b.dataset.region)navigate('cities',Number(b.dataset.region),state.inv,true);else navigate(b.dataset.route)};
+ input.onkeydown=e=>{if(e.key==='Enter')$('options').querySelector('button')?.click()};
+}
+$('dismiss').onclick=()=>$('finder').close();
+document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='k'&&(e.metaKey||e.ctrlKey)){e.preventDefault();if(!$('finder').open)openFinder();else $('finder').close()}});
 window.addEventListener('hashchange',()=>loadRoute());
 loadRoute()
 
