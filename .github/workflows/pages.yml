@@ -11,14 +11,23 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify:
-    if: github.event_name == 'workflow_dispatch' || github.event.head_commit.message != 'Reproduce historical study and install monitored data pipeline'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - run: node tests/release.cjs
+      - run: |
+          node tests/release.cjs
+          python tests/lab.py
+          node models/paths.cjs --check
+      - name: Browser regression checks
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node tests/browser.cjs
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site

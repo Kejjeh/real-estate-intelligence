@@ -1,0 +1,207 @@
+'use strict';
+
+// Run from the repository root with the Playwright package and Chromium installed.
+// The static server intentionally uses a project prefix, as on GitHub Pages.
+const assert = require('node:assert/strict');
+const { createServer } = require('node:http');
+const { readFile } = require('node:fs/promises');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+const site = path.resolve(__dirname, '../site');
+const prefix = '/test-project/';
+const types = {
+  '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8', '.json': 'application/json',
+  '.geojson': 'application/geo+json', '.csv': 'text/csv', '.svg': 'image/svg+xml',
+  '.png': 'image/png', '.woff2': 'font/woff2', '.ico': 'image/x-icon'
+};
+const tabs = ['overview', 'cities', 'map', 'landlord', 'buy', 'property',
+  'backtest', 'risk', 'clusters', 'lab', 'data', 'methods'];
+
+async function serve(req, res) {
+  try {
+    const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    if (pathname === '/favicon.ico') return res.writeHead(204).end();
+    if (!pathname.startsWith(prefix)) return res.writeHead(404).end();
+    const file = path.resolve(site, pathname.slice(prefix.length) || 'index.html');
+    if (!file.startsWith(site + path.sep)) return res.writeHead(403).end();
+    const body = await readFile(file);
+    res.writeHead(200, {
+      'Content-Type': types[path.extname(file)] || 'application/octet-stream',
+      'X-Content-Type-Options': 'nosniff'
+    }).end(body);
+  } catch {
+    res.writeHead(404).end();
+  }
+}
+
+async function checkLayout(page, label, width) {
+  const dimensions = await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const viewport = document.documentElement.clientWidth;
+    const actual = document.scrollingElement.scrollWidth;
+    const offenders = [];
+    if (actual > viewport + 1) {
+      for (const node of document.querySelectorAll('body *')) {
+        if (node.getBoundingClientRect().right <= viewport + 1) continue;
+        if (node.parentElement?.closest('.table-wrap, .scroll')) continue;
+        offenders.push(node.tagName.toLowerCase() + '#' + node.id + '.' + node.className);
+        if (offenders.length === 8) break;
+      }
+    }
+    return { viewport, actual, offenders };
+  });
+  assert.ok(dimensions.viewport <= width + 1, label + ' missing responsive viewport ' + JSON.stringify(dimensions));
+  assert.ok(dimensions.actual <= dimensions.viewport + 1, label + ' page overflow ' + JSON.stringify(dimensions));
+}
+
+async function checkPage(page, tab, width, report) {
+  await page.waitForURL(url => url.hash.split('/')[0] === '#' + tab);
+  await page.locator('h1:visible').first().waitFor();
+  await page.locator('#content').waitFor();
+  await page.waitForFunction(() => document.getElementById('content')?.innerText.trim().length > 30);
+  assert.ok((await page.locator('h1:visible').first().innerText()).trim(), 'Missing heading for ' + tab);
+  await checkLayout(page, tab, width).catch(err => report(err.message));
+  return page.locator('#content').innerText();
+}
+
+async function checkDownload(page, ext) {
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.locator('[data-export="' + ext + '"]:visible').first().click()
+  ]);
+  assert.equal(path.extname(download.suggestedFilename()).toLowerCase(), '.' + ext);
+  assert.equal(await download.failure(), null);
+  const chunks = [];
+  for await (const chunk of await download.createReadStream()) chunks.push(chunk);
+  const body = Buffer.concat(chunks);
+  if (ext === 'csv') {
+    const lines = body.toString('utf8').trim().split(/\r?\n/);
+    assert.ok(lines.length >= 3 && lines[0].includes(','), 'Missing Cities CSV header or rows');
+    assert.match(body.toString('utf8'), /Cleveland|Pittsburgh|Milwaukee|Buffalo/i);
+  } else {
+    assert.equal(body.readUInt32LE(0), 0x04034b50, 'Missing ZIP signature');
+    for (const part of ['[Content_Types].xml', 'xl/workbook.xml', 'xl/worksheets/sheet1.xml']) {
+      assert.ok(body.includes(Buffer.from(part)), 'Missing workbook part ' + part);
+    }
+  }
+  await download.delete();
+}
+
+async function checkProperty(page, width) {
+  const id = 'CI local deal';
+  await page.locator('#pr-form [name="address"]').fill(id);
+  await page.locator('#pr-form [name="units"]').fill('3');
+  await page.locator('#pr-rents [name="rent3"]').waitFor();
+  await page.locator('#pr-results .kpi').first().waitFor();
+  const results = page.locator('#pr-results');
+  const before = await results.innerText();
+  await page.locator('#pr-form [name="p"]').fill('317123');
+  await page.waitForFunction(old => document.querySelector('#pr-results .kpi') &&
+    document.getElementById('pr-results').innerText !== old, before);
+  await page.locator('#content [data-action="save"]').click();
+  const saved = page.locator('#pr-list').getByText(id, { exact: false }).first();
+  await saved.waitFor();
+  await checkLayout(page, 'property watchlist', width);
+  await page.reload();
+  await saved.waitFor();
+  assert.ok(!decodeURIComponent(page.url()).includes(id), 'Local input in URL');
+}
+
+async function checkBacktest(page) {
+  const length = page.locator('#bt-length');
+  await length.selectOption('5');
+  assert.equal(await page.locator('#bt-year option').count(), 21, 'Wrong 5-year cohort count');
+  assert.ok(await page.locator('#bt-scenario').isDisabled());
+  await length.selectOption('10');
+  assert.equal(await page.locator('#bt-year option').count(), 16, 'Wrong 10-year cohort count');
+  assert.ok(await page.locator('#bt-scenario').isEnabled());
+}
+
+async function followTab(page, tab, phone) {
+  if (phone) {
+    const menu = page.locator('#menu');
+    if (await menu.getAttribute('aria-expanded') !== 'true') {
+      await menu.click();
+      assert.equal(await menu.getAttribute('aria-expanded'), 'true', 'Mobile menu did not expand');
+    }
+  }
+  await page.locator('[data-tab="' + tab + '"]:visible').first().click();
+}
+
+async function exercise(browser, origin, viewport, phone, errors) {
+  const context = await browser.newContext({
+    viewport, isMobile: phone, hasTouch: phone, acceptDownloads: true, reducedMotion: 'reduce'
+  });
+  const page = await context.newPage();
+  page.setDefaultTimeout(10000);
+  let tab = 'deep link';
+  const report = detail => errors.push(viewport.width + 'px ' + tab + ' — ' + detail);
+  page.on('pageerror', err => report(err.stack || err.message));
+  page.on('console', msg => {
+    if (msg.type() === 'error') report('console error ' + msg.text());
+  });
+  page.on('requestfailed', req => {
+    const reason = req.failure()?.errorText || 'request failed';
+    if (reason !== 'net::ERR_ABORTED') report(reason + ' ' + req.url());
+  });
+  page.on('response', res => {
+    if (res.status() >= 400) report('HTTP ' + res.status() + ' ' + res.url());
+  });
+
+  try {
+    await page.goto(origin + prefix + '#cities/26/owner');
+    let previous = await checkPage(page, 'cities', viewport.width, report);
+    assert.equal(new URL(page.url()).hash, '#cities/26/owner', 'Deep link changed during startup');
+    for (tab of tabs) {
+      try {
+        await followTab(page, tab, phone);
+        const content = await checkPage(page, tab, viewport.width, report);
+        assert.ok(content !== previous, 'Tab did not change the visible content');
+        previous = content;
+        if (tab === 'cities') {
+          await checkDownload(page, 'csv');
+          await checkDownload(page, 'xlsx');
+        }
+        if (tab === 'property') await checkProperty(page, viewport.width);
+        if (tab === 'backtest') await checkBacktest(page);
+        console.log('Checked ' + viewport.width + 'px ' + tab);
+      } catch (err) {
+        report(err.stack || err.message);
+      }
+    }
+  } catch (err) {
+    report(err.stack || err.message);
+  } finally {
+    await context.close();
+  }
+}
+
+async function main() {
+  const server = createServer(serve);
+  await new Promise((resolve, reject) => {
+    server.on('error', reject);
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  const origin = 'http://127.0.0.1:' + server.address().port;
+  let browser;
+  try {
+    browser = await chromium.launch({ headless: true });
+    const errors = [];
+    await exercise(browser, origin, { width: 1440, height: 960 }, false, errors);
+    await exercise(browser, origin, { width: 390, height: 844 }, true, errors);
+    if (errors.length) throw Error(errors.length + ' browser test failure(s)\n' + errors.join('\n\n'));
+    console.log('Chromium passed all 12 tabs at both sizes, exports, watchlist and backtest controls.');
+  } finally {
+    server.close();
+    server.closeAllConnections();
+    await browser?.close();
+  }
+}
+
+main().catch(error => {
+  console.error(error.stack || error);
+  process.exitCode = 1;
+});
