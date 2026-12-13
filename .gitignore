@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+*.env
+*.parquet
+*.duckdb*
+*.xlsx
+*.zip
+*.gz
+*.csv
+!pipeline/centroids.csv
+raw/
+private/
+node_modules/
+Home-buying.html
+data.json
+.DS_Store
