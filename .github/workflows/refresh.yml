@@ -1,0 +1,88 @@
+name: Review data refresh
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/refresh.yml']
+  workflow_dispatch:
+    inputs:
+      retrain:
+        type: boolean
+        description: Refit FHFA models even if input bytes are unchanged
+        default: false
+  schedule:
+    - cron: '19 14 * * 5'
+    - cron: '26 15 22 * *'
+    - cron: '39 15 7 3,6,9,12 *'
+    - cron: '42 15 15 4 *'
+permissions:
+  contents: read
+concurrency:
+  group: research-${{ github.event.schedule || github.run_id }}
+  cancel-in-progress: false
+jobs:
+  monitor:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '19 14 * * 5' || github.event.schedule == '26 15 22 * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check vendor freshness without saving observations
+        run: python pipeline/monitor.py ${{ github.event.schedule == '19 14 * * 5' && 'weekly' || 'monthly' }}
+  candidate:
+    if: github.event.schedule != '19 14 * * 5'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - run: echo "WAREHOUSE=$RUNNER_TEMP/warehouse" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Review reminders
+        run: |
+          echo 'Check fresh tax assessments, insurance, landlord rules and provider rights before any release.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Review ZORI, Redfin and PMMS separately. Historical cohort data stays frozen.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Annual vintage review
+        if: github.event.schedule == '42 15 15 4 *'
+        run: |
+          echo '::warning::Review annual Census vintage, TIGER codes, survey workbooks, tax rules and insurance assumptions.'
+      - name: Build isolated public revision
+        run: |
+          python -m pip install -r pipeline/requirements.txt
+          mkdir -p "$WAREHOUSE"
+          cp site/data/coverage.js "$WAREHOUSE/prior.js"
+          python pipeline/build.py --root "$WAREHOUSE" --fetch
+          python -m unittest discover -s tests -p 'test_warehouse*.py' -v
+      - id: sources
+        name: Validate revisions and decide on retraining
+        run: python pipeline/monitor.py candidate --root "$WAREHOUSE"
+      - name: Refit changed FHFA study
+        if: steps.sources.outputs.train == 'true' || inputs.retrain == true
+        env:
+          FHFA_PATH: ${{ steps.sources.outputs.hpi }}
+        run: |
+          python -m pip install -r models/requirements.txt
+          python models/train.py --hpi "$FHFA_PATH" --keep-aux --release-guard
+      - name: Validate and stage public candidates
+        run: |
+          python pipeline/monitor.py check
+          python tests/lab.py
+          node --check site/data/coverage.js
+          node --check site/data/lab.js
+          mkdir "$WAREHOUSE/review"
+          cp site/data/coverage.js site/data/lab.js "$WAREHOUSE/report.json" "$WAREHOUSE/review/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: public-review-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/warehouse/review
+          if-no-files-found: error
+          retention-days: 30
+      - if: failure()
+        run: echo '::error::Candidate failed review. The last published data remains unchanged.'

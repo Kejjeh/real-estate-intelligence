@@ -1,0 +1,388 @@
+id,metro,lat,lon
+10180,"Abilene, TX",32.44937,-99.71714
+10420,"Akron, OH",41.14872,-81.34967
+10500,"Albany, GA",31.64644,-84.11494
+10540,"Albany, OR",44.48901,-122.53440
+10580,"Albany-Schenectady-Troy, NY",42.78803,-73.94269
+10740,"Albuquerque, NM",35.12022,-106.46688
+10780,"Alexandria, LA",31.33013,-92.54183
+10900,"Allentown-Bethlehem-Easton, PA-NJ",40.78943,-75.40403
+11020,"Altoona, PA",40.48094,-78.34844
+11100,"Amarillo, TX",35.24934,-101.90848
+11180,"Ames, IA",42.03653,-93.69834
+11200,"Amherst Town-Northampton, MA",42.34026,-72.66354
+11260,"Anchorage, AK",62.22268,-149.57145
+11460,"Ann Arbor, MI",42.25319,-83.83879
+11500,"Anniston-Oxford, AL",33.77139,-85.82613
+11540,"Appleton, WI",44.28858,-88.37048
+11700,"Asheville, NC",35.61680,-82.57064
+12020,"Athens-Clarke County, GA",33.94892,-83.21382
+12060,"Atlanta-Sandy Springs-Roswell, GA",33.73253,-84.39256
+12100,"Atlantic City-Hammonton, NJ",39.28460,-74.73792
+12220,"Auburn-Opelika, AL",32.49392,-85.52392
+12260,"Augusta-Richmond County, GA-SC",33.46059,-81.98294
+12420,"Austin-Round Rock-San Marcos, TX",30.26166,-97.65430
+12540,"Bakersfield-Delano, CA",35.34346,-118.72907
+12580,"Baltimore-Columbia-Towson, MD",39.30508,-76.55019
+12620,"Bangor, ME",45.39722,-68.65089
+12700,"Barnstable Town, MA",41.77326,-70.23843
+12940,"Baton Rouge, LA",30.51676,-91.12667
+12980,"Battle Creek, MI",42.24650,-85.00558
+13020,"Bay City, MI",43.72120,-83.94165
+13140,"Beaumont-Port Arthur, TX",30.07603,-94.20090
+13220,"Beckley, WV",37.90601,-81.16102
+13380,"Bellingham, WA",48.83129,-121.87232
+13460,"Bend, OR",44.16593,-120.88306
+13740,"Billings, MT",45.63909,-108.82621
+13780,"Binghamton, NY",42.16468,-76.02500
+13820,"Birmingham, AL",33.46257,-86.81419
+13900,"Bismarck, ND",46.88423,-100.97898
+13980,"Blacksburg-Christiansburg-Radford, VA",37.12069,-80.53269
+14010,"Bloomington, IL",40.49086,-88.84741
+14020,"Bloomington, IN",39.23466,-86.67563
+14260,"Boise City, ID",43.00978,-116.14294
+14460,"Boston-Cambridge-Newton, MA-NH",42.51527,-71.02090
+14500,"Boulder, CO",40.09246,-105.35771
+14540,"Bowling Green, KY",37.03841,-86.40655
+14580,"Bozeman, MT",45.53716,-111.17066
+14740,"Bremerton-Silverdale-Port Orchard, WA",47.63938,-122.64942
+14860,"Bridgeport-Stamford-Danbury, CT",41.25486,-73.38299
+15180,"Brownsville-Harlingen, TX",26.15088,-97.45204
+15260,"Brunswick-St. Simons, GA",31.30559,-81.58763
+15380,"Buffalo-Cheektowaga, NY",43.03628,-78.77559
+15500,"Burlington, NC",36.04357,-79.39943
+15540,"Burlington-South Burlington, VT",44.68619,-73.03191
+15940,"Canton-Massillon, OH",40.71854,-81.25301
+15980,"Cape Coral-Fort Myers, FL",26.56356,-81.98479
+16020,"Cape Girardeau, MO-IL",37.32451,-89.76966
+16180,"Carson City, NV",39.15116,-119.74755
+16220,"Casper, WY",42.96150,-106.79852
+16300,"Cedar Rapids, IA",42.09193,-91.63151
+16540,"Chambersburg, PA",39.92723,-77.72134
+16580,"Champaign-Urbana, IL",40.22582,-88.29506
+16620,"Charleston, WV",38.27139,-81.49245
+16700,"Charleston-North Charleston, SC",33.01638,-80.00874
+16740,"Charlotte-Concord-Gastonia, NC-SC",35.16745,-80.79543
+16820,"Charlottesville, VA",37.94989,-78.59326
+16860,"Chattanooga, TN-GA",35.05149,-85.35906
+16940,"Cheyenne, WY",41.30713,-104.68942
+16980,"Chicago-Naperville-Elgin, IL-IN",41.75793,-87.84286
+17020,"Chico, CA",39.66658,-121.60070
+17140,"Cincinnati, OH-KY-IN",39.08062,-84.46385
+17300,"Clarksville, TN-KY",36.69263,-87.62307
+17410,"Cleveland, OH",41.67017,-81.43240
+17420,"Cleveland, TN",35.13463,-84.66736
+17660,"Coeur d'Alene, ID",47.67400,-116.70174
+17780,"College Station-Bryan, TX",30.75594,-96.48903
+17820,"Colorado Springs, CO",38.84273,-104.65767
+17860,"Columbia, MO",38.98371,-92.57952
+17900,"Columbia, SC",34.09154,-81.04276
+17980,"Columbus, GA-AL",32.41784,-84.84427
+18020,"Columbus, IN",39.20592,-85.89765
+18140,"Columbus, OH",39.96737,-82.83592
+18580,"Corpus Christi, TX",27.89287,-97.40164
+18700,"Corvallis, OR",44.49159,-123.42948
+18880,"Crestview-Fort Walton Beach-Destin, FL",30.59167,-86.37098
+19100,"Dallas-Fort Worth-Arlington, TX",32.84950,-96.97049
+19140,"Dalton, GA",34.79622,-84.84815
+19300,"Daphne-Fairhope-Foley, AL",30.66018,-87.74978
+19340,"Davenport-Moline-Rock Island, IA-IL",41.39682,-90.46601
+19430,"Dayton-Kettering-Beavercreek, OH",39.82926,-84.14150
+19460,"Decatur, AL",34.49076,-87.10244
+19500,"Decatur, IL",39.85989,-88.96158
+19660,"Deltona-Daytona Beach-Ormond Beach, FL",29.17954,-81.18935
+19740,"Denver-Aurora-Centennial, CO",39.43440,-104.89631
+19780,"Des Moines-West Des Moines, IA",41.57616,-93.76190
+19820,"Detroit-Warren-Dearborn, MI",42.71571,-83.20703
+20020,"Dothan, AL",31.25283,-85.46241
+20100,"Dover, DE",39.09582,-75.50463
+20220,"Dubuque, IA",42.46876,-90.88249
+20260,"Duluth, MN-WI",47.31164,-92.38972
+20500,"Durham-Chapel Hill, NC",35.99024,-79.10044
+20580,"Eagle Pass, TX",28.74214,-100.31424
+20740,"Eau Claire, WI",44.93832,-91.28226
+20940,"El Centro, CA",33.03983,-115.36534
+21060,"Elizabethtown, KY",37.65301,-85.88503
+21140,"Elkhart-Goshen, IN",41.59731,-85.85875
+21300,"Elmira, NY",42.14122,-76.76001
+21340,"El Paso, TX",31.51264,-105.53961
+21420,"Enid, OK",36.37901,-97.78272
+21500,"Erie, PA",42.11731,-80.09820
+21660,"Eugene-Springfield, OR",43.94256,-122.87526
+21780,"Evansville, IN",38.04896,-87.58211
+21820,"Fairbanks-College, AK",64.81007,-146.56680
+22020,"Fargo, ND-MN",46.91812,-96.96515
+22140,"Farmington, NM",36.50818,-108.32075
+22180,"Fayetteville, NC",35.03718,-78.98043
+22220,"Fayetteville-Springdale-Rogers, AR",36.10819,-94.07510
+22380,"Flagstaff, AZ",35.83525,-111.76885
+22420,"Flint, MI",43.02158,-83.70679
+22500,"Florence, SC",34.15174,-79.80795
+22520,"Florence-Muscle Shoals, AL",34.80828,-87.72413
+22540,"Fond du Lac, WI",43.75364,-88.48819
+22660,"Fort Collins-Loveland, CO",40.66619,-105.46074
+22900,"Fort Smith, AR-OK",35.43909,-94.44818
+23060,"Fort Wayne, IN",41.00504,-85.21671
+23420,"Fresno, CA",36.87968,-119.68261
+23460,"Gadsden, AL",34.04526,-86.03476
+23540,"Gainesville, FL",29.45589,-82.67008
+23580,"Gainesville, GA",34.31699,-83.81966
+23900,"Gettysburg, PA",39.87142,-77.21792
+24020,"Glens Falls, NY",43.44307,-73.64800
+24140,"Goldsboro, NC",35.36386,-78.00407
+24220,"Grand Forks, ND-MN",47.83706,-96.84190
+24260,"Grand Island, NE",41.08649,-98.36579
+24300,"Grand Junction, CO",39.01817,-108.46771
+24340,"Grand Rapids-Wyoming-Kentwood, MI",42.97928,-85.71472
+24420,"Grants Pass, OR",42.36502,-123.55546
+24500,"Great Falls, MT",47.30777,-111.34657
+24540,"Greeley, CO",40.55425,-104.39375
+24580,"Green Bay, WI",44.69839,-87.82197
+24660,"Greensboro-High Point, NC",36.02485,-79.79169
+24780,"Greenville, NC",35.59320,-77.37443
+24860,"Greenville-Anderson-Greer, SC",34.68482,-82.41335
+25060,"Gulfport-Biloxi, MS",30.48367,-89.00060
+25180,"Hagerstown-Martinsburg, MD-WV",39.54998,-77.98146
+25220,"Hammond, LA",30.62628,-90.40554
+25260,"Hanford-Corcoran, CA",36.07495,-119.81583
+25420,"Harrisburg-Carlisle, PA",40.32666,-77.10176
+25500,"Harrisonburg, VA",38.51035,-78.87548
+25540,"Hartford-West Hartford-East Hartford, CT",41.68685,-72.54555
+25620,"Hattiesburg, MS",31.18740,-89.22865
+25740,"Helena, MT",46.71631,-112.13649
+25860,"Hickory-Lenoir-Morganton, NC",35.81291,-81.45413
+25940,"Hilton Head Island-Bluffton-Port Royal, SC",32.38437,-80.83458
+25980,"Hinesville, GA",31.78534,-81.57214
+26140,"Homosassa Springs, FL",28.85224,-82.59418
+26300,"Hot Springs, AR",34.57668,-93.15037
+26380,"Houma-Bayou Cane-Thibodaux, LA",29.40470,-90.65745
+26420,"Houston-Pasadena-The Woodlands, TX",29.80115,-95.34233
+26580,"Huntington-Ashland, WV-KY-OH",38.35862,-82.56881
+26620,"Huntsville, AL",34.78325,-86.73447
+26820,"Idaho Falls, ID",43.62386,-112.42434
+26900,"Indianapolis-Carmel-Greenwood, IN",39.79174,-86.12211
+26980,"Iowa City, IA",41.51083,-91.65028
+27060,"Ithaca, NY",42.45194,-76.47369
+27100,"Jackson, MI",42.24845,-84.42344
+27140,"Jackson, MS",32.42634,-90.13619
+27180,"Jackson, TN",35.74577,-88.88047
+27260,"Jacksonville, FL",30.23364,-81.75696
+27340,"Jacksonville, NC",34.70970,-77.41569
+27500,"Janesville-Beloit, WI",42.67118,-89.07155
+27620,"Jefferson City, MO",38.63967,-92.09199
+27740,"Johnson City, TN",36.25375,-82.33459
+27780,"Johnstown, PA",40.49498,-78.71369
+27860,"Jonesboro, AR",35.69811,-90.64847
+27900,"Joplin, MO-KS",37.09243,-94.50075
+27980,"Kahului-Wailuku, HI",20.87527,-156.62377
+28020,"Kalamazoo-Portage, MI",42.24538,-85.53118
+28100,"Kankakee, IL",41.13779,-87.86194
+28140,"Kansas City, MO-KS",38.93476,-94.44580
+28420,"Kennewick-Richland, WA",46.36322,-119.25583
+28450,"Kenosha, WI",42.57903,-87.65313
+28660,"Killeen-Temple, TX",31.20790,-97.78719
+28700,"Kingsport-Bristol, TN-VA",36.60821,-82.44344
+28740,"Kingston, NY",41.88795,-74.25838
+28880,"Kiryas Joel-Poughkeepsie-Newburgh, NY",41.58246,-74.02724
+28940,"Knoxville, TN",36.04441,-84.13771
+29020,"Kokomo, IN",40.48365,-86.11693
+29100,"La Crosse-Onalaska, WI-MN",43.69837,-91.10735
+29180,"Lafayette, LA",30.01884,-92.13360
+29200,"Lafayette-West Lafayette, IN",40.47742,-87.02366
+29340,"Lake Charles, LA",30.03575,-93.17740
+29420,"Lake Havasu City-Kingman, AZ",35.69762,-113.76199
+29460,"Lakeland-Winter Haven, FL",27.94872,-81.69740
+29540,"Lancaster, PA",40.04230,-76.24758
+29620,"Lansing-East Lansing, MI",42.71295,-84.60699
+29700,"Laredo, TX",27.76088,-99.33082
+29740,"Las Cruces, NM",32.35189,-106.83317
+29820,"Las Vegas-Henderson-North Las Vegas, NV",36.21381,-115.01365
+29940,"Lawrence, KS",38.88462,-95.29255
+30020,"Lawton, OK",34.52380,-98.43463
+30140,"Lebanon, PA",40.36720,-76.45763
+30300,"Lewiston, ID-WA",46.26893,-116.94447
+30340,"Lewiston-Auburn, ME",44.16558,-70.20648
+30460,"Lexington-Fayette, KY",38.09039,-84.43302
+30500,"Lexington Park, MD",38.31493,-76.52916
+30620,"Lima, OH",40.77154,-84.10581
+30700,"Lincoln, NE",40.81992,-96.87053
+30780,"Little Rock-North Little Rock-Conway, AR",34.75688,-92.39706
+30860,"Logan, UT-ID",41.88861,-111.76866
+30980,"Longview, TX",32.43053,-94.67526
+31020,"Longview-Kelso, WA",46.19323,-122.68076
+31080,"Los Angeles-Long Beach-Anaheim, CA",34.10958,-118.18053
+31140,"Louisville/Jefferson County, KY-IN",38.22414,-85.70216
+31180,"Lubbock, TX",33.46420,-101.87970
+31340,"Lynchburg, VA",37.36496,-79.21990
+31420,"Macon-Bibb County, GA",32.85757,-83.71477
+31540,"Madison, WI",43.07953,-89.59329
+31700,"Manchester-Nashua, NH",42.91519,-71.71576
+31740,"Manhattan, KS",39.27123,-96.55978
+31860,"Mankato, MN",44.15403,-94.13509
+31900,"Mansfield, OH",40.77450,-82.53635
+32580,"McAllen-Edinburg-Mission, TX",26.39652,-98.18105
+32780,"Medford, OR",42.43149,-122.72894
+32820,"Memphis, TN-MS-AR",35.00697,-89.81483
+32900,"Merced, CA",37.19169,-120.71843
+33100,"Miami-Fort Lauderdale-West Palm Beach, FL",26.13345,-80.46893
+33140,"Michigan City-La Porte, IN",41.54883,-86.74249
+33220,"Midland, MI",43.64676,-84.38814
+33260,"Midland, TX",32.08917,-101.99121
+33340,"Milwaukee-Waukesha, WI",43.18043,-87.79707
+33460,"Minneapolis-St. Paul-Bloomington, MN-WI",45.10140,-93.27396
+33500,"Minot, ND",48.31844,-101.20536
+33540,"Missoula, MT",47.07239,-114.26565
+33660,"Mobile, AL",30.68443,-88.19757
+33700,"Modesto, CA",37.55895,-120.99849
+33740,"Monroe, LA",32.67169,-92.04937
+33780,"Monroe, MI",41.92135,-83.49438
+33860,"Montgomery, AL",32.36038,-86.40344
+34060,"Morgantown, WV",39.52724,-79.80406
+34100,"Morristown, TN",36.11062,-83.38194
+34580,"Mount Vernon-Anacortes, WA",48.48306,-121.80171
+34620,"Muncie, IN",40.22746,-85.39690
+34740,"Muskegon-Norton Shores, MI",43.29031,-86.53509
+34820,"Myrtle Beach-Conway-North Myrtle Beach, SC",33.90435,-78.97604
+34900,"Napa, CA",38.50667,-122.33048
+34940,"Naples-Marco Island, FL",26.10043,-81.44440
+34980,"Nashville-Davidson--Murfreesboro--Franklin, TN",36.08892,-86.72568
+35300,"New Haven, CT",41.29438,-72.83370
+35380,"New Orleans-Metairie, LA",29.71168,-89.66620
+35620,"New York-Newark-Jersey City, NY-NJ",40.73661,-73.80717
+35660,"Niles, MI",41.99580,-86.68550
+35840,"North Port-Bradenton-Sarasota, FL",27.32730,-82.41353
+35980,"Norwich-New London-Willimantic, CT",41.48467,-72.10062
+36100,"Ocala, FL",29.21020,-82.05668
+36220,"Odessa, TX",31.86909,-102.54275
+36260,"Ogden, UT",41.11899,-111.87059
+36420,"Oklahoma City, OK",35.42903,-97.50504
+36500,"Olympia-Lacey-Tumwater, WA",46.92959,-122.83200
+36540,"Omaha, NE-IA",41.28985,-95.99958
+36740,"Orlando-Kissimmee-Sanford, FL",28.43355,-81.36192
+36780,"Oshkosh-Neenah, WI",44.06879,-88.64466
+36980,"Owensboro, KY",37.66094,-87.14901
+37100,"Oxnard-Thousand Oaks-Ventura, CA",34.35579,-119.12652
+37140,"Paducah, KY-IL",37.09533,-88.71743
+37340,"Palm Bay-Melbourne-Titusville, FL",28.29964,-80.70101
+37460,"Panama City-Panama City Beach, FL",30.27359,-85.64254
+37620,"Parkersburg-Vienna, WV",39.13868,-81.46262
+37860,"Pensacola-Ferry Pass-Brent, FL",30.60456,-87.15690
+37900,"Peoria, IL",40.78872,-89.51582
+37980,"Philadelphia-Camden-Wilmington, PA-NJ-DE-MD",39.89547,-75.31245
+38060,"Phoenix-Mesa-Chandler, AZ",33.18624,-112.06908
+38240,"Pinehurst-Southern Pines, NC",35.31057,-79.48127
+38300,"Pittsburgh, PA",40.47305,-79.86248
+38340,"Pittsfield, MA",42.37013,-73.20672
+38540,"Pocatello, ID",42.66790,-112.22385
+38860,"Portland-South Portland, ME",43.65231,-70.41814
+38900,"Portland-Vancouver-Hillsboro, OR-WA",45.59715,-122.47980
+38940,"Port St. Lucie, FL",27.22454,-80.42096
+39150,"Prescott Valley-Prescott, AZ",34.59917,-112.55245
+39300,"Providence-Warwick, RI-MA",41.64450,-71.39000
+39340,"Provo-Orem-Lehi, UT",39.86628,-112.35517
+39380,"Pueblo, CO",38.17323,-104.51278
+39460,"Punta Gorda, FL",26.89691,-81.99740
+39540,"Racine-Mount Pleasant, WI",42.75173,-87.69613
+39580,"Raleigh-Cary, NC",35.75673,-78.46100
+39660,"Rapid City, SD",44.19006,-102.90353
+39740,"Reading, PA",40.41626,-75.92592
+39820,"Redding, CA",40.76374,-122.04138
+39900,"Reno, NV",40.24537,-119.54932
+40060,"Richmond, VA",37.41192,-77.44617
+40140,"Riverside-San Bernardino-Ontario, CA",34.55000,-116.12753
+40220,"Roanoke, VA",37.28534,-79.94648
+40340,"Rochester, MN",43.95545,-92.33732
+40380,"Rochester, NY",43.18801,-77.55378
+40420,"Rockford, IL",42.33164,-89.04202
+40580,"Rocky Mount, NC",35.94107,-77.79845
+40660,"Rome, GA",34.26307,-85.21438
+40900,"Sacramento-Roseville-Folsom, CA",38.78118,-120.99938
+40980,"Saginaw, MI",43.33499,-84.05329
+41060,"St. Cloud, MN",45.58616,-94.47237
+41100,"St. George, UT",37.28052,-113.50447
+41140,"St. Joseph, MO-KS",39.83414,-94.78412
+41180,"St. Louis, MO-IL",38.73502,-90.35080
+41420,"Salem, OR",44.90431,-122.90268
+41500,"Salinas, CA",36.23948,-121.30667
+41540,"Salisbury, MD",38.19473,-75.76593
+41620,"Salt Lake City-Murray, UT",40.47086,-113.01110
+41660,"San Angelo, TX",31.36379,-100.67317
+41700,"San Antonio-New Braunfels, TX",29.42836,-98.60180
+41740,"San Diego-Chula Vista-Carlsbad, CA",33.02810,-116.76988
+41780,"Sandusky, OH",41.53035,-82.79059
+41860,"San Francisco-Oakland-Fremont, CA",37.77393,-122.27328
+41940,"San Jose-Sunnyvale-Santa Clara, CA",36.90934,-121.37372
+42020,"San Luis Obispo-Paso Robles, CA",35.38754,-120.45075
+42100,"Santa Cruz-Watsonville, CA",37.02159,-122.00957
+42140,"Santa Fe, NM",35.50613,-105.97633
+42200,"Santa Maria-Santa Barbara, CA",34.53734,-120.03030
+42220,"Santa Rosa-Petaluma, CA",38.52527,-122.92188
+42340,"Savannah, GA",32.10654,-81.27096
+42540,"Scranton--Wilkes-Barre, PA",41.32287,-75.89606
+42660,"Seattle-Tacoma-Bellevue, WA",47.55466,-121.88361
+42680,"Sebastian-Vero Beach-West Vero Corridor, FL",27.69649,-80.57405
+42700,"Sebring, FL",27.34321,-81.34103
+43100,"Sheboygan, WI",43.71995,-87.63481
+43300,"Sherman-Denison, TX",33.62671,-96.67764
+43340,"Shreveport-Bossier City, LA",32.43770,-93.74503
+43420,"Sierra Vista-Douglas, AZ",31.87922,-109.75128
+43580,"Sioux City, IA-NE-SD",42.51850,-96.30729
+43620,"Sioux Falls, SD-MN",43.52721,-96.87414
+43640,"Slidell-Mandeville-Covington, LA",30.40776,-89.95444
+43780,"South Bend-Mishawaka, IN-MI",41.77334,-86.13484
+43900,"Spartanburg, SC",34.83772,-81.84696
+44060,"Spokane-Spokane Valley, WA",48.07701,-117.66784
+44100,"Springfield, IL",39.82938,-89.69685
+44140,"Springfield, MA",42.13534,-72.63152
+44180,"Springfield, MO",37.36093,-93.17695
+44220,"Springfield, OH",39.91674,-83.78432
+44300,"State College, PA",40.91902,-77.82008
+44420,"Staunton-Stuarts Draft, VA",38.16277,-79.12885
+44700,"Stockton-Lodi, CA",37.93444,-121.27166
+44940,"Sumter, SC",33.91617,-80.38238
+45060,"Syracuse, NY",43.20008,-76.07561
+45220,"Tallahassee, FL",30.34882,-84.27571
+45300,"Tampa-St. Petersburg-Clearwater, FL",28.12285,-82.52862
+45460,"Terre Haute, IN",39.39090,-87.34390
+45500,"Texarkana, TX-AR",33.47353,-94.21362
+45780,"Toledo, OH",41.54058,-83.69369
+45820,"Topeka, KS",39.04305,-95.80360
+45900,"Traverse City, MI",44.94078,-85.90491
+45940,"Trenton-Princeton, NJ",40.28342,-74.70168
+46060,"Tucson, AZ",32.09908,-111.78920
+46140,"Tulsa, OK",36.24929,-96.16486
+46220,"Tuscaloosa, AL",33.10928,-87.76456
+46300,"Twin Falls, ID",42.43519,-114.57130
+46340,"Tyler, TX",32.37494,-95.26903
+46520,"Urban Honolulu, HI",23.87280,-164.44361
+46540,"Utica-Rome, NY",43.33610,-75.18201
+46660,"Valdosta, GA",30.82962,-83.24142
+46700,"Vallejo, CA",38.26681,-121.94018
+47020,"Victoria, TX",28.72800,-97.19533
+47220,"Vineland, NJ",39.32800,-75.12928
+47260,"Virginia Beach-Chesapeake-Norfolk, VA-NC",36.83901,-76.39485
+47300,"Visalia, CA",36.22003,-118.80037
+47380,"Waco, TX",31.59403,-97.28138
+47460,"Walla Walla, WA",46.22966,-118.47851
+47580,"Warner Robins, GA",32.49023,-83.71201
+47900,"Washington-Arlington-Alexandria, DC-VA-MD-WV",38.83120,-77.49810
+47930,"Waterbury-Shelton, CT",41.52302,-73.08612
+47940,"Waterloo-Cedar Falls, IA",42.53602,-92.47182
+48060,"Watertown-Fort Drum, NY",43.99864,-76.05313
+48140,"Wausau, WI",44.89844,-89.75912
+48260,"Weirton-Steubenville, WV-OH",40.38791,-80.70429
+48300,"Wenatchee-East Wenatchee, WA",47.81825,-120.26463
+48540,"Wheeling, WV-OH",39.97477,-80.84112
+48620,"Wichita, KS",37.63793,-97.24635
+48660,"Wichita Falls, TX",33.77459,-98.49138
+48680,"Wildwood-The Villages, FL",28.70459,-82.08090
+48700,"Williamsport, PA",41.34343,-77.06420
+48900,"Wilmington, NC",34.25161,-78.03942
+49020,"Winchester, VA-WV",39.27219,-78.47371
+49180,"Winston-Salem, NC",36.07613,-80.34577
+49340,"Worcester, MA",42.35102,-71.90737
+49420,"Yakima, WA",46.45677,-120.73758
+49620,"York-Hanover, PA",39.91988,-76.72618
+49660,"Youngstown-Warren, OH",41.19582,-80.76733
+49700,"Yuba City, CA",39.15498,-121.51858
+49740,"Yuma, AZ",32.76888,-113.90565
