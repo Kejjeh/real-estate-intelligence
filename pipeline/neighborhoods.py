@@ -11,8 +11,8 @@ import json, re, time, sys, math
 
 API = 'https://services2.arcgis.com/qvkbeam7Wirps6zC/arcgis/rest/services/parcel_file_current/FeatureServer/0'
 OUT = Path(__file__).resolve().parents[1]/'site/data/areas.js'
-FIELDS = 'neighborhood,num_buildings,amt_sale_price,sale_date,year_built,total_floor_area,amt_assessed_value,council_district,zip_code,parcel_modified_date'
-START, END = '2023-01-01','2026-12-01'
+FIELDS = 'neighborhood,num_buildings,amt_sale_price,sale_date,year_built,total_floor_area,amt_assessed_value,use_code_description,parcel_modified_date'
+START, END = '2023-01-01','2026-01-01'
 def call(url, **params):
     q = url+'?'+urlencode(dict(f='json',**params))
     for i in range(3):
@@ -57,8 +57,29 @@ def summarize(rows):
     yrs,n=stat(rows,'year_built',1700,2026)
     area,an=stat(rows,'total_floor_area',200,20000,10)
     assess,en=stat(rows,'amt_assessed_value',1,3000000,100)
-    return dict(n=len(rows),year=yrs,yn=n,area=area,an=an,assessed=assess,en=en,
+    return dict(n=len(rows),one=sum(a['num_buildings']==1 for a in rows),year=yrs,yn=n,area=area,an=an,assessed=assess,en=en,
                 latest=len(sold),sn=len(prices),quart=[round(v/100)*100 if v else None for v in quart])
+
+
+MAP='https://services2.arcgis.com/qvkbeam7Wirps6zC/arcgis/rest/services/Current_City_of_Detroit_Neighborhoods/FeatureServer/0'
+def contours():
+    # Local illustration in Web Mercator, simplified to neighborhood scale.
+    groups=defaultdict(list)
+    q=call(MAP+'/query',where='1=1',outFields='nhood_name',returnGeometry='true',
+           outSR=3857,maxAllowableOffset=32,geometryPrecision=0)
+    assert not q.get('exceededTransferLimit')
+    for row in q['features']:
+        key=re.sub('[^a-z0-9]','',(row['attributes']['nhood_name'] or '').casefold())
+        for ring in row['geometry']['rings']:
+            out=[]
+            for a,b in ring:
+                p=(round((a+9271800)/54),round((5228900-b)/54))
+                if not out or out[-1]!=p:out.append(p)
+            if out and out[-1]==out[0]:out.pop()
+            if len(out)>2:
+                groups[key].append('M'+' '.join('%d,%d'%p for p in out)+'Z')
+    assert 100<len(groups)<600
+    return {k:''.join(r) for k,r in groups.items()}
 
 def build():
     meta=call(API)
@@ -71,19 +92,25 @@ def build():
         field='building_style'
         values=codes(field)
     assert values,'No unambiguous two-unit category. Review codebook.'
+    assert field=='use_code_description' and set(values)=={'DUPLEX','TWO FAMILY'}
     print('Selected',field,values)
-    sql=field+' IN ('+','.join("'"+v+"'" for v in values)+')'
+    sql=field+' IN ('+','.join("'"+v+"'" for v in values+['THREE FAMILY','FOUR FAMILY'])+')'
     count=request(where=sql,returnCountOnly='true')['count']
     print('Matching parcels', count, flush=True)
     assert 100<count<=75000
     rows=[]
     while len(rows)<count:
-        page=request(where=sql,outFields=FIELDS,orderByFields=idcol,resultOffset=len(rows),resultRecordCount=1000)
+        page=request(where=sql,outFields=FIELDS+','+idcol,orderByFields=idcol,resultOffset=len(rows),resultRecordCount=1000)
         batch=[r['attributes'] for r in page['features']]
         assert len(batch)>0
         rows.extend(batch)
     assert len(rows)==count
     assert count==request(where=sql,returnCountOnly='true')['count']
+    assert len({r[idcol] for r in rows})==count
+    counts=Counter(r[field] for r in rows)
+    assert set(counts)==set(values+['THREE FAMILY','FOUR FAMILY'])
+    types={k:summarize([r for r in rows if r[field]==k]) for k in sorted(counts)}
+    rows=[r for r in rows if r[field] in values]
     groups=defaultdict(list)
     for a in rows:
         name=' '.join((a.get('neighborhood') or '').strip().split())
@@ -94,7 +121,12 @@ def build():
     assert len(areas)>=5
     last=max(date_string(a['parcel_modified_date']) for a in rows)
     published=dict(asof=date.today().isoformat(),start=START,end=END,modified=last,field=field,values=values,
-                   city=summarize(rows),areas=areas)
+                   city=summarize(rows),types=types,areas=areas)
+    shapes=contours()
+    match=sum(re.sub('[^a-z0-9]','',r['name'].casefold()) in shapes for r in areas)
+    print('Shape count and exact normalized matches',len(shapes),match)
+    assert match>=.8*len(areas)
+    published['shapes']=shapes
     print('Published neighborhoods',len(areas),published['city'])
     return published
 
@@ -104,4 +136,7 @@ if __name__=='__main__':
     if '--log' in sys.argv:
         for row in data.pop('areas'):
             print('DETROW',json.dumps(row,separators=(',',':')))
+        for k,v in data.pop('shapes').items():
+            print('DETSHAPE',json.dumps([k,v],separators=(',',':')))
         print('DETMETA',json.dumps(data,separators=(',',':')))
+
