@@ -1,7 +1,14 @@
 'use strict';
 const assert=require('node:assert/strict');
 global.window=global;
-for(const file of ['data/coverage','data/markets','data/context','data/districts','finance','evidence','compare','atlasstudy'])require('../site/'+file+'.js');
+for(const file of ['data/coverage','data/markets','data/context','data/districts','data/local','finance','evidence','compare','atlasstudy'])require('../site/'+file+'.js');
+assert.equal(Object.keys(LocalChecks).length,53);
+for(const c of Markets){
+ const [office,url,question]=LocalChecks[c.id];
+ assert.ok(office.length>3&&question.length>30);
+ assert.ok(new URL(url).protocol==='https:'&&!/[<>"\\]/.test(url));
+ assert.ok(Math.min(...c.cases.flatMap(p=>p.shocks))<0);
+}
 const cities=AtlasStudy.censusCities();
 assert.equal(cities.length,387);
 const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-6,x+' differs from '+y);

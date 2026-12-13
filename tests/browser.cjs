@@ -139,6 +139,8 @@ async function checkStudio(page, tab, width) {
       await page.selectOption('#city','14');
       const result=async()=>parseFloat(await page.locator('#rankings tbody tr.focus td').nth(4).innerText());
       assert.equal(await result(),10.63);
+      assert.ok((await page.locator('#profile [data-local-law]').getAttribute('href')).startsWith('https://'));
+      assert.match(await page.locator('#profile').innerText(),/qualifying tracts/);
       await page.click('#rental');
       assert.equal(await result(),21.26);
       await page.click('#owner');

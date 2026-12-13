@@ -109,8 +109,29 @@ function exportsFor(el,name,cols,rows){
 const filters={q:'',signal:'',scope:'',sales:false,grade:'',order:[['rank',1]]};
 const locName=c=>LabData.names[LabData.groups[c.n]];
 const marketMeta=c=>Coverage.metros.find(m=>m.id===c.cbsa);
-const flags=c=>[c.thin?'Thin sales':'',c.limit?'Loan ceiling':'',c.v>=8?'Vacancy ≥8%':'',c.t>=1.4?'Tax ≥1.4%':'',c.ins/c.p>=.012?'Premium ≥1.2%':'',marketMeta(c).quality!=='MSA'?'Division HPI':''].filter(Boolean);
+const flags=c=>[c.thin?'Thin sales':'',c.limit?'Loan ceiling':'',c.v>=8?'Vacancy ≥8%':'',c.t*(state.inv?1.15:1)>=1.4?'Tax ≥1.4%':'',c.ins*(state.inv?1.25:1)/c.p>=.012?'Premium ≥1.2%':'',marketMeta(c).quality!=='MSA'?'Division HPI':''].filter(Boolean);
 const historyWin=c=>100*c.wins/16;
+const shockTests=['a 10% cut to rent','$25,000 of immediate work','1% annual appreciation','a 10% fund return','a mortgage rate one point higher','a 25% insurance increase','two extra vacancy points'];
+function explainCity(c,inv){
+ const [a,b]=c.cases,lead=a.gap-b.gap,low=Math.min(...c.shocks),shock=shockTests[c.shocks.indexOf(low)];
+ const difference=lead===0?'Both strategies tie at year ten.':(lead>0?'Sharing a unit':'Renting both units')+' leads by '+money(Math.abs(lead))+' per owner after ten years.';
+ const input=MetroContext.rows[c.cbsa],quart=Districts.rows[c.cbsa].q;
+ const cap=c.limit?'The assumed loan exceeds the national ceiling. ':c.thin?'Fewer than 15 sales make this price particularly uncertain. ':'';
+ const takeaway=c.beRent==null?'':c.beRent<=c.r?'The model can absorb about '+money(c.r-c.beRent)+' less monthly rent per unit before the ten-year advantage disappears.':'This price needs about '+money(c.beRent-c.r)+' more rent per unit each month to reach parity.';
+ return `<div class="grid2"><div><h3>What drives the decision?</h3><p>${cap}${difference} ${takeaway}</p>
+ <p class="small muted">Of seven individual tests, ${shock} cuts the ${inv?'rental':'live-in'} result most, by ${money(Math.abs(low))} each. ${c.note||''}</p></div>
+ <div><h3>How local is this rent?</h3><p>${integer(input.duplex)} housing units were in two-unit buildings. The middle half of qualifying tract medians ranged from ${money(quart[2])} to ${money(quart[4])} per month.</p>
+ <p class="small muted">ACS 2020–24 · ${integer(quart[1])} qualifying tracts · two-bedroom gross rent including utilities. The investment model separately estimates ${money(c.r)} per unit using a later metro rent index.</p></div></div>`
+}
+function localDue(c,inv){
+ const [authority,url,prompt]=LocalChecks[c.id],esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+ const x=Finance.defaults(c,inv);
+ return `<p>${esc(prompt)} <a data-local-law href="${esc(url)}" target="_blank" rel="noopener">${esc(authority)} ↗</a></p>
+ <p class="small muted">Check the property’s jurisdiction. City rules may cover only part of this metro.</p>
+ <p><b>Tax estimate</b> · ${pct(x.t)} of value, or ${money(x.t*x.p/100)} in year one. Verify the post-sale assessment, special levies and any occupancy exemption.</p>
+ <p><b>Insurance estimate</b> · ${money(x.ins)} in year one. Get an address-specific quote including the rental use, replacement limit and exclusions.</p>
+ <p class="small muted">Pure rental raises the owner tax and insurance proxies by 15% and 25%, respectively. ${note('docs/checks.md','Local source register')}</p>`
+}
 function cities(el,ctx){
  const {city,inv}=ctx,a=rows(inv),c=a.find(d=>d.id===city.id);
  for(const m of a){
@@ -121,17 +142,17 @@ function cities(el,ctx){
  }
  const priority=a.slice().sort((a,b)=>['Green','Amber','Red'].indexOf(a.sig)-['Green','Amber','Red'].indexOf(b.sig)||b.backed-a.backed||a.rank-b.rank);
  priority.forEach((m,i)=>m.evidenceRank=i+1);
- const d=c.ledger, round=v=>Math.round(v*100)/100;
+ const d=c.ledger, round=v=>v==null?null:Math.round(v*100)/100;
  const cols=[
- ['n','Market',c=>c.n,(_,c)=>`<span class="rank">${c.rank}</span>${cityButton(c)}`],
- ['rank','Rank',c=>c.rank],['sig','Signal',c=>c.sig,badge],['grade','Evidence',m=>m.grade,(_,m)=>Evidence.badge(m)],['yield','Tenant yield %',m=>round(m.ledger.tenantYield),x=>pct(x)],
+ ['n','Market',c=>c.n,(_,c)=>`<span class="rank">${filters.order[0][0]==='eRank'?c.evidenceRank:c.rank}</span>${cityButton(c)}`],
+ ['rank','Base rank',c=>c.rank],['sig','Signal',c=>c.sig,badge],['grade','Evidence',m=>m.grade,(_,m)=>Evidence.badge(m)],['yield','Tenant yield %',m=>round(m.ledger.tenantYield),x=>pct(x)],
  ['entryCash','Upfront each $',m=>Math.round(m.ledger.cash),money],['netCash','Monthly cash $',m=>Math.round(m.ledger.cashFlow),cash],['saved','Rent saved $',m=>Math.round(m.ledger.savedEach),money],['monthly','Monthly edge $',m=>m.first,cash],
  ['gap','Base gap $',c=>c.gap,cash],['stress','Stress gap $',c=>c.stress,cash],['wins','Past wins %',historyWin,(x,c)=>`<span title="${c.wins} wins in 16 holds">${pct(x,1)}</span>`],
- ['strict','Stricter screen',c=>c.strict?'Pass':'—'],['p10','Sim. P10 $',c=>c.p10,cash],['tail','Worst 5% mean $',c=>c.tail,cash],['median','Past median $',c=>c.mid,cash],['rate','Parity rate %',c=>c.beRate,x=>pct(x)],['required','Parity tenant yield %',c=>round(c.beYield*(inv?1:.5)),x=>pct(x)],['fullReq','Parity full yield %',c=>c.beYield,x=>pct(x)],
+ ['strict','Stricter screen',c=>c.strict?'Pass':'—'],['p10','Sim. P10 $',c=>c.p10,cash],['tail','Worst 5% mean $',c=>c.tail,cash],['median','Past median $',c=>c.mid,cash],['rate','Parity rate %',c=>c.beRate,x=>pct(x)],['required','Parity tenant yield %',c=>c.beYield==null?null:round(c.beYield*(inv?1:.5)),x=>pct(x)],['fullReq','Parity full yield %',c=>c.beYield,x=>pct(x)],
  ['base','Base year',c=>c.when[0]],['bull','Bull year',c=>c.when[1]],['bear','Bear year',c=>c.when[2]],
  ['price','Price $',c=>c.p,money],['r','Unit rent $',c=>c.r,money],['offer','Parity price $',c=>c.offer,money],
  ['effective','Effective yield %',m=>round(m.ledger.effectiveYield),x=>pct(x)],['potential','Full potential %',m=>m.yield,x=>pct(x)],['noi','Building NOI $',m=>Math.round(m.ledger.noi),money],['coc','Cash-on-cash %',m=>round(m.ledger.coc),x=>pct(x)],['cross','First parity year',m=>m.cross],['eRank','Evidence rank',m=>m.evidenceRank],['score','Stress / price %',c=>c.score,x=>pct(x)],['vac','Vacancy %',c=>c.v,x=>pct(x)],['tax','Modeled tax %',c=>round(c.t*(inv?1.15:1)),x=>pct(x)],['ins','Modeled premium $',c=>Math.round(c.ins*(inv?1.25:1)),money],
- ['flags','Review flags',c=>flags(c).join(' · ')||'Standard checks'],['count','Sales',c=>c.sample.replace('<','Under ')],['cluster','HPI cluster',locName],['hist','Past rank by median',c=>c.histRank],
+ ['authority','Local authority',m=>LocalChecks[m.id][0]],['sourceLink','Official guidance',m=>LocalChecks[m.id][1],(url,m)=>`<a href="${url}" target="_blank" rel="noopener">Check rules ↗</a>`],['diligence','Local check',m=>LocalChecks[m.id][2]],['flags','Review flags',c=>flags(c).join(' · ')||'Standard checks'],['count','Sales',c=>c.sample.replace('<','Under ')],['cluster','HPI cluster',locName],['hist','Past rank by median',c=>c.histRank],
  ['reno','Past + work $',c=>c.rehab,cash],['lower','Past low rent $',c=>c.lower,cash],['alt','Past alt anchor $',c=>c.alt,cash],['legacy','Legacy base $',c=>c.legacy,cash],['oldRank','Legacy rank',c=>c.oldRank],['reserve','Sim. P95 reserve $',c=>c.reserve,money],['p50','Sim. median $',c=>c.p50,cash],['p90','Sim. P90 $',c=>c.p90,cash],['strategy','Strategy',()=>mode(inv)],['cbsa','CBSA',c=>c.cbsa]
  ];
  el.innerHTML=`<div class="stack">
@@ -146,19 +167,19 @@ function cities(el,ctx){
  <div id="rankings" class="table-wrap list" style="max-height:430px" tabindex="0" aria-label="Market results"></div>
  <div class="small muted">Tenant yield counts ${inv?'two leased units':'one leased unit'} before vacancy and costs. Monthly cash and rent saved are per owner, averaged over year one. Add them for monthly edge. Evidence grades reflect data quality within this study. ${note('docs/evidence.md','Grade rules')}</div><div class="small muted">Past wins and medians span 16 overlapping 2000–15 purchases, each held ten years. Base, bull and bear years mark the first green purchase under each rate path. A dash means none through 2036, or no break-even rate within 0–40%.</div></section>
  <section class="panel stack" id="profile"><div class="between"><div class="row"><h2>${c.n}</h2>${badge(c.sig)}${Evidence.badge(c)}<span class="tag">#${c.rank} of 53</span></div><div class="row">${jump('compare','Compare four strategies','primary')}${jump('districts','Within this metro','btn')}${jump('landlord','Edit assumptions','btn')}${jump('risk','Test risks','btn')}</div></div>
- <p>${c.note||`${c.gap>=0?'The projected base case clears parity':'Renting and investing leads at this price'}. ${c.stress<0?'The combined stress leaves a shortfall.':'The combined stress leaves a positive margin.'} ${c.thin?'Sparse sales limit confidence.':''}`}</p>
+ ${explainCity(c,inv)}
  <div class="grid4">${kpi('Modeled price',money(c.p),`${c.sample.replace('<','Under ')} reported sales · pooled 2–4`)}${kpi('Monthly unit rent',money(c.r),`${pct(d.tenantYield)} tenant yield · ${pct(c.yield)} full potential`)}${kpi('Ten-year advantage',cash(c.gap),`${moneySign(c.first)} monthly · year one`)}${kpi('Stressed advantage',cash(c.stress),`${pct(c.score)} of full price`)}</div>
  <div class="grid4">${kpi('Upfront each',money(d.cash),'Down payment and closing costs')}${kpi('Monthly cash each',cash(d.cashFlow),'After expenses and financing')}${kpi('Rent saved each',money(d.savedEach),'Monthly housing benefit')}${kpi('Monthly edge each',cash(d.first),'Cash plus rent saved · year one')}</div>
  <div class="grid2"><div>${item('Building NOI · year one',money(d.noi))}${item('Tenant yield after vacancy',pct(d.effectiveYield))}</div><div>${item('Cash-on-cash · excludes rent saved',pct(d.coc))}${item('First break-even sale',c.cross?'Year '+c.cross:'Beyond 10 years')}</div></div>
  ${Evidence.panel(c)}
  <details><summary>Stricter screen · ${c.strict?"Pass":"Falls short"} · 10th percentile ${moneySign(c.p10)} per owner</summary><p>From 10,000 paths, the median gap is ${moneySign(c.p50)}. The worst 5% average ${moneySign(c.tail)}. These are simulated outcomes under chosen assumptions.</p><p>Require green, at least 12 past wins, positive historical medians for each alternate price, rent and repair test, a nonnegative first-year edge and positive simulated 10th percentile. This extra screen is a judgment. ${note("docs/results.md","Compare results")}</p></details>
  <div class="grid2"><div><h3>What would make the deal work?</h3>
- ${item('Maximum purchase price',money(c.offer))}${item('Mortgage rate at parity',pct(c.beRate))}${item('Tenant yield at parity',pct(c.beYield*(inv?1:.5)))}${item('Full yield at parity',pct(c.beYield))}${item('Monthly unit rent at parity',money(c.beRent))}${item('First green · base / bull / bear',c.when.map(year).join(' / '))}</div>
+ ${item('Maximum purchase price',money(c.offer))}${item('Mortgage rate at parity',pct(c.beRate))}${item('Tenant yield at parity',pct(c.beYield==null?null:c.beYield*(inv?1:.5)))}${item('Full yield at parity',pct(c.beYield))}${item('Monthly unit rent at parity',money(c.beRent))}${item('First green · base / bull / bear',c.when.map(year).join(' / '))}</div>
  <div><h3>How robust was the historical result?</h3>
  ${item(`${c.wins} of 16 wins · median gap`,cash(c.mid))}${item('Rebuilt from current price',cash(c.alt))}${item('Rent at 75% of typical',cash(c.lower))}${item('Extra $25,000 at closing',cash(c.rehab))}${item('Original forward gap · rank '+c.oldRank,cash(c.legacy))}</div></div>
  <p class="small muted">Break-evens change one input at a time. The maximum price holds common expenses at the original dollar amount. Historical sensitivities are separate runs. The current screen uses rounded model inputs.</p>
  <div class="grid2"><div><h3>Local checks</h3><div class="row" style="margin-bottom:12px">${(flags(c).length?flags(c):['Standard checks']).map(t=>`<span class="tag">${t}</span>`).join('')}</div>
- ${c.check}<p class="small muted">Rental-only modeling adds 15% to tax and 25% to insurance. Rules can differ within a metro. Verify locally.</p></div>
+ ${localDue(c,inv)}</div>
  <div><h3>Change to ten-year gap per owner</h3>${['10% lower rent','$25,000 repair at purchase','1% appreciation','10% fund return','One point higher note','25% higher premium','Two points more vacancy'].map((t,i)=>`<div class="line"><div class="between small"><span>${t}</span>${cash(c.shocks[i])}</div><div class="track" style="height:4px;margin-top:5px"><i style="background:var(--bad);width:${widths(Math.abs(c.shocks[i]),Math.max(...c.shocks.map(Math.abs)))}%"></i></div></div>`).join('')}</div></div>
  <div class="between small muted"><span>${marketMeta(c).quality} · ${marketMeta(c).fh} · ${locName(c)}</span>${jump('backtest','See every cohort →')}</div>
  </section></div>`;
@@ -255,7 +276,8 @@ function inventory(target,ctx){
 function loadRoute(profile=false){
  const [t,raw,mode]=location.hash.slice(1).split('/');
  if(t==='content'){history.replaceState(null,'',hash());root.focus();return}
- const def=tabs.find(row=>row[0]===t)||tabs[0];
+ const requested=t==='compare'&&tier(raw)&&!current(raw)?'scenarios':t;
+ const def=tabs.find(row=>row[0]===requested)||tabs[0];
  const id=def[0]==='areas'?14:wide(def[0])?(tier(raw)?.rank??state.id):(current(raw)?.id??studyId);
  if(current(id))studyId=id;
  const inv=mode?mode==='rental':state.inv;
