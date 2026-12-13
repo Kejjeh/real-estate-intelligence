@@ -1,4 +1,4 @@
-name: Review HUD ZIP rent evidence
+name: Review Census tract evidence
 on:
   push:
     branches: [main]
