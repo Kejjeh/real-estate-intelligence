@@ -47,7 +47,7 @@ def read_one(table, ids):
                     if not line.startswith(b"310"):
                         continue
                     row = line.rstrip(b"\n\r").split(b"|")
-                    ident = re.fullmatch(rb"3100+US([0-9]{5})", row[0])
+                    ident = re.fullmatch(rb"310(?:M[0-9]|00)00US([0-9]{5})", row[0])
                     if not ident or (cbsa := ident[1].decode()) not in ids:
                         continue
                     if cbsa in found:

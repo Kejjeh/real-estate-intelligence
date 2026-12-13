@@ -9,6 +9,7 @@ import json
 import lzma
 import re
 import sys
+import gzip
 import urllib.request
 from pathlib import Path
 from statistics import median, quantiles
@@ -29,14 +30,19 @@ def read_js(file):
 
 def fetch():
     for yr, url in FILES:
-        try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'}), timeout=45) as r:
-                body = r.read(20000000)
-            if body[:2] != b'PK':
-                raise ValueError('Expected workbook')
-            return yr, url, body
-        except (ValueError, OSError) as e:
-            print('Source inaccessible', yr, str(e))
+        for address in (url,url.replace('www.huduser.gov','huduser.gov')):
+            try:
+                with urllib.request.urlopen(address, timeout=45) as r:
+                    body = r.read(20000000)
+                    print('HUD download',r.url, r.status,r.headers.get('Content-Type'),len(body))
+                if body[:2] == b'\x1f\x8b':
+                    body = gzip.decompress(body)
+                if body[:2] != b'PK':
+                    print('Expected workbook',repr(body[:230]))
+                    continue
+                return yr, url, body
+            except (ValueError, OSError) as e:
+                print('Source inaccessible', yr, str(e))
     raise RuntimeError('No HUD file')
 
 
