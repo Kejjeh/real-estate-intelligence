@@ -65,3 +65,5 @@ For each independent purchase the renter invests the down payment and acquisitio
 
 The [source and assumptions register](../DATA_SOURCES.md) specifies the benchmark. Broad HPI exit paths, revised backcasts, current tax rates carried into the past and future-dated anchors create hindsight bias. The exercise cannot establish what an investor could have found, financed or predicted at the time. A genuine out-of-sample test requires date-stamped source vintages, financing limits and independent property records.
 
+
+[Data Provided by Zillow Group.](https://www.zillow.com/research/data/) Housing market inputs also use the [Redfin Data Center](https://www.redfin.com/news/data-center/). Derived research estimates are subject to source terms.

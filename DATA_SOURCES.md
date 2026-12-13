@@ -1,5 +1,7 @@
 # Data sources and assumptions
 
+[Data Provided by Zillow Group.](https://www.zillow.com/research/data/) Housing market inputs also use the [Redfin Data Center](https://www.redfin.com/news/data-center/). Derived research estimates are subject to source terms.
+
 The December 13, 2026 benchmark contains 53 metros and uses a different data vintage for each variable. Its public figures are derived model estimates. The wider Census screen has separate coverage. Vendor extracts are local inputs. Check source terms before reuse. Revised histories and later anchors introduce hindsight. A release date, an observation period and the date of this snapshot can all differ.
 
 Start with the [warehouse guide](docs/warehouse.md) for Census geography, public refreshes, gaps and optional private inputs. The [benchmark audit](docs/audit.md) covers reconciliation, sample sizes, checks and limitations. Public sources may be revised. Preserve vintage metadata before updating.

@@ -74,3 +74,5 @@ The building series uses the Redfin Q4 summary from 2012. Thin sales and changin
 ## Operational limits
 
 The model report is separate from the financial ledger, scenario dates, stress tests and city rankings. Estimates must stay descriptive until genuinely point-in-time data and an independent evaluation period are available. The code does not learn listing valuations, taxes, insurance, legal risk or borrower eligibility. No protected traits, applicant data, private account balances or personal addresses enter any research model. Market-level aggregation still masks substantial local variation. See the [refresh checks](docs/models.md) before replacing any results.
+
+[Data Provided by Zillow Group.](https://www.zillow.com/research/data/) Housing market inputs also use the [Redfin Data Center](https://www.redfin.com/news/data-center/). Derived research estimates are subject to source terms.

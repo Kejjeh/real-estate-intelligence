@@ -64,3 +64,5 @@ Run `node tests/risk.cjs` from the repository root. Each preset is exercised wit
 
 The synthetic regression fixture uses a $300,000 property, $1,500 monthly rent per unit, $2,200 annual premium, 6% vacancy, 1.5% tax and a 7.23% benchmark. The default seed yields an owner-occupied median gap of $28,239 and a pure-rental median gap of $16,925. These values are reproducibility checks for invented inputs.
 
+
+[Data Provided by Zillow Group.](https://www.zillow.com/research/data/) Housing market inputs also use the [Redfin Data Center](https://www.redfin.com/news/data-center/). Derived research estimates are subject to source terms.

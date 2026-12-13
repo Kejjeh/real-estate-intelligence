@@ -107,6 +107,19 @@ Each row changes one assumption across all 53 current cases per strategy. The do
 
 **Joint stress** combines rent −10%, vacancy +2 percentage points, premiums +25%, annual maintenance rising from 1.5% to 2% of value and a floor rising from $3,000 to $4,000. It leaves nine positive live-in gaps and seven positive rental gaps. All green markets survive each single change above in isolation. The joint stress does not include slower appreciation, a large renovation bill or a higher fund return. The individual rows cannot be added to estimate a combined result.
 
+## What if the building also needs immediate work?
+
+Apply the combined operating stress and add a $25,000 outlay at closing without resale credit. This is an additional judgment test. The costs of deferred work may be far higher. The rerun below uses unrounded cash flows for both strategies.
+
+| Metro | Live-in gap per owner | Rental gap per owner |
+| --- | ---: | ---: |
+| Detroit | +$29,135 | +$6,862 |
+| Pittsburgh | +$24,162 | +$7,940 |
+| Memphis | +$13,291 | −$9,271 |
+| Rochester | +$7,791 | −$9,745 |
+
+Those are all markets with a positive result for either strategy under this combination. For a pure rental, only Pittsburgh and Detroit remain positive. Their remaining margin is small enough for an incorrect lease estimate or a major structural problem to erase it. Check the asking price against nearby sales of the same building type and compare actual leases with the assumed per-unit rent before using a parity price.
+
 ## How to read the rankings
 
 The model uses the 50 largest US metros by 2025 population plus Buffalo, Rochester and Albany. All pass the study's broad remote-work filter. Neighborhood suitability, service quality and work hours remain individual checks. Each transaction assumes a duplex, with two equal owners sharing a unit or renting out both, 3% acquisition costs, 6% selling costs and unpaid self-management. The live-in case puts 3.5% down with FHA insurance at a 7.23% note. The rental case puts 25% down at 7.98% and raises tax and insurance estimates by 15% and 25%. At each month-end the side spending less invests the difference. The fixed projection assumes 3% annual price and rent growth, 4% premium growth and an 8% fund return including dividends. [Full cash-flow assumptions](finance.md)
@@ -270,3 +283,5 @@ for (const i of [0, 1]) {
   }
 }
 ```
+
+[Data Provided by Zillow Group.](https://www.zillow.com/research/data/) Housing market inputs also use the [Redfin Data Center](https://www.redfin.com/news/data-center/). Derived research estimates are subject to source terms.
