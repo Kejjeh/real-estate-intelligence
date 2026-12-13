@@ -70,14 +70,16 @@ jobs:
         run: |
           python -m pip install -r models/requirements.txt
           python models/train.py --hpi "$FHFA_PATH" --keep-aux --release-guard
+          python models/validation.py --hpi "$FHFA_PATH"
       - name: Validate and stage public candidates
         run: |
           python pipeline/monitor.py check
           python tests/lab.py
           node --check site/data/coverage.js
           node --check site/data/lab.js
+          node tests/validation.cjs
           mkdir "$WAREHOUSE/review"
-          cp site/data/coverage.js site/data/lab.js "$WAREHOUSE/report.json" "$WAREHOUSE/review/"
+          cp site/data/coverage.js site/data/lab.js site/data/validation.js "$WAREHOUSE/report.json" "$WAREHOUSE/review/"
       - uses: actions/upload-artifact@v4
         with:
           name: public-review-${{ github.run_id }}-${{ github.run_attempt }}

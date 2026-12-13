@@ -55,6 +55,33 @@ async function check(browser,width,height){
   assert.ok(pdf.length>20000&&pdf.slice(0,5).toString()==='%PDF-');
   console.log('Print produced',pdf.length,'bytes');
  }
+ await page.locator('.showcase a.cta').click();
+ await page.waitForURL(url=>url.hash==='#draft/14/rental');
+ const advance=page.locator('#content #next');
+ const titles=['The opening numbers.', 'The rent was optimistic.', 'The bills come in.', 'The roof needs work.', 'You have to sell in year 3.'];
+ for(const title of titles){
+  await advance.click();
+  assert.equal(await page.locator('#content #title').innerText(),title);
+ }
+ await page.getByText('Renting and investing wins.',{exact:true}).waitFor();
+ await open('partners');
+ await page.locator('[data-pt-one]').click();
+ assert.equal(await page.locator('[data-pt-slider]').getAttribute('max'),'10');
+ await page.locator('[data-pt-reset]').click();
+ assert.equal(await page.locator('[data-pt-slider]').getAttribute('max'),'25');
+ await open('validation');
+ await page.locator('[data-era="crash"]').click();
+ assert.equal(await page.locator('[data-first]').inputValue(),'2007');
+ assert.equal(await page.locator('[data-last]').inputValue(),'2010');
+ await page.locator('[data-cohort]').selectOption('core');
+ await open('building');
+ await page.locator('#bx-count').selectOption('4');
+ await page.locator('#bx-go').click();
+ await page.waitForURL(url=>url.hash.startsWith('#report/'));
+ await page.locator('#makePdf').waitFor();
+ assert.match(await page.locator('#casePick option:checked').textContent(),/3D Explorer/);
+ assert.match(await page.locator('#content').innerText(),/4 units/);
+ console.log('Live game, buyout reset, validation interval and four-unit report passed',width);
  assert.deepEqual(errors,[]);
  console.log('Live checks passed',width,height);
  await context.close();
