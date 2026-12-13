@@ -1,0 +1,24 @@
+name: Review neighborhood evidence
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/areas.yml', 'pipeline/neighborhoods.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  detroit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Aggregate assessor data without retaining raw observations
+        run: python pipeline/neighborhoods.py --log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: detroit-review
+          path: site/data/areas.js
+          if-no-files-found: error
+          retention-days: 14
