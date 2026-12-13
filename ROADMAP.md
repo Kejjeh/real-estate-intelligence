@@ -17,3 +17,33 @@ The study compares equal monthly contributions to housing and an index fund, wit
 | 10 | Deploy only verified static files | Check Pages, tracked data, refresh gates and recovery |
 
 See README for actual coverage and outstanding work. Never commit private inputs or raw vendor archives. New sources must pass a redistribution review before inclusion.
+
+## Release assessment · December 13, 2026
+
+Use this assessment alongside the checks above. A calculation that runs with proxies is a limited implementation. Experiments do not set the purchase signal.
+
+| Phase | Status | Evidence and remaining work |
+|---|---|---|
+| 0 · Audit | Implemented with limited data | All 1,696 benchmark and 1,696 alternate ten-year runs and 318 crossing dates reproduced. Source series and ledgers checked. Some manual cost inputs cannot be independently reconstructed from the available files. |
+| 1 · Warehouse | Implemented with limited data | Python, DuckDB, SQL and Parquet pipeline. 387 metro profiles, 386 HPI series, 75 vacancy means, 53 small-multifamily screens. Missing transaction-level unit types, historical boundary chains, neighborhood economics and many public cost series. |
+| 2 · Finance | Implemented with limited data | Monthly cash flows and account matching, 1–40 year horizons, origination, chosen refinance, conversion, delays, buyouts and parity offers. Income taxes are sensitivities. State-specific rules, individual credit eligibility, points pricing and detailed asset schedules remain unresolved. |
+| 3 · Regression | Experimental | Linear, penalized, fixed-effects and logistic analyses are fitted on metro histories. Expense and parcel panels and calibrated ten-year events remain unsupported. |
+| 4 · Machine learning | Experimental | Time-ordered and geographic evaluations, trees, forests, boosting, analogues, SHAP and error charts. Property comparables require local input. No automated appraisal or lease forecast. |
+| 5 · Segmentation | Experimental | Six price features, PCA, K-means, Ward, mixtures and density diagnostics, historical assignments and stability. Changes in supply, local income, liquidity and employment are absent. |
+| 6 · Risk | Experimental | 10,000 joint paths per case, 16 presets and reproducible sensitivity checks. Local and event assumptions are judgment. Price bands under-cover. No fully estimated multivariate rental, cost and rate forecast. |
+| 7 · Validation | Implemented with limited data | Expanding tests, rolling spatial holdout, blocked error comparisons and suppression of unsupported probabilities. Revised data limit real-time validity. Point-in-time vintages and independent cycles remain scarce. |
+| 8 · Property | Implemented with limited data | Private CSV, lease roll, nearby records, K sensitivity, historical errors, offer constraints and browser watchlist. Authorized automated parcel and listing data are unavailable. |
+| 9 · Website | Implemented with limited data | Twelve views, interactive maps and charts, CSV, native Excel, print, local storage and filtered views. Map resolution stops at metros. Risk simulation assumes equal partners. Shared URLs carry public selection only. |
+| 10 · Publishing | Implemented with limited data | Pages delivery is gated by release and browser tests. Read-only source monitors and candidate builds publish review artifacts. Manual promotion and periodic regulatory review remain necessary. Scheduled recurrence needs observation over time. |
+
+## Priorities
+
+1. **Check the rent and price pair.** Build permissioned matched sales, rent rolls and unit counts in Detroit, Pittsburgh, Memphis and Rochester. Attach condition, year built, renovation invoices and transaction dates. Test whether the original margins survive matched comparisons.
+2. **Measure geographic costs.** Add historical county FIPS crosswalks, city rules, parcel assessment resets, FEMA exposure, bindable insurance and FHA eligibility. Keep neighborhood inputs descriptive and avoid demographic steering.
+3. **Expand only with verified inputs.** Add HUD FMR and ACS bedroom-specific rent, housing supply, permits, employment and income series with release dates. Resolve divisions and municipal boundaries. Preserve time-stamped revisions and verify each license before adding investment screens.
+4. **Re-evaluate predictive skill.** Refit from authentic vintages, compare time and geographic holdouts, preregister error thresholds and monitor calibration. Add richer forecast families only if they beat basic comparators. Do not manufacture independent decades by counting overlapping periods.
+5. **Strengthen operations.** Test other browser engines and assistive technology. Track source drift, improve tax and insurance change logs, archive validated release manifests and repeat a rollback exercise.
+
+## Coverage deliberately left open
+
+Broad housing, equity and rent series support the current study. Listing-level AVMs, full deal-level deed history, verified crime, broadband, healthcare and transit metrics, alternative cash, bond and REIT benchmark histories, ground-truth tenancy records and parcel-level legal decisions are outstanding. A static site cannot securely retain provider credentials. Data needing keys or nonpublic licenses should be acquired and reviewed outside the published site.

@@ -1,2 +1,63 @@
-# real-estate-intelligence
-Compare owning, renting and investing across U.S. housing markets. Open research methods, private in-browser calculations.
+# Real Estate Intelligence
+
+[Open the research platform](https://kejjeh.github.io/real-estate-intelligence/) · [Market findings](docs/results.md) · [Data register](DATA_SOURCES.md) · [Model cards](MODEL_CARDS.md) · [Phase status](ROADMAP.md)
+
+Compare buying with renting equivalent housing and investing the same cash. Choose a metro and financing mode, then move from a national comparison to a specific building. The public snapshot is dated **13 December 2026**. The observation periods vary by source.
+
+## Where to start
+
+| Question | Open |
+| --- | --- |
+| How widespread are favorable conditions? | [Overview](https://kejjeh.github.io/real-estate-intelligence/#overview/14/owner) and [Interactive Map](https://kejjeh.github.io/real-estate-intelligence/#map/28/owner) |
+| Where do both strategies survive a stricter screen? | [Cities](https://kejjeh.github.io/real-estate-intelligence/#cities/28/owner) and [106 ranked cases](docs/results.md) |
+| How does my deal compare with waiting? | [Landlord](https://kejjeh.github.io/real-estate-intelligence/#landlord/28/owner) and [Buy vs. Rent](https://kejjeh.github.io/real-estate-intelligence/#buy/28/owner) |
+| What offer meets my objectives? | [Property Analyzer](https://kejjeh.github.io/real-estate-intelligence/#property/28/rental) and [CSV instructions](docs/property.md) |
+| What happened in prior cycles? | [Backtesting](https://kejjeh.github.io/real-estate-intelligence/#backtest/35/owner) and [independent reconciliation](docs/audit.md) |
+| How much could I lose? | [Forecasts & Risk](https://kejjeh.github.io/real-estate-intelligence/#risk/14/owner) and [simulation assumptions](docs/risk.md) |
+| Which price histories look similar? | [Market Clusters](https://kejjeh.github.io/real-estate-intelligence/#clusters/45/owner) and [Model Lab](https://kejjeh.github.io/real-estate-intelligence/#lab/45/owner) |
+| Where did the estimates come from? | [Data Library](https://kejjeh.github.io/real-estate-intelligence/#data/14/owner), [Methodology](METHODOLOGY.md) and [source coverage](docs/warehouse.md) |
+
+## What the screen says
+
+- **Detroit, Pittsburgh, Memphis and Rochester** pass the additional historical and downside screen for both strategies. Cleveland, Indianapolis and Philadelphia also pass for owner-occupants.
+- Detroit has the greatest price-relative cushion. Pittsburgh has the largest stressed dollar advantage for rentals and a deeper price sample. Rent and property condition must be checked against the same building. Neither input is observed together here.
+- The 53-market study yields 583 wins in 848 owner-occupied reconstructions and 511 in 848 rental reconstructions. When each building needs an extra $25,000 of work at purchase the counts fall to 454 and 362.
+- The 16 ten-year periods overlap heavily. Selected historical data are backcast with later anchors. The results are simulations, with substantial common exposure to the same national shocks.
+- An experimental price-growth ensemble has smaller errors on the original sample and larger errors in an external group. The score and signal use transparent financial assumptions. No ten-year purchase probability is validated.
+
+## Coverage and privacy
+
+The government data layer covers 387 metros, including 196 with at least 250,000 residents. It has 386 broad price indexes and 75 vacancy estimates. The underwriting layer covers the original 53. Its price is a smoothed estimate for pooled two- to four-unit transactions, modeled as a duplex. Single-family, three- and four-unit analysis requires updated deal inputs. This release contains no verified neighborhood or parcel inventory.
+
+The site has no application server, analytics library, tracking pixel, account requirement or paid dependency. GitHub serves it like other Pages sites. Input values and selected files are processed in the browser. Watchlists and saved scenarios use this browser's local storage, which is shared by pages on the same origin. Share links only encode the view, metro ID and financing mode. CSV, Excel and print output can contain private values that you enter. Keep these files private.
+
+## Run locally
+
+The static site has no compilation step. Serve the site directory and open the local URL in the terminal.
+
+```sh
+python -m http.server 8000 --directory site --bind 127.0.0.1
+```
+
+Use Node 24 and Python 3.13 for checks. The release tests use standard libraries. Browser installation commands below target a supported Linux runner.
+
+```sh
+node tests/release.cjs
+node models/paths.cjs --check
+python tests/lab.py
+npm install --no-save --no-package-lock playwright@1.56.1
+npx playwright install --with-deps chromium
+node tests/browser.cjs
+```
+
+Read the [public refresh instructions](docs/warehouse.md), [model training instructions](docs/models.md) and [source-dependent reconciliation](docs/audit.md) before rebuilding. The legacy scripts expect a separate, authorized copy of the source snapshot. They cannot recover restricted inputs from the website.
+
+## Operations
+
+- The [Pages workflow](.github/workflows/pages.yml) runs financial, historical, data, simulation and browser tests. Only the site directory is eligible for deployment and only after those tests pass.
+- The [review workflow](.github/workflows/refresh.yml) has weekly, monthly, quarterly, annual and manual triggers. Government data and retrained candidate summaries go to a review artifact. Raw vendor sources never enter the artifact. The private 53-market inputs require a separate review before release. Failed checks leave the current site in place.
+- To restore a prior release, revert the affected commit on main and run the checked Pages workflow. Review data dates after rollback. See [change history](CHANGELOG.md).
+
+## Source terms
+
+[Redfin Data Center](https://www.redfin.com/news/data-center/) supplied market inputs. [Data Provided by Zillow Group.](https://www.zillow.com/research/data/) This is a noncommercial research project. Source-specific rights continue to apply. Public access does not grant redistribution rights to upstream datasets. The [atlas notice](site/atlas-license.txt) covers the adapted boundaries. No source endorses the rankings. Verify individual leases, eligibility, insurance, tax treatment and legal requirements separately.

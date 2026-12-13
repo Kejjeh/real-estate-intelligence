@@ -1,0 +1,11 @@
+# Release history
+
+## December 13, 2026 · First public release
+
+- Preserved the supplied 53-market benchmark in derived form and reproduced 3,392 primary and alternate ten-year outcomes. Corrected the lower bound on investor break-even rates. Rounding the public scenarios preserved all 106 signals.
+- Expanded the metro context to 387 Census profiles and 386 FHFA series, with division substitutions and missing HVS data visible in the crosswalk.
+- Added twelve responsive views, local underwriting, watchlists, CSV and Excel export, 34,450 reconstructed historical holds, conditional risk paths and separate model studies.
+- Verified 140 inputs to the common shock matrix before release. Regenerated 1,060,000 paths and the stricter shortlist after reconciling two mortgage-rate shocks.
+- The first browser job rejected the default runner operating system before publication. Pinning Ubuntu 24.04 restored browser support. The [release and browser checks](https://github.com/Kejjeh/real-estate-intelligence/actions/runs/49166366077) passed at 1440×960 and 390×844. [Public data and vendor checks](https://github.com/Kejjeh/real-estate-intelligence/actions/runs/49166366053) also passed on a push trigger. The production review opened all twelve views, switched modes, verified four strict rental passes and checked a completed Pittsburgh simulation.
+- Added an independent public browser check for future releases, covering filters, map controls, risk charts, edited assumptions, dark mode and a print-to-PDF smoke test. It keeps no browser data or report files.
+- The source vintage, exclusions, private inputs and outstanding coverage are documented in [the roadmap](ROADMAP.md) and [methodology](METHODOLOGY.md).
