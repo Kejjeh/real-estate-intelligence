@@ -13,7 +13,7 @@ async function check(browser,width,height){
   if(mobile)await page.click('#menu');
   await page.click('[data-tab="'+t+'"]');
   await page.waitForURL(url=>url.hash.startsWith('#'+t+'/'));
-  assert.ok(await page.locator('h1').isVisible())
+  assert.ok(await page.locator('h1#heading').isVisible())
  };
  await page.goto(home,{waitUntil:'load'});
  await page.locator('.hero-map svg').waitFor();
@@ -86,10 +86,20 @@ async function check(browser,width,height){
  await page.click('#reset');
  await page.selectOption('#city','14');
  await page.click('#owner');
+ const cities=async()=>page.locator('#rankings tbody tr').evaluateAll(rows=>Object.fromEntries(rows.map(row=>[row.querySelector('[data-city]').dataset.city,parseFloat(row.cells[4].innerText)])));
+ const liveIn=await cities();
+ assert.equal(Object.keys(liveIn).length,53);
+ assert.match(await page.locator('#profile [data-local-law]').getAttribute('href'),/^https:/);
  const yieldCell=page.locator('#rankings tr.focus td').nth(4);
  assert.equal(await yieldCell.innerText(),'10.63%');
  await page.click('#rental');
  assert.equal(await yieldCell.innerText(),'21.26%');
+ const leased=await cities();
+ assert.equal(Object.keys(leased).length,53);
+ for(const [id,yieldPct] of Object.entries(liveIn)){
+  assert.ok(yieldPct>0&&Math.abs(2*yieldPct-leased[id])<.016,'Tenant yield mismatch '+id);
+ }
+ console.log('All 106 displayed tenant yields checked',width);
  await page.click('#evidenceOrder');
  await page.selectOption('#grade','A');
  assert.equal(await page.locator('#rankings tbody tr').count(),8);
