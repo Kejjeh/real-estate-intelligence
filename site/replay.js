@@ -112,7 +112,7 @@
    const [upfront,loan]=row[s.inv?3:2];
    return info('Closing cash each',money(upfront),'Down payment + fees')+
      info('Loan / month each',money(loan),'First payment incl. loan insurance')+
-     info('Gross yield',(row[1]/10).toFixed(1)+'%','Includes both units')+
+     info('Tenant gross yield',(row[1]/(s.inv?10:20)).toFixed(1)+'%','Both units at market rent · '+(row[1]/10).toFixed(1)+'%')+
      info('Local prices · 1y',hpi==null?'—':rate(hpi),'Broad FHFA proxy');
  }
  function annual(s){
@@ -237,7 +237,7 @@
       <p>Everyone starts at parity. Each household has two equal partners. Renter and buyer pay for comparable housing. At closing the renter invests the cash due from the buyer. Whichever path is cheaper each month invests the difference. The renter’s stock account includes dividends. A December purchase earns its first return the next year.</p>
       <p>Before purchase both paths rent, so prior savings cancel. Each exit gap includes sale proceeds net of 6% costs, loan payoff and both investment accounts. After selling, invest both balances through ${s.end}. A shortfall also compounds as a relative gap. The comparison equalizes cash within each pair. Starting cash requirements can differ by purchase date.</p>
       <p>${inv?'Investor loan at 25% down with a 0.75 point premium. Outside housing is identical on both paths.':'Both owners share a unit. Historical FHA costs are modeled with 3.5% down throughout.'} Buy costs 3%. Check for refinancing monthly after seven payments, subject to the one-point rule, eligibility and fees. The opening debt quote includes any FHA premium and omits operating costs. First payments and cash are estimates rounded to $5 and $100.</p>
-      <p>Results are nominal, pretax and per owner. A new purchase uses pooled 2–4 unit prices, with two units assumed. Gross yield annualizes both at 90% of typical rent. Resale tracks a broader FHFA price index. Local price growth excludes rent and leverage, so it cannot be compared directly with total fund growth.</p>
+      <p>Results are nominal, pretax and per owner. A new purchase uses pooled 2–4 unit prices, with two units assumed. Tenant yield counts leased units at 90% of typical rent before vacancy. Resale tracks a broader FHFA price index. Local price growth excludes rent and leverage, so it cannot be compared directly with total fund growth.</p>
       <p>Future turns stay out of the interface until revealed. Data is bundled locally. Changing the market or strategy switches games. Select a preset to reset this game. Scores stay in memory until reload.</p>
       <a href="https://github.com/Kejjeh/real-estate-intelligence/blob/main/docs/replay.md" target="_blank" rel="noopener">Read the scoring notes ↗</a></details></div>`;
     games.set(key,s);

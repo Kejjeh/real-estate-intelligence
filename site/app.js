@@ -6,8 +6,12 @@ const tabs=[
 ['overview','Overview','M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z','Explore'],
 ['analyst','Ask a question','M4 4h16v12H9l-5 4zM8 8h8m-8 4h4'],
 ['cities','Cities','M2 21h20M4 21V8h6v13m0-16 9-2v18M7 12h.1M7 16h.1M14 8h1M14 12h1M14 16h1'],
+['compare','Compare strategies','M4 5h16M4 5l5-3M4 5l5 3M20 18H4m16 0-5 4m5-4-5-4'],
+['all','All 387 metros','M3 20h18M5 17V9h4v8m2 0V3h4v14m2 0v-6h3v6'],
+['scenarios','Census scenarios','M3 3h18v18H3zM3 10h18M10 10v11'],
 ['map','Interactive Map','M2.5 5.5 9 3l6 3 6.5-2.5v15L15 21l-6-3-6.5 2.5zM9 3v15m6-12v15'],
-['areas','Neighborhoods','M4 4l6 2 5-3 6 3-2 14-8-1-5 2-3-7 1-10M10 6l1 13m4-16 1 9 4 2'],
+['districts','Within each metro','M3 3h18v18H3zM12 3v18M3 13h9m0-5h9'],
+['areas','Detroit parcels','M4 4l6 2 5-3 6 3-2 14-8-1-5 2-3-7 1-10M10 6l1 13m4-16 1 9 4 2'],
 ['draft','Duplex Draft','M12 8 6 3 1 8v12h10V8m1 0 6-5 5 5v12H13V8M6 20v-6m12 6v-6','Play together'],
 ['replay','Time Machine','M2 12 11 5v14L2 12M12 12l9-7v14l-9-7'],
 ['partners','Partners & Portfolio','M10 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M20 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M2 20v-2a5 5 0 0 1 10 0v2M12 20v-2a5 5 0 0 1 10 0v2'],
@@ -31,6 +35,9 @@ const integer=x=>Math.round(Math.abs(x)).toLocaleString('en-US'),money=x=>x==nul
 const kpi=(k,v,n='')=>`<div class="kpi"><small>${k}</small><strong>${v}</strong><div class="small muted">${n}</div></div>`,item=(k,v)=>`<div class="between line"><span>${k}</span><b>${v}</b></div>`;
 const badge=s=>`<span class="signal ${s}">${s}</span>`,cityButton=c=>`<button class="flat" data-city="${c.id}">${c.n}</button>`,jump=(t,label,cl='flat')=>`<button class="${cl}" data-go="${t}">${label}</button>`;
 const med=arr=>{let a=arr.filter(Number.isFinite).sort((a,b)=>a-b);return (a[(a.length-1)>>1]+a[a.length>>1])/2};
+const tier=(id)=>Coverage.metros.find(m=>m.rank===Number(id));
+const wide=tab=>['all','districts','map','scenarios'].includes(tab);
+const tenant=(c,inv)=>1200*c.r*(1+Number(inv))/c.p;
 const rows=inv=>Markets.map(c=>({...c,...c.cases[+inv],...Paths[c.id][+inv]})).sort((a,b)=>a.rank-b.rank);
 const current=id=>Markets.find(c=>c.id===Number(id)), root=$('content');
 const note=(file,title)=>`<a href="${repo+file}" target="_blank" rel="noopener">${title} ↗</a>`;
@@ -39,7 +46,7 @@ const year=y=>y??'—', mode=i=>i?'Pure rental':'Owner-occupied';
 const study=inv=>inv?'25% down · 7.98% investor rate':'3.5% down · 7.23% FHA scenario';
 function overview(el,{city,inv}){
  const a=rows(inv),g=a.filter(c=>c.sig==='Green'),y=a.filter(c=>c.sig==='Amber'),red=a.length-g.length-y.length,lead=g[0],strong=g.slice().sort((a,b)=>b.stress-a.stress)[0],selected=city.cases[+inv];
- const moneyRank=(c)=>`<tr><td><span class="rank">${c.rank}</span> ${cityButton(c)}</td><td>${pct(c.yield)}</td><td>${cash(c.gap)}</td><td>${cash(c.stress)}</td><td>${pct(c.beRate)}</td></tr>`;
+ const moneyRank=(c)=>`<tr><td><span class="rank">${c.rank}</span> ${cityButton(c)}</td><td>${pct(tenant(c,inv))}</td><td>${cash(c.gap)}</td><td>${cash(c.stress)}</td><td>${pct(c.beRate)}</td></tr>`;
  const recent=Coverage.metros.filter(c=>c.hpiYoY!==null),freq=recent.filter(c=>c.hpiYoY<0).length;
  const rehab=g.filter(c=>c.stress+c.shocks[1]>=0);
  el.innerHTML=`<div class="stack">
@@ -55,19 +62,19 @@ function overview(el,{city,inv}){
  <section class="spotlight"><div><div class="eyebrow">${mode(inv)} duplex · 10 years</div>
  <h2>${g.length} of ${a.length} markets earn a green signal</h2><p>${lead.n.split(',')[0]} has the largest cushion relative to price. ${lead.id===strong.id?'It also leads':strong.n.split(',')[0]+' leads'} in dollars, at <b>${money(strong.stress)}</b> per owner after stress.</p>
  ${jump('cities','Explore rankings  →','cta')}</div>${MapView.mini(inv)}</section>
- <div class="grid4">${kpi('30-year fixed benchmark','7.23%','Freddie Mac · Dec 10, 2026')}${kpi('Median metro price growth',pct(med(recent.map(c=>c.hpiYoY))),`${freq} of ${recent.length} fell · year to Q3`)}${kpi('Median gross yield',pct(med(a.map(c=>c.yield))),'53 modeled duplexes')}${kpi('Median vacancy',pct(med(Coverage.metros.map(c=>c.vac)),1),'75 metros · Q1–Q3 2026')}</div>
+ <div class="grid4">${kpi('30-year fixed benchmark','7.23%','Freddie Mac · Dec 10, 2026')}${kpi('Median metro price growth',pct(med(recent.map(c=>c.hpiYoY))),`${freq} of ${recent.length} fell · year to Q3`)}${kpi('Median tenant yield',pct(med(a.map(c=>tenant(c,inv)))),inv?'Both units leased · 53 metros':'One unit leased · 53 metros')}${kpi('Median vacancy',pct(med(Coverage.metros.map(c=>c.vac)),1),'75 metros · Q1–Q3 2026')}</div>
  <div class="split"><section class="panel stack"><div class="between"><h2>Leading markets</h2>${jump('cities','All 53 →')}</div>
- <div class="table-wrap list"><table><thead><tr><th>Market</th><th>Yield</th><th>Base gap</th><th>Stressed</th><th>Max rate</th></tr></thead><tbody>${g.slice(0,5).map(moneyRank).join('')}</tbody></table></div>
+ <div class="table-wrap list"><table><thead><tr><th>Market</th><th>Tenant yield</th><th>Base gap</th><th>Stressed</th><th>Max rate</th></tr></thead><tbody>${g.slice(0,5).map(moneyRank).join('')}</tbody></table></div>
  <div class="small muted">Ranked by signal, then stressed advantage per dollar of price. Gaps compare net wealth with renting and investing at 8% a year. ${study(inv)}.</div></section>
  <section class="panel"><div class="between"><h2>Signal breakdown</h2><span class="tag">Judgment</span></div>
  <div class="scale" style="margin:20px 0 12px">${[[g.length,'#149675'],[y.length,'#e3a131'],[red,'#cf5964']].map(([n,color])=>`<i style="flex:${n};background:${color}"></i>`).join('')}</div>
  ${item(badge('Green')+'  Clears both tests',g.length)}${item(badge('Amber')+'  Limited cushion',y.length)}${item(badge('Red')+'  Shortfall or loan cap',red)}
  <p class="small muted" style="margin-top:15px">Add a $25,000 initial repair to the stressed case and ${rehab.length} remain above parity${rehab.length?' — '+rehab.map(c=>c.n.split(',')[0]).join(', '):''}. ${jump('methods','See rules →')}</p></section></div>
- <section class="grid2"><div class="panel stack"><div class="between"><h2>${city.n}</h2>${badge(selected.sig)}</div><div>${item('Modeled building price',money(city.p))}${item('Rent per unit / month',money(city.r))}${item('Ten-year gap per owner',cash(selected.gap))}${item('Parity offer',money(selected.offer))}</div>
- <div class="row">${jump('landlord','Edit deal','primary')}${jump('backtest','Study past purchases','btn')}</div></div>
+ <section class="grid2"><div class="panel stack"><div class="between"><h2>${city.n}</h2><div class="row">${Evidence.badge(city)}${badge(selected.sig)}</div></div><div>${item('Modeled building price',money(city.p))}${item('Rent per unit / month',money(city.r))}${item('Ten-year gap per owner',cash(selected.gap))}${item('Parity offer',money(selected.offer))}</div>
+ <div class="row">${jump('compare','Compare strategies','primary')}${jump('landlord','Edit deal')}${jump('backtest','Study past purchases','btn')}</div></div>
  <div class="panel stack"><h2>What the evidence covers</h2>
- <p>Coverage extends to 387 metro areas. Only 53 have enough inputs for the side-by-side comparison. The latest mortgage benchmark is 1.08 points above the end of 2025.</p><p>Prices pool sales of two- to four-unit buildings. The model treats each as a duplex and discounts typical metro rent by 10%. Verify each unit’s lease and condition locally.</p>
- <div class="row">${jump('map','Browse map →')}${jump('data','Inspect sources →')}</div></div></section>
+ <p>Coverage extends to 387 metro areas. All have Census-based break-even estimates. The 53 duplex studies also have sale prices and reconstructed investment histories. The latest mortgage benchmark is 1.08 points above the end of 2025.</p><p>Prices pool sales of two- to four-unit buildings. The model treats each as a duplex and discounts typical metro rent by 10%. Verify each unit’s lease and condition locally.</p>
+ <div class="row">${jump('all','All 387 metros →')}${jump('districts','Local evidence →')}${jump('data','Inspect sources →')}</div></div></section>
  </div>`;
 }
 function sorting(data,cols,order){
@@ -99,39 +106,54 @@ function exportsFor(el,name,cols,rows){
 }
 
 
-const filters={q:'',signal:'',scope:'',sales:false,order:[['rank',1]]};
+const filters={q:'',signal:'',scope:'',sales:false,grade:'',order:[['rank',1]]};
 const locName=c=>LabData.names[LabData.groups[c.n]];
 const marketMeta=c=>Coverage.metros.find(m=>m.id===c.cbsa);
 const flags=c=>[c.thin?'Thin sales':'',c.limit?'Loan ceiling':'',c.v>=8?'Vacancy ≥8%':'',c.t>=1.4?'Tax ≥1.4%':'',c.ins/c.p>=.012?'Premium ≥1.2%':'',marketMeta(c).quality!=='MSA'?'Division HPI':''].filter(Boolean);
 const historyWin=c=>100*c.wins/16;
 function cities(el,ctx){
  const {city,inv}=ctx,a=rows(inv),c=a.find(d=>d.id===city.id);
+ for(const m of a){
+  const x=Finance.defaults(m,inv),d=Finance.run(x);
+  m.ledger=d;m.cross=d.years.find(t=>t.gap>=0)?.year??null;
+  m.grade=Evidence.get(m).grade;
+  m.backed=Evidence.adjust(m,m)
+ }
+ const priority=a.slice().sort((a,b)=>['Green','Amber','Red'].indexOf(a.sig)-['Green','Amber','Red'].indexOf(b.sig)||b.backed-a.backed||a.rank-b.rank);
+ priority.forEach((m,i)=>m.evidenceRank=i+1);
+ const d=c.ledger, round=v=>Math.round(v*100)/100;
  const cols=[
  ['n','Market',c=>c.n,(_,c)=>`<span class="rank">${c.rank}</span>${cityButton(c)}`],
- ['rank','Rank',c=>c.rank],['sig','Signal',c=>c.sig,badge],['yield','Gross yield %',c=>c.yield,x=>pct(x)],
+ ['rank','Rank',c=>c.rank],['sig','Signal',c=>c.sig,badge],['grade','Evidence',m=>m.grade,(_,m)=>Evidence.badge(m)],['yield','Tenant yield %',m=>round(m.ledger.tenantYield),x=>pct(x)],
+ ['entryCash','Upfront each $',m=>Math.round(m.ledger.cash),money],['netCash','Monthly cash $',m=>Math.round(m.ledger.cashFlow),cash],['saved','Rent saved $',m=>Math.round(m.ledger.savedEach),money],['monthly','Monthly edge $',m=>m.first,cash],
  ['gap','Base gap $',c=>c.gap,cash],['stress','Stress gap $',c=>c.stress,cash],['wins','Past wins %',historyWin,(x,c)=>`<span title="${c.wins} wins in 16 holds">${pct(x,1)}</span>`],
- ['strict','Stricter screen',c=>c.strict?'Pass':'—'],['p10','Sim. P10 $',c=>c.p10,cash],['tail','Worst 5% mean $',c=>c.tail,cash],['median','Past median $',c=>c.mid,cash],['rate','Parity rate %',c=>c.beRate,x=>pct(x)],['required','Parity yield %',c=>c.beYield,x=>pct(x)],
+ ['strict','Stricter screen',c=>c.strict?'Pass':'—'],['p10','Sim. P10 $',c=>c.p10,cash],['tail','Worst 5% mean $',c=>c.tail,cash],['median','Past median $',c=>c.mid,cash],['rate','Parity rate %',c=>c.beRate,x=>pct(x)],['required','Parity tenant yield %',c=>round(c.beYield*(inv?1:.5)),x=>pct(x)],['fullReq','Parity full yield %',c=>c.beYield,x=>pct(x)],
  ['base','Base year',c=>c.when[0]],['bull','Bull year',c=>c.when[1]],['bear','Bear year',c=>c.when[2]],
  ['price','Price $',c=>c.p,money],['r','Unit rent $',c=>c.r,money],['offer','Parity price $',c=>c.offer,money],
- ['monthly','Monthly edge $',c=>c.first,cash],['score','Stress / price %',c=>c.score,x=>pct(x)],['vac','Vacancy %',c=>c.v,x=>pct(x)],['tax','Owner tax %',c=>c.t,x=>pct(x)],['ins','Owner premium $',c=>c.ins,money],
+ ['effective','Effective yield %',m=>round(m.ledger.effectiveYield),x=>pct(x)],['potential','Full potential %',m=>m.yield,x=>pct(x)],['noi','Building NOI $',m=>Math.round(m.ledger.noi),money],['coc','Cash-on-cash %',m=>round(m.ledger.coc),x=>pct(x)],['cross','First parity year',m=>m.cross],['eRank','Evidence rank',m=>m.evidenceRank],['score','Stress / price %',c=>c.score,x=>pct(x)],['vac','Vacancy %',c=>c.v,x=>pct(x)],['tax','Modeled tax %',c=>round(c.t*(inv?1.15:1)),x=>pct(x)],['ins','Modeled premium $',c=>Math.round(c.ins*(inv?1.25:1)),money],
  ['flags','Review flags',c=>flags(c).join(' · ')||'Standard checks'],['count','Sales',c=>c.sample.replace('<','Under ')],['cluster','HPI cluster',locName],['hist','Past rank by median',c=>c.histRank],
  ['reno','Past + work $',c=>c.rehab,cash],['lower','Past low rent $',c=>c.lower,cash],['alt','Past alt anchor $',c=>c.alt,cash],['legacy','Legacy base $',c=>c.legacy,cash],['oldRank','Legacy rank',c=>c.oldRank],['reserve','Sim. P95 reserve $',c=>c.reserve,money],['p50','Sim. median $',c=>c.p50,cash],['p90','Sim. P90 $',c=>c.p90,cash],['strategy','Strategy',()=>mode(inv)],['cbsa','CBSA',c=>c.cbsa]
  ];
  el.innerHTML=`<div class="stack">
- <section class="panel stack"><div class="between"><h2>Duplex rankings</h2>${controls()}</div>
+ <section class="panel stack"><div class="between"><div class="row"><h2>Duplex rankings</h2>${jump('all','All 387 metros →')}${jump('compare','Compare strategies →')}</div>${controls()}</div>
  <p class="small muted">Two equal partners · ${study(inv)} · ten years · self-managed. Positive gaps favor buying over renting and investing. Signals and timing are judgment. ${jump('methods','Assumptions →')}</p>
  <div class="row"><label>Find a metro<input id="filter" type="search" placeholder="City or state"></label><label>Signal<select id="signal"><option value="">All signals</option><option>Green</option><option>Amber</option><option>Red</option></select></label>
  <label>Screen<select id="scope"><option value="">All markets</option><option value="strict">Stricter screen</option><option value="named">12 cities of interest</option><option value="work">Stress + $25k repairs ≥ 0</option><option value="edge">Positive monthly edge</option><option value="trend">Same HPI cluster</option></select></label>
+ <label>Evidence<select id="grade"><option value="">All grades</option><option>A</option><option>B</option><option>C</option><option>D</option></select></label>
  <label><input id="liquid" type="checkbox">15+ reported sales</label><button class="flat" id="reset">Reset</button></div>
+ <div class="row"><button id="standardOrder">Original rank</button><button id="evidenceOrder">Best evidence-backed opportunities</button><span class="small muted" id="orderNote"></span></div>
  <div class="between small muted"><span id="count" role="status"></span><span>Sort by heading · Shift adds a column · scroll for thresholds and years →</span></div>
  <div id="rankings" class="table-wrap list" style="max-height:430px" tabindex="0" aria-label="Market results"></div>
- <div class="small muted">Past wins and medians span 16 overlapping 2000–15 purchases, each held ten years. Base, bull and bear years mark the first green purchase under each rate path. A dash means none through 2036, or no break-even rate within 0–40%.</div></section>
- <section class="panel stack" id="profile"><div class="between"><div class="row"><h2>${c.n}</h2>${badge(c.sig)}<span class="tag">#${c.rank} of 53</span></div><div class="row">${jump('landlord','Edit assumptions','primary')}${jump('risk','Test risks','btn')}</div></div>
+ <div class="small muted">Tenant yield counts ${inv?'two leased units':'one leased unit'} before vacancy and costs. Monthly cash and rent saved are per owner, averaged over year one. Add them for monthly edge. Evidence grades reflect data quality within this study. ${note('docs/evidence.md','Grade rules')}</div><div class="small muted">Past wins and medians span 16 overlapping 2000–15 purchases, each held ten years. Base, bull and bear years mark the first green purchase under each rate path. A dash means none through 2036, or no break-even rate within 0–40%.</div></section>
+ <section class="panel stack" id="profile"><div class="between"><div class="row"><h2>${c.n}</h2>${badge(c.sig)}${Evidence.badge(c)}<span class="tag">#${c.rank} of 53</span></div><div class="row">${jump('compare','Compare four strategies','primary')}${jump('districts','Within this metro','btn')}${jump('landlord','Edit assumptions','btn')}${jump('risk','Test risks','btn')}</div></div>
  <p>${c.note||`${c.gap>=0?'The projected base case clears parity':'Renting and investing leads at this price'}. ${c.stress<0?'The combined stress leaves a shortfall.':'The combined stress leaves a positive margin.'} ${c.thin?'Sparse sales limit confidence.':''}`}</p>
- <div class="grid4">${kpi('Modeled price',money(c.p),`${c.sample.replace('<','Under ')} reported sales · pooled 2–4`)}${kpi('Monthly unit rent',money(c.r),`${pct(c.yield)} gross annual yield`)}${kpi('Ten-year advantage',cash(c.gap),`${moneySign(c.first)} monthly · year one`)}${kpi('Stressed advantage',cash(c.stress),`${pct(c.score)} of full price`)}</div>
+ <div class="grid4">${kpi('Modeled price',money(c.p),`${c.sample.replace('<','Under ')} reported sales · pooled 2–4`)}${kpi('Monthly unit rent',money(c.r),`${pct(d.tenantYield)} tenant yield · ${pct(c.yield)} full potential`)}${kpi('Ten-year advantage',cash(c.gap),`${moneySign(c.first)} monthly · year one`)}${kpi('Stressed advantage',cash(c.stress),`${pct(c.score)} of full price`)}</div>
+ <div class="grid4">${kpi('Upfront each',money(d.cash),'Down payment and closing costs')}${kpi('Monthly cash each',cash(d.cashFlow),'After expenses and financing')}${kpi('Rent saved each',money(d.savedEach),'Monthly housing benefit')}${kpi('Monthly edge each',cash(d.first),'Cash plus rent saved · year one')}</div>
+ <div class="grid2"><div>${item('Building NOI · year one',money(d.noi))}${item('Tenant yield after vacancy',pct(d.effectiveYield))}</div><div>${item('Cash-on-cash · excludes rent saved',pct(d.coc))}${item('First break-even sale',c.cross?'Year '+c.cross:'Beyond 10 years')}</div></div>
+ ${Evidence.panel(c)}
  <details><summary>Stricter screen · ${c.strict?"Pass":"Falls short"} · 10th percentile ${moneySign(c.p10)} per owner</summary><p>From 10,000 paths, the median gap is ${moneySign(c.p50)}. The worst 5% average ${moneySign(c.tail)}. These are simulated outcomes under chosen assumptions.</p><p>Require green, at least 12 past wins, positive historical medians for each alternate price, rent and repair test, a nonnegative first-year edge and positive simulated 10th percentile. This extra screen is a judgment. ${note("docs/results.md","Compare results")}</p></details>
  <div class="grid2"><div><h3>What would make the deal work?</h3>
- ${item('Maximum purchase price',money(c.offer))}${item('Mortgage rate at parity',pct(c.beRate))}${item('Gross yield at parity',pct(c.beYield))}${item('Monthly unit rent at parity',money(c.beRent))}${item('First green · base / bull / bear',c.when.map(year).join(' / '))}</div>
+ ${item('Maximum purchase price',money(c.offer))}${item('Mortgage rate at parity',pct(c.beRate))}${item('Tenant yield at parity',pct(c.beYield*(inv?1:.5)))}${item('Full yield at parity',pct(c.beYield))}${item('Monthly unit rent at parity',money(c.beRent))}${item('First green · base / bull / bear',c.when.map(year).join(' / '))}</div>
  <div><h3>How robust was the historical result?</h3>
  ${item(`${c.wins} of 16 wins · median gap`,cash(c.mid))}${item('Rebuilt from current price',cash(c.alt))}${item('Rent at 75% of typical',cash(c.lower))}${item('Extra $25,000 at closing',cash(c.rehab))}${item('Original forward gap · rank '+c.oldRank,cash(c.legacy))}</div></div>
  <p class="small muted">Break-evens change one input at a time. The maximum price holds common expenses at the original dollar amount. Historical sensitivities are separate runs. The current screen uses rounded model inputs.</p>
@@ -141,16 +163,21 @@ function cities(el,ctx){
  <div class="between small muted"><span>${marketMeta(c).quality} · ${marketMeta(c).fh} · ${locName(c)}</span>${jump('backtest','See every cohort →')}</div>
  </section></div>`;
  const update=()=>{
-  let list=a.filter(d=>d.n.toLowerCase().includes(filters.q.trim().toLowerCase())&&(!filters.sales||!d.thin)&&(!filters.signal||d.sig===filters.signal)&&
+  let list=a.filter(d=>(!filters.grade||filters.grade===d.grade)&&d.n.toLowerCase().includes(filters.q.trim().toLowerCase())&&(!filters.sales||!d.thin)&&(!filters.signal||d.sig===filters.signal)&&
   (!filters.scope||({strict:d.strict,named:d.named,work:d.stress+d.shocks[1]>=0,edge:d.first>=0,trend:locName(d)===locName(c)})[filters.scope]));
+  const key=filters.order[0][0],asc=filters.order[0][1]===1;
+  $('evidenceOrder').setAttribute('aria-pressed',String(key==='eRank'&&asc));$('standardOrder').setAttribute('aria-pressed',String(key==='rank'&&asc));
+  $('orderNote').textContent=key==='eRank'?'Evidence rank keeps signal groups and deducts 0 / 5 / 10 / 15 points from stress per price for grades A / B / C / D. Original ranks and dollars stay fixed.':'Rank is the original financial ordering. Grade A has the strongest evidence in this study.';
   result=sorting(list,cols,filters.order);$('count').textContent=`${result.length} of 53 · select a city for its profile`;
   drawTable($('rankings'),result,cols,filters.order,update)
  };
  let result;
- for(let [id,key] of [['filter','q'],['signal','signal'],['scope','scope'],['liquid','sales']]){
+ for(let [id,key] of [['filter','q'],['signal','signal'],['scope','scope'],['liquid','sales'],['grade','grade']]){
   const el=$(id),val=id==='liquid'?'checked':'value';el[val]=filters[key];el.oninput=()=>{filters[key]=el[val];update()}
  }
- $('reset').onclick=()=>{Object.assign(filters,{q:'',signal:'',scope:'',sales:false,order:[['rank',1]]});cities(el,ctx)};
+ $('evidenceOrder').onclick=()=>{filters.order=[['eRank',1]];update()};
+ $('standardOrder').onclick=()=>{filters.order=[['rank',1]];update()};
+ $('reset').onclick=()=>{Object.assign(filters,{q:'',signal:'',scope:'',sales:false,grade:'',order:[['rank',1]]});cities(el,ctx)};
  update();exportsFor(el,'duplex-'+(inv?'rental':'owner'),cols,()=>result)
 }
 function library(el,ctx){
@@ -163,7 +190,7 @@ function library(el,ctx){
  <div class="small muted">A dash marks missing data. CBSA identifies the metro. HPI ID identifies the price geography. The financial screen uses its own historical vacancy proxy, which may differ from this survey mean. Verified snapshot ${Coverage.asOf}.</div>
  <div class="row">${Coverage.sources.map(s=>`<a href="${s.url}" target="_blank" rel="noopener">${s.name} ↗</a>`).join(' · ')}</div></section>
  <div id="registry"></div><div class="panel row">${note('DATA_SOURCES.md','Data dictionary')}${note('docs/warehouse.md','Warehouse & release checks')}${note('docs/audit.md','Historical audit')}</div></div>`;
- const cols=[['n','Metro',m=>m.n,(v,m)=>current(m.rank)?cityButton(current(m.rank)):v],['id','CBSA',m=>m.id],['pop','Population',m=>m.pop,integer],['pop5','5y pop. %',m=>m.pop5,x=>pct(x)],['hpi','1y HPI %',m=>m.hpiYoY,x=>pct(x)],['hpi5','5y HPI % / yr',m=>m.hpi5,x=>pct(x)],['vac','Vacancy %',m=>m.vac,x=>pct(x)],['type','Price scope',m=>m.quality],['hid','HPI ID',m=>m.hid],['name','Price series',m=>m.fh],['census','Census label',m=>m.full],['rank','Size rank',m=>m.rank],['sample','Quarters',m=>m.vacN],['study','Study',m=>current(m.rank)?'Yes':'No']];
+ const cols=[['n','Metro',m=>m.n,(v,m)=>current(m.rank)?cityButton(current(m.rank)):`<a href="#all/${m.rank}/${ctx.inv?'rental':'owner'}">${v}</a>`],['id','CBSA',m=>m.id],['pop','Population',m=>m.pop,integer],['pop5','5y pop. %',m=>m.pop5,x=>pct(x)],['hpi','1y HPI %',m=>m.hpiYoY,x=>pct(x)],['hpi5','5y HPI % / yr',m=>m.hpi5,x=>pct(x)],['vac','Vacancy %',m=>m.vac,x=>pct(x)],['type','Price scope',m=>m.quality],['hid','HPI ID',m=>m.hid],['name','Price series',m=>m.fh],['census','Census label',m=>m.full],['rank','Size rank',m=>m.rank],['sample','Quarters',m=>m.vacN],['study','Study',m=>current(m.rank)?'Yes':'No']];
  let out,order=[['pop',-1]];
  function display(){
   const q=$('area').value.trim().toLowerCase(),key=$('subset').value;
@@ -180,11 +207,11 @@ function methodology(el,ctx){
  <section class="panel stack"><h2>Read an investment result</h2><p>The unit of comparison is one equal owner. A green market can still contain a poor deal. Loan qualification, actual leases, property condition and resale value determine what a specific building can support.</p>
  <div class="grid2"><div><h3>Ten-year advantage</h3><p>At purchase, the renter invests the buyer’s cash due at closing. At each month-end, whoever spent less on equivalent housing invests that difference. A rental-only investor pays the same outside rent on both paths, so it cancels.</p>
  <div class="notice">Per-owner gap = (sale price × 94% − debt + buyer fund − renter fund) ÷ 2</div><p class="small muted">The default holds a duplex for ten years and charges 3% at closing. The calculator lets you change each of these terms.</p></div>
- <div><h3>Gross rent yield</h3><p>Annualize the market rent on both units, including the shared unit, and divide by the full purchase price. This ignores vacancy and expenses. NOI uses collected tenant rent. The owner’s saved rent is a separate housing benefit.</p>
- <div class="notice">Gross yield = monthly unit rent × 2 × 12 ÷ building price</div>
+ <div><h3>Which rent counts?</h3><p>Tenant gross yield counts scheduled rent from leased units. Full potential yield counts every unit at market rent. Effective yield allows for vacancy and unpaid rent. NOI uses collected tenant rent. The owner’s saved rent is a separate housing benefit.</p>
+ <div class="notice">Tenant gross yield = monthly rent × leased units × 12 ÷ building price</div>
  <p class="small muted">Parity means the ending gap reaches zero. Each threshold varies one input at a time.</p></div></div>
  <div class="row">${jump('landlord','Change financial inputs','primary')}${note('docs/finance.md','Cash flows, IRR and taxes')}${note('docs/property.md','Property underwriting')}</div></section>
- <section class="panel"><h2>How cities are ranked</h2>
+ <section class="panel"><h2>How cities are ranked</h2><p>The 53 investment studies include a separate A–D judgment of evidence strength. The optional ranking deducts points from stressed advantage per price within each signal group. The 387-metro screen estimates a price ceiling using Census rents and separate cost assumptions.</p><div class="row">${note('docs/evidence.md','Grades')}${note('docs/compare.md','Four strategies')}${note('docs/atlasstudy.md','Metro screen')}${note('docs/districts.md','Local evidence')}</div>
  <p>${badge('Green')} Each owner is ahead by at least 5% of the entire price, the stress gap stays nonnegative and the price sample reports at least 15 sales.</p>
  <p>${badge('Amber')} The base gap is at least −5% of price but one or more green requirements fail.</p><p>${badge('Red')} The base gap is worse or the initial FHA principal exceeds the benchmark’s $1,599,375 national ceiling. Local limits and loan eligibility can be more restrictive.</p>
  <p>Rank within each color by stressed dollars per owner divided by full price, then historical wins. Flags highlight issues for review. No demographic traits or machine learning predictions enter the score.</p>
@@ -206,13 +233,15 @@ function methodology(el,ctx){
  <h3>Privacy and sharing</h3><p>Only the selected market ID, view and strategy go into the link. Optional saved inputs use local storage in this browser profile. Other users of the same profile and scripts on the same web origin may have access. Keep sensitive information out of public or shared browsers. Files you download and print can include your own inputs. Issuing a browser print command includes visible columns. Export the table for all fields.</p></section>
  </div>`;
 }
-let lifetime;
+let lifetime,studyId=14;
 let state={tab:'overview',id:14,inv:false},toastTimer;
 function feedback(s){$('status').textContent=s;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('status').textContent='',3600)}
 function hash(tab=state.tab,id=state.id,inv=state.inv){return '#'+tab+'/'+id+'/'+(inv?'rental':'owner')}
 function closeMenu(){ $('sidebar').classList.remove('open');$('menu').setAttribute('aria-expanded','false') }
 function navigate(tab,id=state.id,inv=state.inv,profile=false){
- if(!current(id)||!tabs.some(t=>t[0]===tab))return;
+ if(!tier(id)||!tabs.some(t=>t[0]===tab))return;
+ if(tab==='compare'&&!current(id))tab='scenarios';
+ if(!wide(tab)&&!current(id)){feedback(tier(id).n+' has a Census screen only. Returning to '+current(studyId).n+' for this view.');id=studyId}
  const url=hash(tab,id,inv);
  if(location.hash!==url)history.pushState(null,'',url);
  loadRoute(profile)
@@ -227,38 +256,60 @@ function loadRoute(profile=false){
  const [t,raw,mode]=location.hash.slice(1).split('/');
  if(t==='content'){history.replaceState(null,'',hash());root.focus();return}
  const def=tabs.find(row=>row[0]===t)||tabs[0];
- const id=current(raw)?.id??state.id;
+ const id=def[0]==='areas'?14:wide(def[0])?(tier(raw)?.rank??state.id):(current(raw)?.id??studyId);
+ if(current(id))studyId=id;
  const inv=mode?mode==='rental':state.inv;
- const tab=def[0];state={tab,id,inv};
+ const tab=def[0],comparing=tab==='compare'||tab==='scenarios';state={tab,id,inv};
  if(location.hash!==hash())history.replaceState(null,'',hash());
- closeMenu();$('city').value=id;
- $('rental').setAttribute('aria-pressed',String(inv));$('owner').setAttribute('aria-pressed',String(!inv));
- $('section').textContent=tabs.slice(0,tabs.indexOf(def)+1).filter(v=>v[3]).at(-1)[3]+' / '+(inv?'Pure rental':'Owner-occupied');
+ closeMenu();setMarkets(tab,id);
+ $('compareMode').setAttribute('aria-pressed',String(comparing));
+ $('compareMode').title=wide(tab)?'Compare four strategies using a common Census test price':'Compare four strategies using metro sale estimates';
+ $('rental').setAttribute('aria-pressed',String(!comparing&&inv));$('owner').setAttribute('aria-pressed',String(!comparing&&!inv));
+ $('section').textContent=comparing?'Four strategies / Two owners':tabs.slice(0,tabs.indexOf(def)+1).filter(v=>v[3]).at(-1)[3]+' / '+(inv?'Pure rental':'Owner-occupied');
  $('heading').textContent=def[1];document.title=def[1]+' · Real Estate Intelligence';
  for(let a of $('nav').querySelectorAll('a')){
-  if(a.dataset.tab===tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');a.href=hash(a.dataset.tab)
+  if(a.dataset.tab===tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');a.href=hash(a.dataset.tab,a.dataset.tab==='areas'?14:wide(a.dataset.tab)?id:studyId)
  }
  lifetime?.abort();lifetime=new AbortController();
  document.body.dataset.view=tab;
  const reflect=(id,inv)=>{state={...state,id,inv};history.replaceState(null,'',hash());$('city').value=id;
  $('rental').setAttribute('aria-pressed',String(inv));$('owner').setAttribute('aria-pressed',String(!inv));
  $('section').textContent='Play together / '+(inv?'Pure rental':'Owner-occupied');
- for(const a of $('nav').querySelectorAll('a'))a.href=hash(a.dataset.tab)};
- const ctx={city:current(id),cities:Markets,tab,inv,select:id=>navigate(tab,id),go:navigate,reflect,signal:lifetime.signal};
+ for(const a of $('nav').querySelectorAll('a'))a.href=hash(a.dataset.tab,a.dataset.tab==='areas'?14:id)};
+ const ctx={city:current(id)||{cbsa:tier(id).id,n:tier(id).n,id},cities:Markets,tab,inv,select:id=>navigate(tab,id),go:navigate,reflect,signal:lifetime.signal};
  const target=document.createElement('div');root.replaceChildren(target);
- const views={overview,cities,analyst:window.Analyst?.render,draft:Draft.render,replay:window.Replay?.render,partners:window.Partners?.render,areas:window.Areas?.render,deals:inventory,building:Building.render,report:Briefing.render,validation:window.Validation?.render,map:MapView.render,landlord:Finance.render,buy:Finance.render,property:Property.render,backtest:Backtest.render,risk:window.Risk?.render,lab:Lab.render,clusters:Lab.render,data:library,methods:methodology};
+ const views={overview,cities,compare:Compare.render,scenarios:AtlasStudy.compare,all:AtlasStudy.render,districts:DistrictView.render,analyst:window.Analyst?.render,draft:Draft.render,replay:window.Replay?.render,partners:window.Partners?.render,areas:window.Areas?.render,deals:inventory,building:Building.render,report:Briefing.render,validation:window.Validation?.render,map:MapView.render,landlord:Finance.render,buy:Finance.render,property:Property.render,backtest:Backtest.render,risk:window.Risk?.render,lab:Lab.render,clusters:Lab.render,data:library,methods:methodology};
  if(tab==='lab'||tab==='validation'){
  const tools=document.createElement('div');tools.className='row bridge';tools.innerHTML=jump('lab','Model Lab',tab==='lab'?'primary':'btn')+jump('validation','External validation',tab==='validation'?'primary':'btn')+'<small>Compare results in unseen markets.</small>';root.prepend(tools)}
- if(tab==='areas'||tab==='map'){const tools=document.createElement('div');tools.className='row bridge';tools.innerHTML=jump('map','387 metros',tab==='map'?'primary':'btn')+jump('areas','Detroit neighborhoods',tab==='areas'?'primary':'btn');root.prepend(tools)}
+ if(tab==='areas'||tab==='compare'||wide(tab)){const tools=document.createElement('div');tools.className='row bridge';tools.innerHTML=(current(id)?jump('compare','53 sale studies',tab==='compare'?'primary':'btn'):'')+jump('scenarios','387 scenarios',tab==='scenarios'?'primary':'btn')+jump('map','Metro map',tab==='map'?'primary':'btn')+jump('all','387 price ceilings',tab==='all'?'primary':'btn')+jump('districts','Counties & tracts',tab==='districts'?'primary':'btn')+((id===14||tab==='areas')?jump('areas','Detroit parcels',tab==='areas'?'primary':'btn'):'');root.prepend(tools)}
  views[tab](target,ctx);
+ if(!current(id)){
+ const tip=document.createElement('div');tip.className='notice localScope';tip.textContent=ctx.city.n+' has Census coverage. Opening a view limited to the 53 investment studies returns to '+current(studyId).n+'.';root.insertBefore(tip,target)
+ }
  if(profile&&$('profile')){ $('profile').style.scrollMarginTop='112px';$('profile').scrollIntoView({block:'start'}) }
  else window.scrollTo(0,0);
 }
 $('nav').innerHTML=tabs.map(([id,title,d,g])=>`${g?`<small>${g}</small>`:''}<a data-tab="${id}" href="#${id}">${icon(d)}${title}</a>`).join('');
-$('city').innerHTML=Markets.map(c=>`<option value="${c.id}">${c.n}</option>`).join('');
-$('city').onchange=e=>navigate(state.tab,+e.target.value,state.inv,state.tab==='cities');
-$('owner').onclick=()=>navigate(state.tab,state.id,false);
-$('rental').onclick=()=>navigate(state.tab,state.id,true);
+function setMarkets(tab,id){
+ const full=wide(tab);
+ const selector=$('city'),title=full?'Metro area':'Study market';
+ selector.previousElementSibling.textContent=title;selector.setAttribute('aria-label',title);
+ if(selector.dataset.list!==String(full)){
+ selector.innerHTML=full?Coverage.metros.slice().sort((a,b)=>a.n.localeCompare(b.n)).map(m=>`<option value="${m.rank}">${m.n}</option>`).join(''):Markets.map(c=>`<option value="${c.id}">${c.n}</option>`).join('');
+ selector.dataset.list=String(full)
+ }
+ selector.value=id;
+}
+$('city').onchange=e=>navigate(state.tab==='areas'&&+e.target.value!==14?'districts':state.tab,+e.target.value,state.inv,state.tab==='cities');
+function changeMode(inv){
+ if(state.tab==='draft'&&Draft.setStrategy(root.firstElementChild,inv))return;
+ if(state.tab==='scenarios')return navigate('all',state.id,inv);
+ if(state.tab==='compare')return navigate('cities',state.id,inv,true);
+ navigate(state.tab,state.id,inv)
+}
+$('owner').onclick=()=>changeMode(false);
+$('rental').onclick=()=>changeMode(true);
+$('compareMode').onclick=()=>navigate(wide(state.tab)?'scenarios':'compare');
 $('share').innerHTML=icon('M9 15l6-6M8 8l-4 4a5 5 0 0 0 7 7l3-3M16 16l4-4a5 5 0 0 0-7-7l-3 3');
 $('share').onclick=async()=>{const url=new URL(location.pathname+hash(),location.origin).href;
  try{await navigator.clipboard.writeText(url);feedback('Link copied. Private inputs stay here.')}catch{window.prompt('Copy this view and market link',url)}};
@@ -277,7 +328,8 @@ document.addEventListener('click',e=>{
  if(!e.target.closest('#sidebar,#menu'))closeMenu();
  if(!b||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
  e.preventDefault();
- if(b.dataset.city)navigate('cities',+b.dataset.city,state.inv,true);
+ if(b.dataset.go==='areas'||b.dataset.tab==='areas')navigate('areas',14);
+ else if(b.dataset.city)navigate('cities',+b.dataset.city,state.inv,true);
  else navigate(b.dataset.tab||b.dataset.go)
 });
 $('jump').onclick=()=>openFinder();
@@ -285,11 +337,11 @@ function openFinder(){
  const finder=$('finder'),input=$('findView');
  function matches(){
   const q=input.value.toLowerCase().trim();
-  $('options').innerHTML=tabs.filter(row=>row[1].toLowerCase().includes(q)).map(([id,title,d])=>`<button data-route="${id}">${icon(d)}${title}<small>View ↗</small></button>`).join('')+Markets.filter(c=>c.n.toLowerCase().includes(q)&&q).map(c=>`<button data-region="${c.id}">${c.n}<small>Study ↗</small></button>`).join('');
+  $('options').innerHTML=tabs.filter(row=>row[1].toLowerCase().includes(q)).map(([id,title,d])=>`<button data-route="${id}">${icon(d)}${title}<small>View ↗</small></button>`).join('')+Markets.filter(c=>c.n.toLowerCase().includes(q)&&q).map(c=>`<button data-region="${c.id}">${c.n}<small>Study ↗</small></button>`).join('')+Coverage.metros.filter(m=>q&&!current(m.rank)&&(m.n+m.id).toLowerCase().includes(q)).map(m=>`<button data-outer="${m.rank}">${m.n}<small>Census ↗</small></button>`).join('');
   if(!$('options').children.length)$('options').textContent='No views or markets match.';
  }
  input.value='';input.oninput=matches;matches();finder.showModal();input.focus();
- $('options').onclick=e=>{const b=e.target.closest('button');if(!b)return;finder.close();if(b.dataset.region)navigate('cities',Number(b.dataset.region),state.inv,true);else navigate(b.dataset.route)};
+ $('options').onclick=e=>{const b=e.target.closest('button');if(!b)return;finder.close();if(b.dataset.outer)navigate('all',Number(b.dataset.outer));else if(b.dataset.region)navigate('cities',Number(b.dataset.region),state.inv,true);else navigate(b.dataset.route,b.dataset.route==='areas'?14:state.id)};
  input.onkeydown=e=>{if(e.key==='Enter')$('options').querySelector('button')?.click()};
 }
 $('dismiss').onclick=()=>$('finder').close();

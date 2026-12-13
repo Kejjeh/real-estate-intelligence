@@ -16,7 +16,7 @@ const types = {
   '.geojson': 'application/geo+json', '.csv': 'text/csv', '.svg': 'image/svg+xml',
   '.png': 'image/png', '.woff2': 'font/woff2', '.ico': 'image/x-icon'
 };
-const tabs = ['overview', 'analyst', 'cities', 'map', 'areas', 'draft', 'replay',
+const tabs = ['overview', 'analyst', 'cities', 'compare', 'all', 'scenarios', 'map', 'districts', 'areas', 'draft', 'replay',
   'partners', 'deals', 'landlord', 'buy', 'property', 'building', 'report',
   'backtest', 'risk', 'clusters', 'lab', 'validation', 'data', 'methods'];
 
@@ -130,6 +130,53 @@ async function checkBacktest(page) {
 async function checkStudio(page, tab, width) {
   const content = page.locator('#content');
   switch (tab) {
+    case 'cities': {
+      await page.locator('#evidenceOrder').click();
+      assert.equal(await page.locator('#evidenceOrder').getAttribute('aria-pressed'),'true');
+      await page.selectOption('#grade','D');
+      assert.equal(await page.locator('#rankings tbody tr').count(),3);
+      await page.click('#reset');
+      await page.selectOption('#city','14');
+      const result=async()=>parseFloat(await page.locator('#rankings tbody tr.focus td').nth(4).innerText());
+      assert.equal(await result(),10.63);
+      await page.click('#rental');
+      assert.equal(await result(),21.26);
+      await page.click('#owner');
+      break;
+    }
+    case 'compare': case 'scenarios': {
+      assert.equal(await page.locator('.cp-card').count(),4);
+      const grid=page.locator('[data-cp-grid] tbody tr');
+      assert.equal(await grid.count(),tab==='compare'?53:387);
+      await page.selectOption('[data-cp-move]','4');
+      await page.selectOption('[data-cp-case]','stress');
+      await page.locator('[data-cp-year]').fill('3');
+      assert.equal(await page.locator('[data-cp-marker]').innerText(),'3');
+      await page.click('[data-cp-reset]');
+      await checkLayout(page, tab+' year comparison', width);
+      break;
+    }
+    case 'all': {
+      assert.equal(await page.locator('#as-rows tbody tr').count(),387);
+      await page.selectOption('#city','387');
+      assert.ok(page.url().includes('#all/387/'));
+      const original=await page.locator('#as-profile').innerText();
+      await page.click('#rental');
+      assert.notEqual(await page.locator('#as-profile').innerText(),original);
+      await page.click('#owner');
+      break;
+    }
+    case 'map': {
+      await page.selectOption('#atlas-layer','rent2');
+      assert.match(await page.locator('#atlas-count').innerText(),/387 with data/);
+      break;
+    }
+    case 'districts':
+      await page.selectOption('#city','14');
+      assert.ok(await page.locator('#ct-pick option').count()>1);
+      await page.selectOption('#ct-pick',{index:1});
+      await checkLayout(page,'Local areas',width);
+      break;
     case 'analyst': {
       const prompt = content.locator('input[aria-label="Investment question"]');
       await content.locator('[data-clear]').click();
@@ -148,6 +195,10 @@ async function checkStudio(page, tab, width) {
       await content.locator('#next').click();
       await content.locator('#chart').waitFor();
       assert.notEqual(await title.innerText(), opening, 'Draft did not advance');
+      const revealed=await title.innerText();
+      await page.click('#rental');
+      assert.equal(await title.innerText(),revealed);
+      await page.click('#owner');
       await checkLayout(page, 'draft reveal', width);
       break;
     }

@@ -83,7 +83,7 @@ function render(root,ctx){
    if(inputs.some(el=>!el.checkValidity())){dest.innerHTML='<div class="notice">Enter values within the stated ranges.</div>';return}
    const [p,reno,ins,t]=inputs.map(el=>el.valueAsNumber);
    const x={...defaults,p,reno,ins,t,utilities:p*.003/12},s=Finance.solve(x),cash=Finance.run(x,true).cash;
-   dest.innerHTML=`<div class="grid3">${kpi('Required monthly rent',usd(s.rent),'Each unit · year one')}${kpi('Gross yield at parity',s.yield==null?'—':s.yield.toFixed(2)+'%','Both units at market rent')}${kpi('Cash at closing',usd(cash),'Per owner · includes work')}</div>
+   dest.innerHTML=`<div class="grid3">${kpi('Required monthly rent',usd(s.rent),'Each unit · year one')}${kpi('Tenant yield at parity',s.tenantYield==null?'—':s.tenantYield.toFixed(2)+'%','Leased units only')}${kpi('Cash at closing',usd(cash),'Per owner · includes work')}</div>
    <p class="small muted" style="margin-top:11px">The required rent makes buying tie renting and investing at a ${x.rate.toFixed(2)}% note under the model. ${ctx.inv?'Outside housing costs cancel.':'The shared unit avoids the same rent.'} Confirm financing separately. <a href="https://github.com/Kejjeh/real-estate-intelligence/blob/main/docs/finance.md" target="_blank" rel="noopener">Model terms ↗</a></p>`;
  }
  function load(){

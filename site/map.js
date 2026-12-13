@@ -23,9 +23,14 @@
       labels:['Below −$100k','−$100k to <$0','$0 to <$50k','$50k or more'], colors:['#a42b51','#da7772','#4aafa0','#00745f'], note:gapNote},
     stress: {label:'Stress gap per owner',fmt:money, cuts:[-100000,0,50000],
       labels:['Below −$100k','−$100k to <$0','$0 to <$50k','$50k or more'],colors:['#a42b51','#da7772','#4aafa0','#00745f'],note:gapNote},
-    yield: {label:'Gross rent-to-price',fmt:pct,cuts:[6,9,12,15],colors:cool,
+    yield: {label:'Tenant gross yield',fmt:pct,cuts:[6,9,12,15],colors:cool,
       labels:['Below 6%','6 to <9%','9 to <12%','12 to <15%','15% or more'],
-      note:'Estimated annual market rent for both duplex units divided by the building price, before expenses and vacancy.'},
+      note:'Scheduled tenant rents divided by building price before expenses and vacancy. One unit leased if owner-occupied and two with the pure rental strategy.'},
+    rent2: {label:'Census · 2BR rent',fmt:money,cuts:[900,1200,1500,2000],colors:cool,labels:['Below $900','$900–1,199','$1,200–1,499','$1,500–1,999','$2,000+'],note:'ACS 2020–24 median monthly two-bedroom gross rent, including tenant-paid utilities. All rental property types.'},
+    mix: {label:'Units in 2–4 unit buildings',fmt:pct,cuts:[3,6,9,12],colors:cool,labels:['Below 3%','3 to <6%','6 to <9%','9 to <12%','12% or more'],note:'ACS 2020–24 housing units in buildings with two to four units as a share of all housing units.'},
+    censusVac: {label:'Census · rental vacancy',fmt:pct,cuts:[4,6,8,10],colors:[...cool].reverse(),labels:['Below 4%','4 to <6%','6 to <8%','8 to <10%','10% or more'],note:'ACS 2020–24 vacant for rent as a share of rental inventory. Different survey and period from the investment study.'},
+    broadband: {label:'Broadband subscriptions',fmt:pct,cuts:[80,85,90,95],colors:cool,labels:['Below 80%','80 to <85%','85 to <90%','90 to <95%','95% or more'],note:'ACS 2020–24 households with a broadband subscription. This cannot confirm availability at an address.'},
+    wfh: {label:'Working from home',fmt:pct,cuts:[5,10,15,20],colors:cool,labels:['Below 5%','5 to <10%','10 to <15%','15 to <20%','20% or more'],note:'ACS 2020–24 workers age 16+ working from home.'},
     hpiYoY: {label:'HPI · 1-year change',fmt:pct,cuts:[-2,0,2,5],colors:cool,
       labels:['Below −2%','−2 to <0%','0 to <2%','2 to <5%','5% or more'],note:hpiNote},
     hpi5: {label:'HPI · 5-year annualized',fmt:pct,cuts:[0,3,5,7],colors:cool,
@@ -60,7 +65,14 @@
   function render(root,ctx) {
     const s = state, inv = +!!ctx.inv;
     const decision = m => cities.get(m.id)?.cases[inv];
-    const value = m => Object.hasOwn(m,s.key) ? m[s.key] : decision(m)?.[s.key];
+    const field=(m,k)=>{
+     const c=cities.get(m.id),a=MetroContext.rows[m.id];
+     if(k==='yield'&&c)return (1+inv)*1200*c.r/c.p;
+     if(k==='mix')return a?.units?100*a.small/a.units:null;
+     if(k==='censusVac')return a?.vacancy;
+     return Object.hasOwn(m,k)?m[k]:decision(m)?.[k]??a?.[k];
+    };
+    const value = m => field(m,s.key);
     const fmt = m => value(m)==null ? 'No data' : metrics[s.key].fmt(value(m));
     const first = String(ctx.city?.cbsa || Markets[0].cbsa);
     if(s.source!==first) {
@@ -171,18 +183,18 @@
       const row = (label,fn,key) => `<div class="metric ${key===s.key?'active':''}"><small>${esc(label)}</small>
         ${pair(m=>'<b>'+fn(m)+'</b>')}</div>`;
       const stat = key => row(metrics[key].label, m=>{
-        const n = Object.hasOwn(m,key)?m[key]:decision(m)?.[key];
+        const n=field(m,key);
         if(n==null) return '—';
         if(key==='sig')return `<span class="signal ${esc(n)}">${esc(n)}</span>`;
         return esc(metrics[key].fmt(n));
       },key);
-      const keys = ['sig','gap','stress','yield','hpiYoY','hpi5','vac','pop5'];
+      const keys = ['sig','gap','stress','yield','rent2','mix','censusVac','broadband','wfh','hpiYoY','hpi5','vac','pop5'];
       el('#atlas-stats').innerHTML = stat(s.key)+
         row('Population · '+Coverage.popYear,m=>number(m.pop))+
         keys.filter(k=>k!==s.key).map(stat).join('')+
         '<div style="margin:12px 0">'+pair(m=>cities.has(m.id)?
           `<button class="primary" data-study="${m.id}" style="width:100%" aria-label="Open ${esc(m.n)} study">Open study ↗</button>`:
-          '<small>No financial study</small>')+'</div>'+
+          '<small>Census screen only</small>')+'</div>'+pair(m=>`<a href="#all/${m.rank}/${inv?'rental':'owner'}">Price ceiling ↗</a>`)+
         '<div class="small muted">'+pair(m=>esc(m.full))+'</div>'+
         '<div class="small muted" style="margin-top:8px">'+pair(m=>m.quality==='Division proxy'?'HPI proxy · '+esc(m.fh):m.quality==='Missing'?'HPI unavailable':'Metro HPI')+'</div>'+
         '<p class="small muted" style="margin-top:12px">Signals and 10-year projections are judgments. A dash means unavailable.</p>';

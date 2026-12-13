@@ -42,17 +42,18 @@ function run(x,quick=false){
  const inc=x.afterTax?P(x.ordinary+x.state):0,capTax=x.afterTax?P(x.capital+x.state):0,recTax=x.afterTax?P(x.recapture+x.state):0;
  let rate=wait?x.waitRate:x.rate,bal=loan,principal=pay(bal,rate,x.term*12),owners=x.owners,property=price;
  let flows=[-cash],years=[],stock=cash,extra=0,stBasis=cash,exBasis=0,sale=0,netStock=0,netExtra=0;
- let first,noi,coc,dscr,piti,firstRent,firstExpense,gap,cumulative=0,low=0,worst=0,dep=0,closingTax=0;
+ let first,noi,coc,tenantYield,potentialYield,effectiveYield,savedEach,cashFlow,economicReturn,dscr,piti,firstRent,firstExpense,gap,cumulative=0,low=0,worst=0,dep=0,closingTax=0;
  let refinance=null,payout=0,refinanced=false;
  const factor=up(x.stock)**(1/12);
+ const occupied=x.inv?0:Math.min(n,Math.max(1,Math.trunc(x.occupied||1)));
  const unitYears=x.inv?0:(x.convert||hold);
  const basis=price+x.reno,building=basis*(1-P(x.land));
  let extraDep=0;
  for(let y=1;y<=hold;y++){
-  const age=y-1+wait, rented=x.inv||y>unitYears,leased=n-(rented?0:1),share=leased/n;
+  const age=y-1+wait, rented=x.inv||y>unitYears,leased=n-(rented?0:occupied),share=leased/n;
   const unitRent=x.r*up(x.g)**age,equiv=(x.equiv||x.r)*up(x.g)**age;
-  const gross=(unitRent*(n-1)+(x.inv?unitRent:equiv)*(rented?1:0));
-  const saved=rented?0:equiv;
+  const gross=unitRent*(n-occupied)+(rented?equiv*occupied:0);
+  const saved=rented?0:equiv*occupied;
   const income=gross*(1-P(x.v))*(1-P(x.loss))*12;
   const tax=property*P(x.t)*(rented&&!x.inv?1.15:1),insurance=x.ins*up(x.ig)**age*(rented&&!x.inv?1.25:1);
   const repairs=Math.max(property*P(x.repairs),x.floor*up(x.inflation)**age);
@@ -61,9 +62,9 @@ function run(x,quick=false){
   const operating=tax+insurance+repairs+common,net=income-operating-management;
   const capex=x.interval&&y%x.interval===0?x.capex*up(x.inflation)**age:0;
   let annual=0,interest=0,amort=0,debt=0,fees=0,mortgageIns=0,rentTax=0,transfer=0;
-  const serviceDep=building*(x.inv?1:(n-1)/n)/27.5;
+  const serviceDep=building*((n-occupied)/n)/27.5;
   const rentalDep=Math.min(serviceDep,zero(serviceDep*(28.5-y)));
-  const added=rented&&!x.inv?Math.min(building/n,property*(1-P(x.land))/n):0;
+  const added=rented&&!x.inv?occupied*Math.min(building/n,property*(1-P(x.land))/n):0;
   if(added&&y===unitYears+1)extraDep=added/27.5;
   const depreciation=rentalDep+(added?Math.min(extraDep,zero(extraDep*(28.5-y+unitYears))):0);
   dep+=depreciation;
@@ -92,7 +93,7 @@ function run(x,quick=false){
   if(transfer>0||y===x.buyout&&owners>1&&y<hold)owners--;
   property=end;
   const realized=property*(1-P(x.sell)),app=realized-basis;
-  const rentsInitially=x.inv?1:(n-1)/n;
+  const rentsInitially=(n-occupied)/n;
   const occupiedLastFive=Math.max(0,Math.min(y,unitYears)-Math.max(0,y-5));
   const exempt=occupiedLastFive>=2?Math.min(zero(app)*(1-rentsInitially),x.exclusion*owners):0;
   closingTax=capTax*zero(app-exempt)+recTax*Math.min(dep,zero(app+dep));
@@ -100,7 +101,10 @@ function run(x,quick=false){
   netStock=stock-zero(stock-stBasis)*capTax;netExtra=extra-zero(extra-exBasis)*capTax;
   gap=sale+netExtra-netStock;
   if(y===1){
-   first=annual/12;noi=net;coc=100*annual/cash;
+   first=annual/12;noi=net;
+   savedEach=saved/x.owners;cashFlow=first-savedEach;
+   coc=split(1200*cashFlow,cash);economicReturn=split(100*annual,cash);
+   tenantYield=1200*gross/price;potentialYield=1200*(gross+saved)/price;effectiveYield=100*income/price;
    dscr=split(net,debt+mortgageIns);firstRent=income/12/x.owners;firstExpense=firstRent+saved/x.owners-first;
   }
   flows.push(annual);
@@ -113,7 +117,7 @@ function run(x,quick=false){
  const multiple=split(got,put);
  return {gap,realGap:gap/up(x.inflation)**x.years,cash,initial,first,firstRent,firstExpense,stock:netStock,sale,extra:netExtra,
   irr:quick?null:irr(flows),npv:value(flows,x.discount),multiple,totalReturn:multiple==null?null:100*(multiple-1),
-  noi,cap:100*noi/price,coc,dscr,loan,base,piti,mi,upfront:upFront*base,price,ltv:100*loan/price,
+  noi,cap:100*noi/price,coc,tenantYield,potentialYield,effectiveYield,savedEach,cashFlow,economicReturn,dscr,loan,base,piti,mi,upfront:upFront*base,price,ltv:100*loan/price,
   bal,property,years,refinance,payout,worst,required:-low,refi:!!refinance,closingTax,hold,flows};
 }
 function solve(x,opts={}){
@@ -144,7 +148,8 @@ function solve(x,opts={}){
  const price=edge('p',100,max,true);
  return {offer:target||minFlow!=null||minReturn!=null?edge('p',100,max,true,true):price,
   price,rate:edge(x.wait?'waitRate':'rate',0,40,true),rent,
-  yield:rent===null?null:1200*(x.inv?rent*x.units:rent*(x.units-1)+(x.equiv||rent))/x.p,
+  yield:rent===null?null:1200*(x.inv?rent*x.units:rent*(x.units-(x.occupied||1))+(x.equiv||rent)*(x.occupied||1))/x.p,
+  tenantYield:rent===null?null:1200*rent*(x.units-(x.inv?0:x.occupied||1))/x.p,
   hg:edge('hg',-25,40,false),year}
 }
 
@@ -202,6 +207,9 @@ function results(x,buyTab){
  const d=run(x),z=solve(x),exit=d.years.at(-1);
  let out=stats([['Gap per owner',signed(d.gap)],['Entry cash each',usd(d.cash)],['Monthly edge each',signed(d.first)],['Parity price',usd(z.offer)]])+
  '<p class="muted small">A positive gap favors buying at sale. Monthly edge averages year one of ownership, including equivalent rent avoided. Parity price is the purchase limit at the selected fund return with the same dollar costs.</p>'+modelChecks(x,d);
+ out+='<div class="panel stack"><div class="between"><h2>Year one · cash and housing</h2><button data-go="compare">Compare metro strategies →</button></div>'+
+ stats([['Tenant gross yield',pct(d.tenantYield)],['Effective tenant yield',pct(d.effectiveYield)],['Full potential yield',pct(d.potentialYield)],['Cash-on-cash return',pct(d.coc)],['Property cash / mo each',signed(d.cashFlow)],['Rent saved / mo each',usd(d.savedEach)],['Monthly benefit each',signed(d.first)],['Return incl. rent saved',pct(d.economicReturn)]])+
+ '<p class="small muted">Tenant yield counts scheduled rent from leased units. Effective yield deducts vacancy and collection losses. Full potential includes the occupied unit. Cash-on-cash excludes rent saved. The comparison uses standard metro terms.</p></div>';
  if(buyTab){
   const immediate=run({...x,wait:0});
   const later=run({...x,wait:Math.min(x.wait||Math.min(2,x.years-1),x.years-1)});
@@ -218,12 +226,12 @@ function results(x,buyTab){
  }
  out+='<div class="grid2"><div class="panel stack"><h2>Wealth at exit per owner</h2>'+chart(d)+'<div class="row small"><b style="color:var(--accent)">Solid · sale + owner fund</b><b style="color:var(--gold)">Dashed · renter fund</b></div><p class="muted small">Each point assumes a sale that year. Values apply to a continuing owner.</p></div>'+
  '<div class="panel stack"><h2>What needs to be true?</h2>'+
- ledger(['Break-even','Threshold'],[['Loan rate',pct(z.rate)],['Monthly rent per unit',usd(z.rent)],['Gross yield',pct(z.yield)],['Annual appreciation',pct(z.hg)],['First nonnegative exit',z.year?'Year '+z.year:'Outside horizon'],['Maximum price today',usd(z.offer)]])+
-  '<p class="muted small">Vary one assumption at a time. Appreciation applies only after entry here. A dash means no boundary found in the search range. Gross yield includes the occupied unit. The first positive year can reverse.</p></div></div>'+
+ ledger(['Break-even','Threshold'],[['Loan rate',pct(z.rate)],['Monthly rent per unit',usd(z.rent)],['Tenant yield',pct(z.tenantYield)],['Full potential yield',pct(z.yield)],['Annual appreciation',pct(z.hg)],['First nonnegative exit',z.year?'Year '+z.year:'Outside horizon'],['Maximum price today',usd(z.offer)]])+
+  '<p class="muted small">Vary one assumption at a time. Appreciation applies only after entry here. A dash means no boundary found in the search range. Yield thresholds use today’s inputs. The first positive year can reverse.</p></div></div>'+
  '<div class="panel stack"><h2>Financing and cash requirements</h2>'+stats([['Total initial loan',usd(d.loan)],['Financed LTV',pct(d.ltv)],['Initial PITI / mo',usd(d.piti)],['Peak monthly deficit each',usd(-d.worst)],['Cash outlay / mo each¹',usd(d.firstExpense-d.firstRent)],['Reserve need each²',usd(d.required)],['Owner side fund each',usd(d.extra)],['Net sale each',usd(d.sale)]])+
  '<p class="small muted">¹ Year-one building expense after collections. A negative amount is a surplus. ² Largest cumulative shortfall versus renting, excluding entry, sale and fund growth. This is an estimate, separate from lender reserves.</p></div>'+
- '<div class="panel stack"><h2>Return measures</h2>'+stats([['Year-one NOI',usd(d.noi)],['Cap rate',pct(d.cap)],['Debt coverage',d.dscr==null?'—':d.dscr.toFixed(2)+'×'],['Cash on cash',pct(d.coc)],['Annual IRR',pct(d.irr)],['NPV each',usd(d.npv)],['Equity multiple',d.multiple==null?'—':d.multiple.toFixed(2)+'×'],['Total return',pct(d.totalReturn)],['Real gap each',signed(d.realGap)],['Renter fund each',usd(d.stock)],['Balance at exit',usd(d.bal)],['Exit equity each',usd(exit.equity)]])+
- '<p class="small muted">NOI, cap and coverage count only collected rent against all building expenses. Cash on cash, NPV and annual return metrics include owner rent saved. The wealth gap uses monthly fund compounding. NPV and IRR use year-end flows, with sale in the last year. An ambiguous or missing IRR is blank.</p></div>';
+ '<div class="panel stack"><h2>Return measures</h2>'+stats([['Year-one NOI',usd(d.noi)],['Cap rate',pct(d.cap)],['Debt coverage',d.dscr==null?'—':d.dscr.toFixed(2)+'×'],['Rent collected / mo each',usd(d.firstRent)],['Annual IRR',pct(d.irr)],['NPV each',usd(d.npv)],['Equity multiple',d.multiple==null?'—':d.multiple.toFixed(2)+'×'],['Total return',pct(d.totalReturn)],['Real gap each',signed(d.realGap)],['Renter fund each',usd(d.stock)],['Balance at exit',usd(d.bal)],['Exit equity each',usd(exit.equity)]])+
+ '<p class="small muted">NOI, cap and coverage count only collected rent against all building expenses. NPV and annual IRR include owner rent saved. The wealth gap uses monthly fund compounding. NPV and IRR use year-end flows, with sale in the last year. An ambiguous or missing IRR is blank.</p></div>';
  out+=section('Annual wealth per continuing owner',ledger(['Year','Savings','Equity','Sale','Side fund','Renter fund','Gap'],d.years.map(y=>[y.year,usd(y.flow),usd(y.equity),usd(y.sale),usd(y.extra),usd(y.stock),signed(y.gap)])))+
  section('Building cash flows and amortization',ledger(['Year','Market value','Rent in','Rent saved','Tax','Insurance','Repairs','Shared','Management','Debt','Interest','Principal','MIP / PMI','Refi fees','Capex','Rent tax','Sale tax','Balance'],d.years.map(y=>[y.year,...['property','income','saved','tax','insurance','repairs','common','management','debt','interest','principal','mip','fees','capex','rentTax','closingTax','bal'].map(k=>usd(y[k]))])));
  return out

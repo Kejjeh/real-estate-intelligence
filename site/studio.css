@@ -38,3 +38,15 @@
 @media(max-width:375px){.quick-flow button svg{display:none}.show-copy{padding:16px 16px 0}.show-copy h2{font-size:38px}}
 @media(prefers-reduced-motion:reduce){.hero-house svg{transition:none}}
 @media print{.quick-flow,.showcase,.bridge,#jump,.no-print{display:none!important}.spotlight{display:block}}
+
+#compareMode[hidden]{display:none}
+#standardOrder[aria-pressed=true],#evidenceOrder[aria-pressed=true]{background:var(--accent);color:var(--panel)}
+.localScope{margin-bottom:16px}
+@media(min-width:701px) and (max-width:1150px){
+ #toolbar{padding-inline:12px;gap:8px}
+ #toolbar .segment button{font-size:12px;padding-inline:7px}
+ #toolbar .picker{min-width:0;flex-shrink:1}
+ #toolbar .tools{flex:none}
+}
+@media(max-width:420px){#toolbar .segment button{font-size:12px;white-space:nowrap;padding:5px 3px}}
+@media(max-width:345px){#toolbar .segment button{white-space:normal}}

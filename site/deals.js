@@ -100,7 +100,7 @@
  function stress(x){return {...x,r:x.r*.9,equiv:x.equiv*.9,v:Math.min(x.v+3,100),ins:x.ins*1.25,reno:x.reno*1.25,hg:x.hg-2}}
  function run(F,d){
    const x=d.x,b=F.run(x,true),s=F.run(stress(x),true);
-   return {...d,gap:b.gap,monthly:b.first,cash:b.cash,stress:s.gap,yield:1200*(x.r*(x.units-1)+(x.equiv||x.r))/x.p,ask:x.p};
+   return {...d,gap:b.gap,monthly:b.first,cash:b.cash,stress:s.gap,yield:b.tenantYield,ask:x.p};
  }
  function match(d,r){
   return (r.max==null||d.ask<=r.max)&&(r.monthly==null||d.monthly>=r.monthly)&&(r.gap==null||d.gap>=r.gap)&&(r.floor==null||d.stress>=r.floor);
@@ -186,7 +186,7 @@
  ${field('max','Price cap ($)')}${field('monthly','Monthly edge / owner ≥')}${field('gap','Ending gap / owner ≥')}${field('floor','Stress gap / owner ≥')}
  </div>
  <div class="between"><div class="row"><label><input type="checkbox" id="dr-only"> Matches only</label>${button('save','Save alert rules')}${button('reset','Reset filters')}</div>
- <label>Rank by<select id="dr-order"><option value="stress">Stress gap</option><option value="gap">Ending gap</option><option value="monthly">Monthly edge</option><option value="yield">Gross yield</option><option value="ask">Lowest price</option></select></label></div>
+ <label>Rank by<select id="dr-order"><option value="stress">Stress gap</option><option value="gap">Ending gap</option><option value="monthly">Monthly edge</option><option value="yield">Tenant gross yield</option><option value="ask">Lowest price</option></select></label></div>
  <p class="small muted">Rules recheck when you open this view or import a file. Only saved thresholds persist on this browser. No background notifications. Gaps are per owner versus renting and investing. Monthly edge averages year one.</p>
  <div id="dr-alerts" role="status"></div>
  <div id="dr-list" class="table-wrap list" tabindex="0" aria-label="Deal rankings" style="max-height:360px"></div>
@@ -237,7 +237,7 @@
    $('alerts').innerHTML=`<b>${Object.keys(r).length?matches.length+' of '+sorted.length+' meet your rules':sorted.length+' records · set thresholds to flag matches'}</b>${runs.size>1?' <span class="tag">Mixed holds or owner counts</span>':''}`;
    if(!rows.includes(S.choice[S.source]))S.choice[S.source]=rows[0];
    const chosen=S.choice[S.source];
-   $('list').innerHTML=rows.length?`<table><thead><tr>${['Select a record','Check','Units','Hold','Owners','Price','Monthly','Ending gap','Stress gap','Gross yield','Compare'].map(s=>`<th>${s}</th>`).join('')}</tr></thead><tbody>${rows.map(d=>`<tr class="${d===chosen?'focus':''}"><td>${button('pick-'+source.indexOf(d),esc(d.label),'flat')}${d.kind==='market'?'':`<br><small>${esc(d.metro)} · ${esc(d.date)}</small>`}</td><td>${!Object.keys(r).length?'—':match(d,r)?'<b class="pos">Match</b>':'Outside'}</td><td>${d.x.units}</td><td>${d.x.years} yr</td><td>${d.x.owners}</td><td>${usd(d.ask)}</td><td>${amount(d.monthly)}</td><td>${amount(d.gap)}</td><td>${amount(d.stress)}</td><td>${pc(d.yield)}</td><td>${button('compare-'+source.indexOf(d),'Compare')}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">No results here. Check filters or add records.</p>';
+   $('list').innerHTML=rows.length?`<table><thead><tr>${['Select a record','Check','Units','Hold','Owners','Price','Monthly','Ending gap','Stress gap','Tenant gross yield','Compare'].map(s=>`<th>${s}</th>`).join('')}</tr></thead><tbody>${rows.map(d=>`<tr class="${d===chosen?'focus':''}"><td>${button('pick-'+source.indexOf(d),esc(d.label),'flat')}${d.kind==='market'?'':`<br><small>${esc(d.metro)} · ${esc(d.date)}</small>`}</td><td>${!Object.keys(r).length?'—':match(d,r)?'<b class="pos">Match</b>':'Outside'}</td><td>${d.x.units}</td><td>${d.x.years} yr</td><td>${d.x.owners}</td><td>${usd(d.ask)}</td><td>${amount(d.monthly)}</td><td>${amount(d.gap)}</td><td>${amount(d.stress)}</td><td>${pc(d.yield)}</td><td>${button('compare-'+source.indexOf(d),'Compare')}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">No results here. Check filters or add records.</p>';
    pick(chosen);
  }
  function pick(d){

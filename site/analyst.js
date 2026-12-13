@@ -104,7 +104,7 @@ function evaluate(c,query){
  const {inv,mods}=query,x=Object.assign(F.defaults(c,inv),mods);
  if(mods.p!=null)x.utilities=.003*x.p/12;
  const d=F.run(x,true),stress=F.run({...x,r:.90*x.r,ins:x.ins*1.25,v:Math.min(100,x.v+2),repairs:2,floor:4000},true);
- const y=2400*x.r/x.p;
+ const y=1200*(x.inv?2:1)*x.r/x.p;
  return {c,x,d,stress,y,h:c.cases[+inv],sim:scope.Paths[c.id][+inv]}
 }
 function contributions(left,right){
@@ -156,7 +156,7 @@ function answer(q){
  const positive=a.d.gap>=0;
  const strategy=q.inv?'rental investor':'owner-occupant';
  let summary='',body='',source='finance',next='landlord',nav='Calculator',foot='',members=rows;
- const raw=[by('Building price',r=>$money(r.x.p)),by('Rent / unit / month',r=>$money(r.x.r)),by('Gross annual yield',r=>pct(r.y)),by('Vacancy',r=>pct(r.x.v)),by('Mortgage note',r=>pct(r.x.rate)),by('Down payment',r=>pct(r.x.down)),by('Property tax',r=>pct(r.x.t)),by('Annual insurance',r=>$money(r.x.ins)),by('Initial work',r=>$money(r.x.reno)),by('Appreciation / yr',r=>pct(r.x.hg)),by('Rent growth / yr',r=>pct(r.x.g)),by('Fund return / yr',r=>pct(r.x.stock))];
+ const raw=[by('Building price',r=>$money(r.x.p)),by('Rent / unit / month',r=>$money(r.x.r)),by('Tenant gross yield',r=>pct(r.y)),by('Full potential yield',r=>pct(2400*r.x.r/r.x.p)),by('Monthly cash per owner',r=>dollar(r.d.cashFlow)),by('Rent saved per owner',r=>$money(r.d.savedEach)),by('Vacancy',r=>pct(r.x.v)),by('Mortgage note',r=>pct(r.x.rate)),by('Down payment',r=>pct(r.x.down)),by('Property tax',r=>pct(r.x.t)),by('Annual insurance',r=>$money(r.x.ins)),by('Initial work',r=>$money(r.x.reno)),by('Appreciation / yr',r=>pct(r.x.hg)),by('Rent growth / yr',r=>pct(r.x.g)),by('Fund return / yr',r=>pct(r.x.stock))];
  const measures=[by('Gap at sale / owner',r=>dollar(r.d.gap)),by('Operating stress / owner',r=>dollar(r.stress.gap)),by('Cash due / owner',r=>$money(r.d.cash)),by('Monthly edge · year one',r=>dollar(r.d.first))];
  const gaps=rows.slice().sort((u,v)=>v.d.gap-u.d.gap);
  const pairSummary=b?Math.abs(a.d.gap-b.d.gap)<.5?'These cases tie to the nearest dollar.':`${name(gaps[0].c)} leads by ${$money(Math.abs(a.d.gap-b.d.gap))} per owner.${gaps[0].d.gap<0?' Renting beats both.':''}`:`${positive?'Buying':'Renting'} leads in ${name(a.c)} by ${$money(Math.abs(a.d.gap))} per owner.`;
@@ -166,7 +166,7 @@ function answer(q){
   const good=all.filter(r=>q.strict?r.sim.strict:r.stress.gap>=0&&r.d.gap>=r.x.p*.05&&!r.c.thin&&(q.inv||r.d.base<=1599375)).sort((x,y)=>y.stress.gap/y.x.p-x.stress.gap/x.x.p);
   members=good.slice(0,q.top||5);
   summary=`${good.length} of ${all.length} markets pass ${q.strict?'the stricter screen':'the green test'}${q.limit!=null?' at or below '+$money(q.limit):''}.`;
-  body=members.length?lines(['Market','Gross yield','Base / owner','Stress / owner','Stress / price'],members.map(r=>[esc(r.c.n),pct(r.y),dollar(r.d.gap),dollar(r.stress.gap),pct(100*r.stress.gap/r.x.p)])):'<p>No qualifying metros. Try a higher ceiling or a lower note.</p>';
+  body=members.length?lines(['Market','Tenant gross yield','Base / owner','Stress / owner','Stress / price'],members.map(r=>[esc(r.c.n),pct(r.y),dollar(r.d.gap),dollar(r.stress.gap),pct(100*r.stress.gap/r.x.p)])):'<p>No qualifying metros. Try a higher ceiling or a lower note.</p>';
   foot='Sorted by stressed advantage divided by full price. Green requires a 5% base cushion per owner, a nonnegative operating stress, sufficient sales and a national FHA ceiling check. '+(q.strict?'The stricter screen adds positive historical sensitivity medians, at least 12 wins, a nonnegative monthly edge and positive simulated tenth percentile.':'')+' These are judgment rules.';
   source='results';next='cities';nav='Rankings';
  }else if(t==='history'){
@@ -206,7 +206,7 @@ function answer(q){
  }else if(t==='offer'){
   for(const r of rows)r.be=F.solve(r.x);
   summary=a.be.offer==null?'No interior price threshold in the search range.':`${name(a.c)} reaches parity at a price of ${$money(a.be.offer)}.`;
-  body=compare([by('Price at parity',r=>$money(r.be.offer)),by('Rate at parity',r=>pct(r.be.rate)),by('Required unit rent',r=>$money(r.be.rent)),by('Required gross yield',r=>pct(r.be.yield)),by('First year ahead',r=>r.be.year??'—'),by('Max total initial work',r=>{let n=r.x.reno+2*r.d.gap/(1+r.x.stock/100)**years;return n<0?'Behind at $0':$money(n)}),measures[0]]);
+  body=compare([by('Price at parity',r=>$money(r.be.offer)),by('Rate at parity',r=>pct(r.be.rate)),by('Required unit rent',r=>$money(r.be.rent)),by('Required tenant yield',r=>pct(r.be.tenantYield)),by('First year ahead',r=>r.be.year??'—'),by('Max total initial work',r=>{let n=r.x.reno+2*r.d.gap/(1+r.x.stock/100)**years;return n<0?'Behind at $0':$money(n)}),measures[0]]);
   foot='Each line varies one assumption. The price test holds common expenses fixed. A dash means no threshold within the bounds tested. This price is conditional on a financial model and does not measure fair market value.'
  }else if(t==='cash'){
   summary=`${name(a.c)} · ${$money(Math.abs(a.d.first))} monthly ${a.d.first<0?'shortfall':'edge'} per owner.`;

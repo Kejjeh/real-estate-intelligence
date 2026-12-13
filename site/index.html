@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="Compare homeownership, small rental properties and renting with a matched investment account. Explore 53 market backtests and 387 metro profiles.">
+<meta name="description" content="Compare homeownership, small rental properties and renting with a matched investment account. Explore four strategies in 53 markets and Census housing data across 387 metros.">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; worker-src 'self'; img-src 'self' data:; object-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Real Estate Intelligence</title>
@@ -39,6 +39,12 @@
 <script defer src="offers.js"></script>
 <script defer src="report.js"></script>
 <script defer src="building.js"></script>
+<script defer src="data/context.js"></script>
+<script defer src="data/districts.js"></script>
+<script defer src="evidence.js"></script>
+<script defer src="compare.js"></script>
+<script defer src="districts.js"></script>
+<script defer src="atlasstudy.js"></script>
 <script defer src="app.js"></script>
 <link rel="stylesheet" href="studio.css">
 </head>
@@ -53,7 +59,7 @@
 <header id="toolbar">
 <button id="menu" aria-expanded="false" aria-controls="sidebar" aria-label="Toggle menu">☰</button>
 <label class="picker"><span>Study market</span><select aria-label="Study market" id="city"></select></label>
-<div class="segment" role="group" aria-label="Strategy"><button id="owner">Owner-occupied</button><button id="rental">Pure rental</button></div>
+<div class="segment" role="group" aria-label="Strategy"><button id="owner">Owner-occupied</button><button id="rental">Pure rental</button><button id="compareMode" title="Compare both and two more occupancy plans">Compare both</button></div>
 <div class="row tools"><button id="share" title="Copy market and view link" aria-label="Copy market and view link"></button><button id="print" title="Print report" aria-label="Print report"></button><button id="theme" title="Toggle light and dark" aria-label="Toggle light and dark"></button></div>
 </header>
 <main>
