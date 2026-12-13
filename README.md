@@ -4,10 +4,21 @@
 
 Compare buying with renting equivalent housing and investing the same cash. Choose a metro and financing mode, then move from a national comparison to a specific building. The public snapshot is dated **13 December 2026**. The observation periods vary by source.
 
+## A two-player walkthrough
+
+[Play Detroit vs. Pittsburgh](https://kejjeh.github.io/real-estate-intelligence/#draft/14/rental) · [Full tour](docs/studio.md) · [Expansion checklist](docs/expansion.md)
+
+Pick a city each before revealing the results. Follow the signed rents, operating expenses, roof bill and early sale through the same monthly calculator. Then [replay a historical cycle](https://kejjeh.github.io/real-estate-intelligence/#replay/28/owner) and [test a buyout](https://kejjeh.github.io/real-estate-intelligence/#partners/28/owner). Use **Ctrl+K** to find any view or study city.
+
 ## Where to start
 
 | Question | Open |
 | --- | --- |
+| Why does one city beat another? | [Ask a question](https://kejjeh.github.io/real-estate-intelligence/#analyst/14/rental) and [calculation guide](docs/analyst.md) |
+| What changes within Detroit? | [Neighborhoods](https://kejjeh.github.io/real-estate-intelligence/#areas/14/owner) and [assessor evidence](docs/areas.md) |
+| Can we compare real offers privately? | [Deal Room](https://kejjeh.github.io/real-estate-intelligence/#deals/41/owner) and [private CSV format](docs/deals.md) |
+| How does each unit contribute? | [3D Explorer](https://kejjeh.github.io/real-estate-intelligence/#building/14/owner) and [Investment Report](https://kejjeh.github.io/real-estate-intelligence/#report/14/owner) |
+| Do predictions work outside the sample? | [External validation](https://kejjeh.github.io/real-estate-intelligence/#validation/14/owner) and [interpretation](docs/validation.md) |
 | How widespread are favorable conditions? | [Overview](https://kejjeh.github.io/real-estate-intelligence/#overview/14/owner) and [Interactive Map](https://kejjeh.github.io/real-estate-intelligence/#map/28/owner) |
 | Where do both strategies survive a stricter screen? | [Cities](https://kejjeh.github.io/real-estate-intelligence/#cities/28/owner) and [106 ranked cases](docs/results.md) |
 | How does my deal compare with waiting? | [Landlord](https://kejjeh.github.io/real-estate-intelligence/#landlord/28/owner) and [Buy vs. Rent](https://kejjeh.github.io/real-estate-intelligence/#buy/28/owner) |
@@ -23,13 +34,13 @@ Compare buying with renting equivalent housing and investing the same cash. Choo
 - Detroit has the greatest price-relative cushion. Pittsburgh has the largest stressed dollar advantage for rentals and a deeper price sample. Rent and property condition must be checked against the same building. Neither input is observed together here.
 - The 53-market study yields 583 wins in 848 owner-occupied reconstructions and 511 in 848 rental reconstructions. When each building needs an extra $25,000 of work at purchase the counts fall to 454 and 362.
 - The 16 ten-year periods overlap heavily. Selected historical data are backcast with later anchors. The results are simulations, with substantial common exposure to the same national shocks.
-- An experimental price-growth ensemble has smaller errors on the original sample and larger errors in an external group. The score and signal use transparent financial assumptions. No ten-year purchase probability is validated.
+- An earlier external test found larger errors for the blend. The [new geographic test](docs/validation.md) with different dates and information cutoffs finds lower average errors but weaker annual ranking correlation than persistence. The score and signal use transparent financial assumptions. No ten-year purchase probability is validated.
 
 ## Coverage and privacy
 
-The government data layer covers 387 metros, including 196 with at least 250,000 residents. It has 386 broad price indexes and 75 vacancy estimates. The underwriting layer covers the original 53. Its price is a smoothed estimate for pooled two- to four-unit transactions, modeled as a duplex. Single-family, three- and four-unit analysis requires updated deal inputs. This release contains no verified neighborhood or parcel inventory.
+The government data layer covers 387 metros, including 196 with at least 250,000 residents. It has 386 broad price indexes and 75 vacancy estimates. The underwriting layer covers the original 53. Its price is a smoothed estimate for pooled two- to four-unit transactions, modeled as a duplex. Single-family, three- and four-unit analysis requires updated deal inputs. A separate Detroit pilot counts 17,752 two-unit parcel records citywide, including 17,079 in 96 displayed neighborhoods. The Milwaukee list contains eight dated city offers. Neither source establishes current availability, unit legality or condition.
 
-The site has no application server, analytics library, tracking pixel, account requirement or paid dependency. GitHub serves it like other Pages sites. Input values and selected files are processed in the browser. Watchlists and saved scenarios use this browser's local storage, which is shared by pages on the same origin. Share links only encode the view, metro ID and financing mode. CSV, Excel and print output can contain private values that you enter. Keep these files private.
+The site has no application server, analytics library, tracking pixel, account requirement or paid dependency. GitHub serves it like other Pages sites. Input values and selected files are processed in the browser. Watchlists and saved scenarios use this browser's local storage, which is shared by pages on the same origin. Share links only encode the view, metro ID and financing mode. CSV, Excel, exchange files, PDF and print output can contain private values that you enter. Keep these files private.
 
 ## Run locally
 
@@ -45,6 +56,7 @@ Use Node 24 and Python 3.13 for checks. The release tests use standard libraries
 node tests/release.cjs
 node models/paths.cjs --check
 python tests/lab.py
+python models/intent.py --check
 npm install --no-save --no-package-lock playwright@1.56.1
 npx playwright install --with-deps chromium
 node tests/browser.cjs

@@ -4,6 +4,11 @@
 
 These cards describe the December 2026 release. The interactive tables report the actual results of the packaged run. Revisions or a replacement data file can change them.
 
+## Additional studies
+
+- [External validation](docs/validation.md) uses a six-month gap between the last predictor quarter and the start of a one-year price-change window. It compares original and excluded markets using identical fitted models. Across 6,989 eligible observations in additional metros, the blend had 4.31 percentage points of mean absolute error and 0.35 average annual rank correlation. Repeating lagged growth had 4.94 points and 0.41 respectively. The selection tradeoff matters for city comparisons. This is separate from the earlier holdout below.
+- [Question routing](docs/analyst.md) compares English queries to 182 labeled examples across nine topics using term weights and nearest neighbors. Deterministic rules parse cities, strategy and numerical assumptions. Review interpreted inputs. A routing similarity is not a confidence score or a prediction about returns.
+
 ## 1. Price growth
 
 **Question.** If we know the trailing metro price path through the prior Q3, how close can we get to the next Q3 annual growth rate? An error of three percentage points could mean predicting 5% growth when prices rose 2%.

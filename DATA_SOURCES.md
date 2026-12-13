@@ -4,6 +4,15 @@
 
 The December 13, 2026 benchmark contains 53 metros and uses a different data vintage for each variable. Its public figures are derived model estimates. The wider Census screen has separate coverage. Vendor extracts are local inputs. Check source terms before reuse. Revised histories and later anchors introduce hindsight. A release date, an observation period and the date of this snapshot can all differ.
 
+## Additional December 13, 2026 evidence
+
+- The [Detroit study](docs/areas.md) links the city assessor roll, neighborhood boundaries, aggregation logic and source run. Only grouped records and simplified outlines enter the site. The 2023–25 last-transfer distribution has a different geography, mix and time window from the metro estimate.
+- The [Milwaukee sample](docs/deals.md#milwaukee-city-property-sample) uses the city’s extended property list for addresses, asking prices and permitted buyer types. Underwriting remains conditional on private estimates. Check current availability and sale terms at the source.
+- The [replay](docs/replay.md) uses the frozen historical reconstruction. The [new model test](docs/validation.md) uses the same FHFA input digest as the broader geography file. Game shocks and portfolio examples are authored hypothetical events with no assigned frequency.
+- The [question classifier](docs/analyst.md) uses authored example questions only. The application does not upload private queries or investment inputs.
+
+## National data
+
 Start with the [warehouse guide](docs/warehouse.md) for Census geography, public refreshes, gaps and optional private inputs. The [benchmark audit](docs/audit.md) covers reconciliation, sample sizes, checks and limitations. Public sources may be revised. Preserve vintage metadata before updating.
 
 ## Variable register

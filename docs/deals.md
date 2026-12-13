@@ -47,6 +47,12 @@ The offer ceiling takes the smallest available ceiling across the price cap, bas
 - Board records, comparisons and votes stay in tab memory. Refreshing closes outstanding invitations. Existing Property Analyzer watchlist data and deliberately saved threshold rules use origin-local storage and can be read by users or scripts with access to the same browser origin. Clear imports and votes affects both strategy boards, while Reset filters followed by Save alert rules clears saved thresholds for the active strategy.
 - Alerts are local match counts on opening, filtering and import. No server, push subscription, account, email, notification delivery or unattended listing collector is involved.
 
+## Milwaukee city property sample
+
+The [city’s extended listing](https://city.milwaukee.gov/dcd/city-real-estate/cityhouses/extendedlisting) provided the asking prices, addresses and buyer categories for eight city-owned properties checked on December 13, 2026. Six permitted investor interest and two were listed for owner occupants only. The rental view hides those two. These are selected leads, with no claims about market representativeness, legal unit counts, condition or ongoing availability. Treat a paired street number as an address, never proof of two legal units.
+
+Check the [city’s purchase terms](https://city.milwaukee.gov/dcd/city-real-estate/cityhouses), individual listing and required work. The pilot requires user estimates of legal units, monthly unit rent, repairs, annual tax and insurance before handing a record to the board. Check the replacement confirmation first. The list is a dated snapshot. To refresh it, check each row against the city, record a new date, review investor eligibility, update site/offers.js and test the handoff in tests/studio.cjs.
+
 ## Public inventory access and limits
 
 Checked December 13, 2026. The [HUD public sale directory](https://www.hud.gov/topics/homes_for_sale), [Detroit property programs](https://detroitmi.gov/how-do-i/find-information/properties), [Pittsburgh Land Bank](https://pghlandbank.org/pilot-residential-rehab-for-sale/) and [City of Rochester](https://www.cityofrochester.gov/departments/neighborhood-and-business-development/city-rochester-city-owned-real-estate) are provided for lead discovery. Verify restrictions, bid timing, property type, eligibility, status and asking terms directly. Land bank and government offerings may require owner occupancy or rehabilitation commitments.

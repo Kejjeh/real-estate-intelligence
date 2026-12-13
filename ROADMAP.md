@@ -18,7 +18,7 @@ The study compares equal monthly contributions to housing and an index fund, wit
 
 See README for actual coverage and outstanding work. Never commit private inputs or raw vendor archives. New sources must pass a redistribution review before inclusion.
 
-## Release assessment · December 13, 2026
+## First release · December 13, 2026
 
 Use this assessment alongside the checks above. A calculation that runs with proxies is a limited implementation. Experiments do not set the purchase signal.
 
@@ -35,6 +35,22 @@ Use this assessment alongside the checks above. A calculation that runs with pro
 | 8 · Property | Implemented with limited data | Private CSV, lease roll, nearby records, K sensitivity, historical errors, offer constraints and browser watchlist. Authorized automated parcel and listing data are unavailable. |
 | 9 · Website | Implemented with limited data | Twelve views, interactive maps and charts, CSV, native Excel, print, local storage and filtered views. Map resolution stops at metros. Risk simulation assumes equal partners. Shared URLs carry public selection only. |
 | 10 · Publishing | Implemented with limited data | Pages delivery is gated by release and browser tests. Read-only source monitors and candidate builds publish review artifacts. Manual promotion and periodic regulatory review remain necessary. Scheduled recurrence needs observation over time. |
+
+## Expansion · December 13, 2026
+
+[Play the example](docs/studio.md) · [Phase checklist](docs/expansion.md) · [Tested release](https://github.com/Kejjeh/real-estate-intelligence/actions/runs/49171300823)
+
+| Phase | Delivered | Scope and remaining work |
+|---|---|---|
+| 11 · Design | 21 views, search, five-round Duplex Draft and 3D Explorer | The diagram explains unit economics. It does not reconstruct a particular building. |
+| 12 · Historical play | [Time Machine](docs/replay.md), solo and two-player, 21,730 reconciled paths | Historical revisions and later anchors limit interpretation. |
+| 13 · Local evidence | [Detroit pilot](docs/areas.md), 96 neighborhoods and 17,752 two-unit records | Only 33 neighborhoods support price distributions. Legal use, leases and building condition require separate evidence. |
+| 14 · Deal discovery | [Milwaukee sample and authorized CSV import](docs/deals.md) | Eight dated municipal offers. No nationwide listing feed or automated appraisal. |
+| 15 · Joint ownership | [Partner exits, capital calls and multiple acquisitions](docs/partners.md) | Equal starting interests. Lender approval, acquisition availability and legal treatment remain outside the model. |
+| 16 · Model testing | [Geographic validation](docs/validation.md) for 6,989 additional metro-years | The blend improved average error but had lower rank correlation than persistence. Revised indexes remain a constraint. |
+| 17 · Language interface | [Local analyst](docs/analyst.md), nine English intents and exact financial calculations | Requests outside the supported question types need other evidence. |
+| 18 · Collaboration | Private board, paired voting, review files, local threshold rules | No synchronized accounts, identity verification or off-site notifications. |
+| 19 · Reports and checks | PDF memo, Excel ledger, public browser checks and automatic reconciliations | Independently verify leases, loans, contractor estimates, taxes, insurance and sale conditions before acting. |
 
 ## Priorities
 
