@@ -24,9 +24,17 @@ The case-specific [financial engine](docs/finance.md) supports changed terms, de
 
 ## 3. Decide what passes
 
-Gross annual rent yield includes imputed housing on the shared unit. Net operating income excludes imputed housing. A parity rate, purchase price, unit rent or appreciation rate solves for a zero gap with the remaining assumptions fixed. The maximum offer can also incorporate a cash-flow floor, target gap or return hurdle. See [reverse underwriting and private comparables](docs/property.md).
+Tenant gross yield divides scheduled rent from the leased units by price. Full potential yield includes the market rent of any occupied units. Effective yield deducts vacancy and collection losses. Operating income and property cash flow exclude rent saved. Adding rent saved gives the economic benefit used for cash matching. A parity rate, purchase price, unit rent or appreciation rate solves for a zero gap with the remaining assumptions fixed. The maximum offer can also incorporate a cash-flow floor, target gap or return hurdle. See [reverse underwriting and private comparables](docs/property.md).
 
 Green requires at least 5% of building price in advantage per owner, nonnegative joint stress, adequate reported volume and no national financing ceiling breach. Amber extends to a deficit of 5%. Red covers larger deficits or a ceiling breach. Volume requires 15 sales over the price window. Rank by color, stressed gap divided by price and historical wins. All are judgment thresholds. See [shocks and rate paths](DATA_SOURCES.md) and [rank changes](docs/results.md). The additional downside screen requires positive alternate historical medians, at least 12 wins, a nonnegative first-year edge and a positive simulated 10th percentile.
+
+### Evidence quality and alternative strategies
+
+[Evidence grades](docs/evidence.md) measure how much support each of the 53 studies has from actual sales, consistent geography, historical rent coverage and local tax inputs. The optional ranking adjusts stressed advantage per dollar within signal groups. Financial results remain unchanged.
+
+The [four-way comparison](docs/compare.md) shows sharing a unit, leasing both units, occupying separate units and converting to rental use. For separate units, the cost of consuming a second unit changes the answer. Report both equivalent housing and one shared rental as benchmarks.
+
+The [387-metro price test](docs/atlasstudy.md) holds a hypothetical budget constant and uses [Census rent and vacancy measures](docs/context.md). The [county and tract view](docs/districts.md) adds evidence on variation inside every metro. Distinguish these survey estimates from the 53 sale-supported cases. Neither a test price nor an ACS owner-occupied value represents a duplex sale.
 
 ## 4. Separate research from projections
 

@@ -1,5 +1,12 @@
 # Release history
 
+## December 13, 2026 · Occupancy and coverage
+
+- Expanded to 25 views. [Compare four strategies](docs/compare.md) in 53 investment markets and in 387 [Census scenarios](docs/atlasstudy.md). Changed tenant yield to count only units offered for rent. Kept the full-potential figure separately. The cash-on-cash measure excludes owner housing savings. The underlying 106 two-strategy wealth estimates reconcile to the earlier release.
+- Added independent [evidence grades and a ranking option](docs/evidence.md), local decision summaries, checks for all 53 markets linked to [government sources](docs/checks.md) and exports. Replaced the remaining generic legal prompts in the active profiles.
+- Reconciled 11 indicators across 387 metros and matched housing stock in 1,186 counties. Used [ACS tract distributions](docs/districts.md) after HUD ZIP workbook requests returned empty responses. Individual parcel analysis remains specific to Detroit.
+- The [release run](https://github.com/Kejjeh/real-estate-intelligence/actions/runs/49176888178) checks financing, grades, all 774 Census break-even prices, 1,548 Census comparisons, 212 sale-based cases, inventory, reports and the phone and desktop layouts. An expanded production check found that two headings matched the test for the page title in Duplex Draft. The corrected selector distinguishes the application heading from the current game round. [Public browser test](https://github.com/Kejjeh/real-estate-intelligence/actions/runs/49177168010).
+
 ## December 13, 2026 · Investment studio
 
 - Added a [two-person walkthrough](docs/studio.md) to the original application, with all twelve prior views and nine new ones. Added the Duplex Draft, annual historical play, the analyst, partner scenarios, the Deal Room, a 3D unit diagram and PDF reports.

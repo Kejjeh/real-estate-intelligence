@@ -11,6 +11,9 @@ The December 13, 2026 benchmark contains 53 metros and uses a different data vin
 - The [replay](docs/replay.md) uses the frozen historical reconstruction. The [new model test](docs/validation.md) uses the same FHFA input digest as the broader geography file. Game shocks and portfolio examples are authored hypothetical events with no assigned frequency.
 - The [question classifier](docs/analyst.md) uses authored example questions only. The application does not upload private queries or investment inputs.
 
+- [Eight Census ACS tables](docs/context.md) provide the 11 housing and remote-work indicators, along with selected 90% margins. All 387 metropolitan codes match. The [county and tract guide](docs/districts.md) specifies boundaries, denominators, excluded observations and suppression. The wider [financial screen](docs/atlasstudy.md) uses these separate inputs without replacing the frozen sale-based history.
+- [Government guidance for 53 markets](docs/checks.md) identifies city, county or state sources and property-level verification questions. A metropolitan area can contain multiple legal jurisdictions. These links replace the original general landlord prompts in the active interface.
+
 ## National data
 
 Start with the [warehouse guide](docs/warehouse.md) for Census geography, public refreshes, gaps and optional private inputs. The [benchmark audit](docs/audit.md) covers reconciliation, sample sizes, checks and limitations. Public sources may be revised. Preserve vintage metadata before updating.

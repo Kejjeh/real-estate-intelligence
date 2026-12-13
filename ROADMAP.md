@@ -52,6 +52,10 @@ Use this assessment alongside the checks above. A calculation that runs with pro
 | 18 · Collaboration | Private board, paired voting, review files, local threshold rules | No synchronized accounts, identity verification or off-site notifications. |
 | 19 · Reports and checks | PDF memo, Excel ledger, public browser checks and automatic reconciliations | Independently verify leases, loans, contractor estimates, taxes, insurance and sale conditions before acting. |
 
+## Occupancy and market coverage · December 13, 2026
+
+The release expands the workspace to 25 views. The [four-way comparison](docs/compare.md) uses 53 sale-based market profiles or a separate 387-metro test budget. The [ACS review](docs/context.md) covers local housing and remote-work measures in every metro. [Tract distributions](docs/districts.md) and county comparisons provide within-metro evidence. The app now reports tenant income, avoided housing costs and cash returns separately. Every investment profile includes an [evidence grade](docs/evidence.md), a stress explanation and a [government source](docs/checks.md). Historical sale reconstruction remains limited to the 53 studies. Full parcel evidence, individual insurance quotes and tenancy records remain outstanding.
+
 ## Priorities
 
 1. **Check the rent and price pair.** Build permissioned matched sales, rent rolls and unit counts in Detroit, Pittsburgh, Memphis and Rochester. Attach condition, year built, renovation invoices and transaction dates. Test whether the original margins survive matched comparisons.

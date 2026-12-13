@@ -40,3 +40,9 @@ Sharing enjoys an inherent advantage over two strategies under these assumptions
 For example, the Detroit estimate gives each owner a $97,581 advantage for sharing one unit and $78,124 for renting out both after ten years. The separate-units estimate shows $108,941 ahead of renting two comparable units. Against sharing one rental, it is $16,717 behind. A year-two conversion puts each person $81,901 ahead of sharing a rental. These values describe the published model and do not constitute forecasts for a specific property.
 
 Run `node tests/compare.cjs` for a direct monthly reconstruction of the common benchmark, original case checks, conversion tests, housing adjustments and exports. Set `TEST_UI=1` with jsdom available to check controls and report handoffs.
+
+## Common-price scenarios
+
+The [387-metro version](https://kejjeh.github.io/real-estate-intelligence/#scenarios/14/owner) uses the same four paths and [Census price-test inputs](atlasstudy.md), with all 1,548 cases available for export under the default assumptions. The common price, insurance, utility allowance and interest rate can be edited in All 387 metros. A high utility deduction that leaves zero or negative rent excludes those cases until adjusted. The same national loan ceiling screen applies to the live-in cases. Census tables report the margin of error for two-bedroom gross rent. That margin is not an investment confidence grade.
+
+The common-price exercise is useful for asking how the same budget fares at local rent levels. It cannot establish whether a unit is available at that budget. The original 53 studies use separate price and rent data, so estimates for those cities will differ.

@@ -4,6 +4,14 @@
 
 Compare buying with renting equivalent housing and investing the same cash. Choose a metro and financing mode, then move from a national comparison to a specific building. The public snapshot is dated **13 December 2026**. The observation periods vary by source.
 
+## Choose your comparison
+
+- [Compare four strategies in 53 metros](https://kejjeh.github.io/real-estate-intelligence/#compare/14/owner) using pooled two- to four-unit sale data, market rent proxies, a common alternative and a choice of sale years. [Inspect confidence grades](docs/evidence.md) and [local government guidance](docs/checks.md).
+- [Compare all 387 metros](https://kejjeh.github.io/real-estate-intelligence/#all/14/owner) with a common test price or solve for the price that breaks even. [Compare four strategies at that price](https://kejjeh.github.io/real-estate-intelligence/#scenarios/14/owner). These are Census scenarios. They do not establish what a duplex actually sells for.
+- [Explore counties and tract rent distributions](https://kejjeh.github.io/real-estate-intelligence/#districts/14/owner) or [map survey measures](https://kejjeh.github.io/real-estate-intelligence/#map/14/owner). All 387 metros have these views.
+
+Tenant yield uses only rent from the leased units. For the Detroit example, $1,240 × 12 ÷ $140,000 gives 10.63% with one tenant unit. Leasing both brings it to 21.26%. The occupied unit adds housing value to the comparison without generating tenant cash.
+
 ## A two-player walkthrough
 
 [Play Detroit vs. Pittsburgh](https://kejjeh.github.io/real-estate-intelligence/#draft/14/rental) · [Full tour](docs/studio.md) · [Expansion checklist](docs/expansion.md)
@@ -30,6 +38,8 @@ Pick a city each before revealing the results. Follow the signed rents, operatin
 
 ## What the screen says
 
+- **Pittsburgh** is the only market with an A evidence grade that also passes the stricter screen for both occupancy choices. Cleveland has grade A and two green signals, but falls short of the stricter rental test. A grade describes relative input quality. Both screens are judgments.
+
 - **Detroit, Pittsburgh, Memphis and Rochester** pass the additional historical and downside screen for both strategies. Cleveland, Indianapolis and Philadelphia also pass for owner-occupants.
 - Detroit has the greatest price-relative cushion. Pittsburgh has the largest stressed dollar advantage for rentals and a deeper price sample. Rent and property condition must be checked against the same building. Neither input is observed together here.
 - The 53-market study yields 583 wins in 848 owner-occupied reconstructions and 511 in 848 rental reconstructions. When each building needs an extra $25,000 of work at purchase the counts fall to 454 and 362.
@@ -38,7 +48,7 @@ Pick a city each before revealing the results. Follow the signed rents, operatin
 
 ## Coverage and privacy
 
-The government data layer covers 387 metros, including 196 with at least 250,000 residents. It has 386 broad price indexes and 75 vacancy estimates. The underwriting layer covers the original 53. Its price is a smoothed estimate for pooled two- to four-unit transactions, modeled as a duplex. Single-family, three- and four-unit analysis requires updated deal inputs. A separate Detroit pilot counts 17,752 two-unit parcel records citywide, including 17,079 in 96 displayed neighborhoods. The Milwaukee list contains eight dated city offers. Neither source establishes current availability, unit legality or condition.
+The government data layer covers 387 metros, including 196 with at least 250,000 residents. It has 386 broad price indexes and 75 HVS vacancy estimates. The separate [ACS layer](docs/context.md) includes rental vacancy, two-bedroom rent, housing stock and remote-work indicators for all 387. The sale-based underwriting layer covers the original 53. Its price is a smoothed estimate for pooled two- to four-unit transactions, modeled as a duplex. Single-family, three- and four-unit analysis requires updated deal inputs. A separate Detroit pilot counts 17,752 two-unit parcel records citywide, including 17,079 in 96 displayed neighborhoods. The Milwaukee list contains eight dated city offers. Neither source establishes current availability, unit legality or condition.
 
 The site has no application server, analytics library, tracking pixel, account requirement or paid dependency. GitHub serves it like other Pages sites. Input values and selected files are processed in the browser. Watchlists and saved scenarios use this browser's local storage, which is shared by pages on the same origin. Share links only encode the view, metro ID and financing mode. CSV, Excel, exchange files, PDF and print output can contain private values that you enter. Keep these files private.
 
