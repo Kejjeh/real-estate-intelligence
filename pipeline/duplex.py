@@ -36,9 +36,12 @@ def pit():
     cases={k:set() for k in PIT}
     for a in rows(get('https://data.wprdc.org/datastore/dump/70c06278-92c5-4040-ab28-17671866f81c').content):
         k=a['parcel_id'].strip()
-        if k in found:cases[k].add((a['casefile_number'],a['status']))
+        if k in found:
+            cases[k].add((a['casefile_number'],a['status']))
+            if a['status']!='Closed':print('CHECK',k,a['casefile_number'],a['status'],a['investigation_date'])
         elif any(a['address'].upper().startswith(s) for s in ['2112 ABEL','1511 SAINT PATRICK','1511 ST PATRICK','53 CARRICK AVE']):print('ALIAS',k,a['status'])
     for k in PIT:
+        found[k]['reviewCases']=sorted({n for n,s in cases[k] if s!='Closed'})
         found[k]['caseStatus']=dict(Counter(s for _,s in cases[k]))
         yield found[k]
 
@@ -83,7 +86,8 @@ def buf():
         cases=set((e['case_number'],e['status']) for e in batch)
         yield record(k,a['address'],a['zip_code_5_digit'],a['property_class_code'],a['total_value'],a['total_living_area'],
                      a['of_beds'],a.get('deed_date'),a.get('sale_price'),[a['longitude'],a['latitude']],printKey=a['print_key'],
-                     unitField=a.get('number_of_units'),caseStatus=dict(Counter(s for _,s in cases)),
+                     unitField=a.get('number_of_units'),reviewCases=sorted({n for n,s in cases if s=='ACTIVE'}),
+                     caseStatus=dict(Counter(s for _,s in cases)),
                      activeYears=sorted(set(e['date'][:4] for e in batch if e['status']=='ACTIVE')))
 
 if __name__=='__main__':
@@ -101,6 +105,11 @@ if __name__=='__main__':
                 traceback.print_exc()
     assert set(out)==set(PIT+MKE+CLE+BUF)
     file=Path(__file__).resolve().parents[1]/'site/data/duplex.js'
+    if not file.exists():
+        for search in ['"City of Cleveland" "Violations"','"Cleveland" "lead safe"', '"Milwaukee" "DNS" violations']:
+            data=get('https://www.arcgis.com/sharing/rest/search',q=search+' AND type:"Feature Service"',num=20,f='json').json()
+            for v in data.get('results',[]):
+                print('GEO',v['title'],v.get('url'))
     if file.exists():
         saved=json.loads(file.read_text(encoding='utf-8').strip().removeprefix('window.DuplexRoll=').removesuffix(';'))
         assert saved==out,'Public fields changed. Reconcile each row and update the dated study manually.'
