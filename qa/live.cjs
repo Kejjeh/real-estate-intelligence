@@ -178,6 +178,9 @@ async function check(browser,width,height){
   assert.ok(await page.locator('#ac-view tbody tr').count()>0);
  }
  await page.click('[data-ac="feed"]');
+ assert.ok(page.url().endsWith('/feed'));
+ await page.reload();
+ await page.locator('[data-lead="0"]').waitFor();
  assert.ok(await page.locator('[data-lead]').count()>0);
  await page.click('[data-lead="0"]');
  assert.equal(await page.inputValue('#city'),'23');
