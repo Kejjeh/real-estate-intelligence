@@ -263,7 +263,7 @@ function methodology(el,ctx){
 let lifetime,studyId=14;
 let state={tab:'overview',id:14,inv:false},toastTimer;
 function feedback(s){$('status').textContent=s;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('status').textContent='',3600)}
-function hash(tab=state.tab,id=state.id,inv=state.inv){return '#'+tab+'/'+id+'/'+(inv?'rental':'owner')+(tab==='acquire'&&state.acq?'/'+state.acq:tab==='areas'&&state.zone&&tier(id)?.id===state.zone.cbsa?'/'+state.zone.geoid:tab==='proof'&&FieldCases[state.sample]?.[0]===id?'/'+state.sample:tab==='draft'&&current(state.second)&&state.second!==id?'/'+state.second:tab==='ballot'&&state.invite&&inv===state.inv?'/'+state.invite.code:'')}
+function hash(tab=state.tab,id=state.id,inv=state.inv){return '#'+tab+'/'+id+'/'+(inv?'rental':'owner')+(tab==='acquire'&&id===state.id&&state.acq?'/'+state.acq:tab==='areas'&&state.zone&&tier(id)?.id===state.zone.cbsa?'/'+state.zone.geoid:tab==='proof'&&FieldCases[state.sample]?.[0]===id?'/'+state.sample:tab==='draft'&&current(state.second)&&state.second!==id?'/'+state.second:tab==='ballot'&&state.invite&&inv===state.inv?'/'+state.invite.code:'')}
 function closeMenu(){ $('sidebar').classList.remove('open');$('menu').setAttribute('aria-expanded','false') }
 function navigate(tab,id=state.id,inv=state.inv,profile=false){
  if(!tier(id)||!tabs.some(t=>t[0]===tab))return;

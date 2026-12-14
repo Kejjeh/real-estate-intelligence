@@ -250,6 +250,7 @@ async function checkStudio(page, tab, width) {
       await page.fill('#ac-find','15212');
       assert.ok((await page.locator('#ac-table tbody tr').count())>=1);
       await page.click('[data-ac="feed"]');
+      assert.ok(page.url().endsWith('/feed'));
       await page.click('[data-lead="0"]');
       assert.equal(await page.inputValue('#city'),'23');
       assert.equal(await page.inputValue('#ac-p'),'');
@@ -263,7 +264,8 @@ async function checkStudio(page, tab, width) {
       await page.locator('#ac-update').waitFor();
       assert.ok(!page.url().includes('159000'));
       await page.reload();
-      await page.click('[data-ac="board"]');
+      assert.ok(page.url().endsWith('/board'));
+      await page.locator('[data-record="0"]').waitFor();
       await page.click('[data-record="0"]');
       await page.click('#ac-update');
       await page.fill('#ac-p','132000');
@@ -275,7 +277,9 @@ async function checkStudio(page, tab, width) {
       await page.click('#ac-settle button[type=submit]');
       assert.match(await page.locator('#ac-view').innerText(),/1 sold/);
       await checkLayout(page,'sale results',width);
+      assert.ok(page.url().endsWith('/results'));
       await page.selectOption('#city','45');
+      assert.ok(page.url().endsWith('/45/owner'));
       assert.ok(await page.locator('#ac-view tbody tr').count()>80);
       await page.selectOption('#city','14');
       break;
