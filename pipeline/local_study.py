@@ -38,7 +38,7 @@ def create():
     with ThreadPoolExecutor(4) as pool:
         requests={name:pool.submit(scan,name,cols,geos) for name,cols,geos in [
         ('B08301',[1,10,19],['310']),('B08201',[1,2],['310']),('B28002',[1,4],['310']),
-        ('B25031',[3,4,5],['871','860','140']),('B25024',[1,4,5],['140'])]}
+        ('B25032',[13,16],['871','860']),('B25031',[3,4,5],['871','860','140']),('B25024',[1,4,5],['140'])]}
         extra=pool.submit(more.build)
         maps={k:v.result() for k,v in requests.items()}
     for k in ('B08301','B28002','B25031','B25024'):
@@ -56,6 +56,11 @@ def create():
     z=rent['860'] or rent['871']
     assert len(z)>30000
     ziprows={k:v for k,v in z.items() if any(v[0::2])}
+    # Same vintage, all renter households. The bedroom-specific share is unknown.
+    tenure=maps['B25032']['860'] or maps['B25032']['871']
+    assert set(ziprows)<=tenure.keys()
+    mix={k:list(share(*tenure[k])) for k in ziprows}
+    print('RENT MIX',len(mix),{k:mix[k] for k in ['15210','15220','15207','14621','44114']})
     alltracts=defaultdict(list)
     for geoid,v in maps['B25024']['140'].items():
         if geoid[:5] not in counties or not v[0] or not (v[2] or v[4]):continue
@@ -64,8 +69,14 @@ def create():
     print('RENT COVERAGE',len(ziprows),sum(map(len,alltracts.values())),{k:ziprows.get(k) for k in ['15210','14609','53210','44102','14216']})
     other=extra.result()
     assert {'10580','45060','46540','37980'}<=other.keys()
+    # Fail closed if a previously released jurisdiction disappears upstream.
+    existing=DATA/'localStudy.js'
+    if existing.exists():
+        prior=json.JSONDecoder().raw_decode(existing.read_text(encoding='utf-8-sig').split('window.LocalStudy=',1)[1])[0]
+        assert prior.get('more',{}).keys()<=other.keys(), 'Investigate missing jurisdictions before replacing the snapshot'
+        if 'B25032' in prior.get('hashes',{}):assert prior['hashes']['B25032']==HASHES['B25032']
     print('ROLLS',list(other))
-    out={'Mobility':dict(year=2024,rows=mobility),'LocalStudy':dict(year=2024,hashes=HASHES,more=other,zips=ziprows,tracts=alltracts)}
+    out={'Mobility':dict(year=2024,rows=mobility),'LocalStudy':dict(year=2024,hashes=HASHES,more=other,zips=ziprows,mix=mix,tracts=alltracts)}
     txt=''.join('window.'+name+'='+json.dumps(data,ensure_ascii=True,separators=(',',':')).replace('<','\\u003c')+';\n' for name,data in out.items())
     (DATA/'localStudy.js').write_text(txt,encoding='utf8')
 if __name__=='__main__':create()
