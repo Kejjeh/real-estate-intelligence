@@ -2,7 +2,7 @@ name: Check parcel map inputs
 on:
   push:
     branches: [main]
-    paths: ['pipeline/parcel_starts.py', '.github/workflows/parcel-starts.yml']
+    paths: ['pipeline/parcel_probe.py', 'pipeline/parcel_starts.py', '.github/workflows/parcel-starts.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,16 +15,7 @@ jobs:
         with:
           persist-credentials: false
       - run: python -m pip install openpyxl
-      - name: Inspect public map metadata and available layers
-        run: |
-          python - <<'PY'
-          import json,urllib.request as u
-          item='https://www.arcgis.com/sharing/rest/content/items/a2050b09baff493aa4ad7848ba2fac00'
-          for path in ('','/data'):
-              with u.urlopen(item+path+'?f=json',timeout=40) as f:r=json.load(f)
-              if not path:print('Layer metadata',r.get('licenseInfo'),r.get('accessInformation'),r.get('url'))
-              else:print('Popup',str(r)[:1700])
-          PY
+      - run: python pipeline/parcel_probe.py
       - run: python pipeline/parcel_starts.py --log
       - uses: actions/upload-artifact@v4
         with:
