@@ -1,0 +1,17 @@
+name: Reconcile county roll counts
+on:
+  workflow_dispatch:
+  push:
+    paths: ['pipeline/ny_counts.py', 'site/data/nyCounts.js', '.github/workflows/rolls.yml']
+permissions:
+  contents: read
+jobs:
+  counts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python -m pip install requests
+      - run: python pipeline/ny_counts.py
