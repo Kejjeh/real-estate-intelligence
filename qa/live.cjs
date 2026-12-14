@@ -128,6 +128,38 @@ async function check(browser,width,height){
  await page.click('#compareMode');
  await page.waitForURL(url=>url.hash==='#scenarios/387/rental');
  assert.equal(await page.locator('[data-cp-grid] tbody tr').count(),387);
+ await open('areas');
+ assert.equal(await page.locator('#city option').count(),387);
+ assert.match(await page.locator('#pc-title').innerText(),/Carson City/);
+ await page.selectOption('#city','28');
+ assert.match(page.url(),/#areas[/]28[/]rental[/]42003/);
+ assert.equal(await page.locator('#pc-tract option').count(),4);
+ assert.match(await page.locator('#pc-external').getAttribute('href'),/www.arcgis.com/);
+ // Validate every market on the public build without requesting third-party images.
+ if(!mobile){
+  const metros=await page.locator('#city option').evaluateAll(items=>items.map(o=>[o.value,o.textContent]));
+  const starts=new Set();
+  for(const [id,name] of metros){
+   await page.selectOption('#city',id);
+   const sample=await page.evaluate(()=>({
+    title:document.querySelector('#pc-title').textContent,
+    tract:document.querySelector('#pc-tract').value,
+    results:document.querySelectorAll('#pc-results .kpi').length,
+    maps:document.querySelectorAll('#pc-tiles img').length
+   }));
+   assert.equal(sample.title,name);
+   assert.match(sample.tract,/^[0-9]{11}$/);
+   assert.ok(page.url().endsWith('#areas/'+id+'/rental/'+sample.tract),name);
+   assert.equal(sample.results,4,name);
+   assert.equal(sample.maps,0,name);
+   starts.add(sample.tract);
+   // Throttle route changes to keep the browser history API responsive.
+   await page.waitForTimeout(135);
+  }
+  assert.equal(starts.size,387);
+  console.log('All 387 public parcel views rendered with distinct starting tracts and four calculator results.');
+ }
+ await page.selectOption('#city','387');
  await open('districts');
  assert.match(await page.locator('#content h2').first().innerText(),/Carson City/);
  await open('map');
