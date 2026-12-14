@@ -1,6 +1,6 @@
 # How live duplex discovery would work
 
-**Design proposal.** The [public explorer](https://kejjeh.github.io/real-estate-intelligence/#areas/28/owner) already maps parcels and prices hypothetical deals. A listing feed, private processing service and alerts are still to be connected.
+**Design proposal for a licensed listing feed.** The [Acquisitions pilot](acquisitions.md) now tracks public St. Louis inventory changes and user-supplied prices and outcomes locally. The [public explorer](https://kejjeh.github.io/real-estate-intelligence/#areas/28/owner) already maps parcels and prices hypothetical deals. A listing feed, private processing service and alerts are still to be connected.
 
 ## Example trip through the system
 

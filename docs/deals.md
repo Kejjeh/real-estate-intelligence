@@ -2,6 +2,8 @@
 
 Compare privately sourced offers and prior Property Analyzer saves against the same rent-and-invest framework. The default board consists of **53 modeled examples** based on the benchmark. Those prices are statistical estimates. The examples do not represent available homes, comparable evidence, appraisals or validated chances of profit.
 
+The separate [Acquisitions tab](acquisitions.md) appends observations across imports and preserves the first forecast. The session replacement rules below apply only to Deal Room.
+
 ## Getting from a listing to an offer
 
 1. Choose the financing strategy and metro before importing. Each strategy keeps a separate board.

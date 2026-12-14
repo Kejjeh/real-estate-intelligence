@@ -172,6 +172,19 @@ async function check(browser,width,height){
  assert.equal(await page.locator('#content #yield0').innerText(),'10.63%');
  await page.click('#rental');
  assert.equal(await page.locator('#content #yield0').innerText(),'21.26%');
+ await open('acquire');
+ for(const id of ['28','35','51','54','41','14','22','23','33','45']){
+  await page.selectOption('#city',id);
+  assert.ok(await page.locator('#ac-view tbody tr').count()>0);
+ }
+ await page.click('[data-ac="feed"]');
+ assert.ok(await page.locator('[data-lead]').count()>0);
+ await page.click('[data-lead="0"]');
+ assert.equal(await page.inputValue('#city'),'23');
+ assert.equal(await page.inputValue('#ac-p'),'');
+ await page.click('[data-ac="results"]');
+ assert.match(await page.locator('#ac-view').innerText(),/0 sold/);
+ console.log('Verified ten acquisition views, unpriced city inventory and empty private outcomes',width);
  console.log('Live yields, evidence sorting, four strategies, 387 metro scenarios and county detail passed',width);
  assert.deepEqual(errors,[]);
  console.log('Live checks passed',width,height);

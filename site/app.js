@@ -263,7 +263,7 @@ function methodology(el,ctx){
 let lifetime,studyId=14;
 let state={tab:'overview',id:14,inv:false},toastTimer;
 function feedback(s){$('status').textContent=s;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('status').textContent='',3600)}
-function hash(tab=state.tab,id=state.id,inv=state.inv){return '#'+tab+'/'+id+'/'+(inv?'rental':'owner')+(tab==='areas'&&state.zone&&tier(id)?.id===state.zone.cbsa?'/'+state.zone.geoid:tab==='proof'&&FieldCases[state.sample]?.[0]===id?'/'+state.sample:tab==='draft'&&current(state.second)&&state.second!==id?'/'+state.second:tab==='ballot'&&state.invite&&inv===state.inv?'/'+state.invite.code:'')}
+function hash(tab=state.tab,id=state.id,inv=state.inv){return '#'+tab+'/'+id+'/'+(inv?'rental':'owner')+(tab==='acquire'&&state.acq?'/'+state.acq:tab==='areas'&&state.zone&&tier(id)?.id===state.zone.cbsa?'/'+state.zone.geoid:tab==='proof'&&FieldCases[state.sample]?.[0]===id?'/'+state.sample:tab==='draft'&&current(state.second)&&state.second!==id?'/'+state.second:tab==='ballot'&&state.invite&&inv===state.inv?'/'+state.invite.code:'')}
 function closeMenu(){ $('sidebar').classList.remove('open');$('menu').setAttribute('aria-expanded','false') }
 function navigate(tab,id=state.id,inv=state.inv,profile=false){
  if(!tier(id)||!tabs.some(t=>t[0]===tab))return;
@@ -289,6 +289,7 @@ function loadRoute(profile=false){
  const inv=mode?mode==='rental':state.inv;
  const tab=def[0],comparing=tab==='compare'||tab==='scenarios';state={tab,id,inv};
  if(tab==='draft')state.second=current(extra)?.id!==id&&current(extra)?.id || (id===28?14:28);
+ if(tab==='acquire'&&['board','results','feed'].includes(extra))state.acq=extra;
  if(tab==='areas')state.zone=Parcels.zone(tier(id).id,extra);
  if(tab==='proof')state.sample=FieldCases[Number(extra)]?.[0]===id?Number(extra):FieldCases.findIndex(c=>c[0]===id);
  if(tab==='ballot')state.invite=Ballot.parse(extra);
@@ -323,7 +324,7 @@ function loadRoute(profile=false){
    history.replaceState(null,'',hash());
    $('nav').querySelector('[data-tab="areas"]').href=hash();
  };
- const ctx={zone:state.zone,locate,sample:state.sample,chooseCase,second:state.second,invite:state.invite,city:current(id)||{cbsa:tier(id).id,n:tier(id).n,id},cities:Markets,tab,inv,select:id=>navigate(tab,id),go:navigate,reflect,signal:lifetime.signal};
+ const ctx={acq:state.acq,selectAcq:k=>{if(state.tab==='acquire'){state.acq=k==='areas'?null:k;history.replaceState(null,'',hash());$('nav').querySelector('[data-tab=acquire]').href=hash()}},zone:state.zone,locate,sample:state.sample,chooseCase,second:state.second,invite:state.invite,city:current(id)||{cbsa:tier(id).id,n:tier(id).n,id},cities:Markets,tab,inv,select:id=>navigate(tab,id),go:navigate,reflect,signal:lifetime.signal};
  const target=document.createElement('div');root.replaceChildren(target);
  const views={pricing:Research.pricing,score:Research.score,proof:Research.proof,ballot:Ballot.render,overview,cities,compare:Compare.render,scenarios:AtlasStudy.compare,all:AtlasStudy.render,districts:DistrictView.render,analyst:window.Analyst?.render,draft:Draft.render,replay:window.Replay?.render,partners:window.Partners?.render,acquire:Acquire.render,areas:Parcels.render,deals:inventory,building:Building.render,report:Briefing.render,validation:window.Validation?.render,map:MapView.render,landlord:Finance.render,buy:Finance.render,property:Property.render,backtest:Backtest.render,risk:window.Risk?.render,lab:Lab.render,clusters:Lab.render,data:library,methods:methodology};
  if(tab==='lab'||tab==='validation'){

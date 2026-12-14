@@ -148,7 +148,7 @@ function render(root,ctx){
  const button=(key,label,main=false)=>`<button type="button" id="ac-${key}" class="${main?'primary':''}">${label}</button>`;
  const field=(k,label,v='',min=0,max=1e8,required=true)=>`<label>${label}<input id="ac-${k}" type="number" step="any" min="${min}" max="${max}" ${required?'required':''} value="${v}"></label>`;
  const show=k=>{
-  section=k;msg('');
+  section=k;ctx.selectAcq(k);msg('');
   for(const b of root.querySelectorAll('[data-ac]')){b.classList.toggle('primary',b.dataset.ac===k);b.setAttribute('aria-pressed',String(b.dataset.ac===k))}
   if(k==='areas')local(view,c,inv);
   if(k==='feed')inventory();
@@ -178,7 +178,10 @@ function render(root,ctx){
   <div id="ac-entry"></div>
   ${active.length?table('Tracked properties',['Property','Last seen','Asking','Since first','Stress limit','Room','Status'],active.map(t=>{
     const r=t.last.result,cut=t.last.x.p-t.first.x.p;
-    return [`<button class="flat" data-record="${t.i}">${esc(t.label)}</button><br><small>${esc(city(t.cityId).n)}</small>`,esc(t.last.date),usd(t.last.x.p),usd(cut),usd(r.floor),usd(r.edge),!t.last.verified?'Check inputs':r.edge==null?'No crossing':r.edge>=0?'Investigate':'Watch']
+    const prior=t.events.at(-2);
+    const crossed=prior&&prior.result.edge!=null&&prior.result.edge<0&&r.edge!=null&&r.edge>=0;
+    const tag=prior&&t.last.x.p<prior.x.p?'Price cut':prior&&t.last.x.p>prior.x.p?'Price up':'';
+    return [`<button class="flat" data-record="${t.i}">${esc(t.label)}</button><br><small>${esc(city(t.cityId).n)}</small>`,esc(t.last.date),usd(t.last.x.p),usd(cut)+(tag?'<br><small>'+tag+'</small>':''),usd(r.floor),usd(r.edge),!t.last.verified?'Check inputs':r.edge==null?'No crossing':crossed?'New match':r.edge>=0?'Investigate':'Watch']
   })):'<p>Save a first observation or import an authorized inventory. Use the same metro, ID and strategy each time to build price history.</p>'}
   <div id="ac-detail"></div>
   <details class="panel" id="ac-import"><summary>Import deals or back up history</summary><p>Use the <a href="https://github.com/Kejjeh/real-estate-intelligence/blob/main/docs/deals.md">Deal Room CSV format</a> with 2–4 units. Missing costs use model defaults. A blank date means today. Imports append to this strategy and start as unchecked. Saved watchlist inputs must be for two owners and ten years.</p>
@@ -256,7 +259,7 @@ function render(root,ctx){
   ${final.length?table('Closed history',['Property','Result','Date','Original limit','Paid','Room','Days','Rent error','Growth error'],final.map(t=>{const e=evaluate(t);return [esc(t.label)+' · '+esc(city(t.cityId).n),esc(t.outcome.status),esc(t.outcome.date),usd(t.first.result.floor),usd(t.outcome.price),usd(e.delta),fmt(e.days),usd(e.rent),e.growth==null?'—':e.growth.toFixed(2)+' pp']})):'<p>Open a saved property in Tracked deals and record its verified outcome. No closed deals have been recorded for this strategy.</p>'}
   <small>Errors compare user-supplied observations with original assumptions. Positive errors mean actuals were higher. Days run from the first save, even for older imported records. A closing within the limit does not establish profitability. The sample is self-selected.</small>`
  }
- if(pending&&c.id===23){let lead=pending;pending=null;show('board');form(null,lead)}else show('areas')
+ if(pending&&c.id===23){let lead=pending;pending=null;show('board');form(null,lead)}else show(ctx.acq||'areas')
 }
 let pending=null;
 w.Acquire={render,capture,settle,evaluate,score,near,mapped};

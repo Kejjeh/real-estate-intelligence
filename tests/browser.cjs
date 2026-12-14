@@ -269,6 +269,7 @@ async function checkStudio(page, tab, width) {
       await page.fill('#ac-p','132000');
       await page.click('#ac-form button[type=submit]');
       assert.equal(await page.locator('#ac-detail tbody tr').count(),2);
+      assert.match(await page.locator('#ac-view').innerText(),/Price cut/);
       await page.click('#ac-detail details summary');
       await page.fill('#ac-sale','127000');
       await page.click('#ac-settle button[type=submit]');
@@ -345,7 +346,7 @@ async function exercise(browser, origin, viewport, phone, errors) {
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
   let tab = 'deep link';
-  const report = detail => errors.push(viewport.width + 'px ' + tab + ' â€” ' + detail);
+  const report = detail => errors.push(viewport.width + 'px ' + tab + ' — ' + detail);
   page.on('pageerror', err => report(err.stack || err.message));
   page.on('console', msg => {
     if (msg.type() === 'error') report('console error ' + msg.text());

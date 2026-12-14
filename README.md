@@ -53,6 +53,12 @@ Pick a city each before revealing the results. Follow the signed rents, operatin
 - The 16 ten-year periods overlap heavily. Selected historical data are backcast with later anchors. The results are simulations, with substantial common exposure to the same national shocks.
 - An earlier external test found larger errors for the blend. The [new geographic test](docs/validation.md) with different dates and information cutoffs finds lower average errors but weaker annual ranking correlation than persistence. The score and signal use transparent financial assumptions. No ten-year purchase probability is validated.
 
+## Acquisition research
+
+[Open Acquisitions](https://kejjeh.github.io/real-estate-intelligence/#acquire/28/owner) / [Source coverage, definitions and operating guide](docs/acquisitions.md)
+
+Compare local assessor areas across nine priority jurisdictions, review Shelby County Census evidence, and screen St. Louis land-bank leads. Six local datasets have mapped two-unit transfers. The Allegheny County map also highlights two- through four-unit assessor records. The private tracker accepts dated CSV updates, compares the original stress price limit with user-confirmed sale prices and separates missing outcomes. It stores entered details in local browser storage. Downloaded history is private and unencrypted.
+
 ## Coverage and privacy
 
 The government data layer covers 387 metros, including 196 with at least 250,000 residents. It has 386 broad price indexes and 75 HVS vacancy estimates. The separate [ACS layer](docs/context.md) includes rental vacancy, two-bedroom rent, housing stock and remote-work indicators for all 387. The sale-based underwriting layer covers the original 53. Its price is a smoothed estimate for pooled two- to four-unit transactions, modeled as a duplex. Single-family, three- and four-unit analysis requires updated deal inputs. A separate Detroit pilot counts 17,752 two-unit parcel records citywide, including 17,079 in 96 displayed neighborhoods. The Milwaukee list contains eight dated city offers. Neither source establishes current availability, unit legality or condition.
