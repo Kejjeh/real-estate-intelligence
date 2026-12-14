@@ -39,10 +39,11 @@ function place(x,y,z){
  const scale=256*2**z;
  return [Math.atan(Math.sinh(Math.PI*(1-2*y/scale)))*180/Math.PI,x/scale*360-180];
 }
-function mapPanel(root,signal){
+function mapPanel(root,signal,id){
  const q=id=>root.querySelector('#pc-'+id),box=q('viewport'),tiles=q('tiles');
  let lat,lon,z=17,start,drag=null,run=0,streets=true,lines=true;
  const cache=new Map();
+ const overlay=Acquire.mapped(q('evidence'),id);
  function center(y,x){
    lat=clamp(y,17,73);lon=clamp(x,-179,-60);draw()
  }
@@ -66,6 +67,7 @@ function mapPanel(root,signal){
    if(!live||signal.aborted)return;
    const [cx,cy]=world(lat,lon,z),w=box.clientWidth,h=box.clientHeight;
    if(!w||!h)return;
+   if(overlay)overlay(lat,lon,z,cx,cy,w,h,q('markers'));
    const keep=new Set(),required=[];
    tiles.style.transform='';
    for(const kind of ['street','boundary']){
@@ -94,7 +96,7 @@ function mapPanel(root,signal){
    report()
  }
  q('load').onclick=()=>{live=true;draw();box.focus({preventScroll:true})};
- q('off').onclick=()=>{live=false;tiles.replaceChildren();cache.clear();draw()};
+ q('off').onclick=()=>{live=false;tiles.replaceChildren(q("markers"));cache.clear();draw()};
  q('retry').onclick=()=>{for(const [k,img] of cache)if(img.complete&&!img.naturalWidth){img.remove();cache.delete(k)}draw()};
  q('reset').onclick=()=>{z=17;center(...start)};
  q('plus').onclick=()=>zoom(1);q('minus').onclick=()=>zoom(-1);
@@ -153,7 +155,7 @@ function render(root,ctx){
  <label>Starting area · Census tract<select id="pc-tract"></select></label></div></section>
  <div class="pc-columns">
  <section class="panel pc-frame">
- <div class="between"><h3>Property boundaries</h3><a id="pc-external" target="_blank" rel="noopener noreferrer">Inspect in ArcGIS ↗</a></div>
+ <div class="between"><h3>Property boundaries</h3>${Acquired[city.id]?'<a href="#acquire/'+city.id+'/'+(inv?'rental':'owner')+'">Acquisitions</a>':''}<a id="pc-external" target="_blank" rel="noopener noreferrer">Inspect in ArcGIS ↗</a></div>
  <div id="pc-gate"><div>
  <svg viewBox="0 0 72 64" aria-hidden="true" width="80"><path d="M5 12l20-7 23 7 19-7v46l-19 7-23-7-20 7zm20-7v46m23-39v46M5 31l20-7 23 7 19-7M14 9v19m22 0v26m20-26v27" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="36" cy="27" r="6" fill="currentColor"/></svg>
  <h3 id="pc-start"></h3>
@@ -165,12 +167,12 @@ function render(root,ctx){
  <div class="between pc-toolbar"><div class="row"><button id="pc-minus" aria-label="Zoom out">−</button><button id="pc-plus" aria-label="Zoom in">+</button><button id="pc-reset">Recenter</button></div>
  <label><input type="checkbox" id="pc-boundary" checked> Lots</label><label><input type="checkbox" id="pc-street" checked> Streets</label></div>
  <div class="pc-mapwrap">
- <div id="pc-viewport" tabindex="0" role="group" aria-label="Parcel map. Use arrow keys to pan, plus or minus to zoom, and Home to recenter."><div id="pc-tiles" aria-hidden="true"></div><span class="pc-pin" aria-hidden="true"></span></div>
+ <div id="pc-viewport" tabindex="0" role="group" aria-label="Parcel map. Use arrow keys to pan, plus or minus to zoom, and Home to recenter."><div id="pc-tiles" aria-hidden="true"><canvas id="pc-markers"></canvas></div><span class="pc-pin" aria-hidden="true"></span></div>
  <div class="pc-credit">© <a href="https://regrid.com/" target="_blank" rel="noopener">Regrid / LOVELAND Technologies</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></div>
  </div>
  <div class="between"><small id="pc-coord"></small><button class="flat" id="pc-off">Turn off map</button></div>
  <div class="row"><small id="pc-status" role="status"></small><button id="pc-retry" hidden>Retry</button></div>
- <p class="small">Tap to center a lot or drag to pan. Open <b>Inspect in ArcGIS</b> and click the lot there for available parcel details. Panning keeps the selected tract’s statistics and assumptions fixed.</p>
+ <div id="pc-evidence"></div><p class="small">Tap to center a lot or drag to pan. Open <b>Inspect in ArcGIS</b> and click the lot there for available parcel details. Panning keeps the selected tract’s statistics and assumptions fixed.</p>
  </div>
  <div class="pc-find"><label>Look up a full street address in ArcGIS<input id="pc-address" type="search" autocomplete="off" maxlength="180"></label><a class="btn" id="pc-find" target="_blank" rel="noopener noreferrer">Find address ↗</a></div>
  <small>Address searches go to ArcGIS only when opened. The map shows all property types. Verify legal boundaries, use and taxes with the local assessor.</small>
@@ -201,7 +203,7 @@ function render(root,ctx){
    Areas.render(root.querySelector('#dt-study'),ctx);
    q('detroit').onclick=e=>{e.preventDefault();const el=root.querySelector('#dt-study');el.scrollIntoView();el.focus({preventScroll:true})}
  }
- const startMap=mapPanel(root,signal);
+ const startMap=mapPanel(root,signal,city.id);
  const dollars=n=>n==null?'—':usd(n);
  const input=k=>q(k).valueAsNumber;
  function compute(){

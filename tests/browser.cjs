@@ -16,7 +16,7 @@ const types = {
   '.geojson': 'application/geo+json', '.csv': 'text/csv', '.svg': 'image/svg+xml',
   '.png': 'image/png', '.woff2': 'font/woff2', '.ico': 'image/x-icon'
 };
-const tabs = ['overview', 'analyst', 'cities', 'compare', 'all', 'scenarios', 'map', 'districts', 'areas', 'draft', 'replay',
+const tabs = ['overview', 'analyst', 'cities', 'compare', 'all', 'scenarios', 'map', 'districts', 'areas', 'acquire', 'draft', 'replay',
   'partners', 'deals', 'landlord', 'buy', 'property', 'building', 'report',
   'backtest', 'risk', 'clusters', 'lab', 'validation', 'data', 'methods', 'pricing','proof','score','ballot'];
 
@@ -245,6 +245,40 @@ async function checkStudio(page, tab, width) {
       await page.click('#owner');
       break;
     }
+    case 'acquire': {
+      await page.selectOption('#city','28');
+      await page.fill('#ac-find','15212');
+      assert.ok((await page.locator('#ac-table tbody tr').count())>=1);
+      await page.click('[data-ac="feed"]');
+      await page.click('[data-lead="0"]');
+      assert.equal(await page.inputValue('#city'),'23');
+      assert.equal(await page.inputValue('#ac-p'),'');
+      await page.fill('#ac-p','159000');
+      await page.fill('#ac-r','1300');
+      await page.fill('#ac-equiv','1200');
+      await page.fill('#ac-reno','25000');
+      await page.check('#ac-verified');
+      await checkLayout(page,'lead review',width);
+      await page.click('#ac-form button[type=submit]');
+      await page.locator('#ac-update').waitFor();
+      assert.ok(!page.url().includes('159000'));
+      await page.reload();
+      await page.click('[data-ac="board"]');
+      await page.click('[data-record="0"]');
+      await page.click('#ac-update');
+      await page.fill('#ac-p','132000');
+      await page.click('#ac-form button[type=submit]');
+      assert.equal(await page.locator('#ac-detail tbody tr').count(),2);
+      await page.click('#ac-detail details summary');
+      await page.fill('#ac-sale','127000');
+      await page.click('#ac-settle button[type=submit]');
+      assert.match(await page.locator('#ac-view').innerText(),/1 sold/);
+      await checkLayout(page,'sale results',width);
+      await page.selectOption('#city','45');
+      assert.ok(await page.locator('#ac-view tbody tr').count()>80);
+      await page.selectOption('#city','14');
+      break;
+    }
     case 'draft': {
       const title = content.locator('#title');
       const opening = await title.innerText();
@@ -311,7 +345,7 @@ async function exercise(browser, origin, viewport, phone, errors) {
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
   let tab = 'deep link';
-  const report = detail => errors.push(viewport.width + 'px ' + tab + ' — ' + detail);
+  const report = detail => errors.push(viewport.width + 'px ' + tab + ' â€” ' + detail);
   page.on('pageerror', err => report(err.stack || err.message));
   page.on('console', msg => {
     if (msg.type() === 'error') report('console error ' + msg.text());
@@ -390,7 +424,7 @@ async function social(browser,origin,axe=false){
  await b.click('#revealVotes');
  assert.match(await b.locator('#results').innerText(),/1 cities|1 city/);
  await checkLayout(b,'ballot result',390);
- for(const tab of ['overview','pricing','proof','score','ballot','draft','areas']){
+ for(const tab of ['overview','pricing','proof','score','ballot','draft','areas','acquire']){
   await go(tab);
   await checkLayout(a,tab,390);
   if(axe){

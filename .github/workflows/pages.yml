@@ -4,7 +4,7 @@ on:
     branches: [main]
     paths: ['site/**', 'tests/**', '.github/workflows/pages.yml']
   workflow_run:
-    workflows: ['Refresh forecast ledger']
+    workflows: ['Refresh forecast ledger', 'Refresh public property records']
     types: [completed]
     branches: [main]
   workflow_dispatch:

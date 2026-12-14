@@ -17,7 +17,8 @@ const tabs=[
 ['ballot','Shared shortlist','M4 4h16v16H4zM7 12l4 4 6-8'],
 ['replay','Time Machine','M2 12 11 5v14L2 12M12 12l9-7v14l-9-7'],
 ['partners','Partners & Portfolio','M10 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M20 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M2 20v-2a5 5 0 0 1 10 0v2M12 20v-2a5 5 0 0 1 10 0v2'],
-['deals','Deal Room','M3 5h7l2 3h9v12H3zM7 12h10m-10 4h6','Underwrite'],
+['acquire','Acquisitions','M3 20h18M5 17V9h4v8m3 0V4h4v13m3 0v-5','Underwrite'],
+['deals','Deal Room','M3 5h7l2 3h9v12H3zM7 12h10m-10 4h6'],
 ['proof','Real duplexes','M3 3h18v18H3zM7 8h10M7 12h10M7 16h6'],
 ['landlord','Landlord','M3 11 12 3l9 8M5 10v11h14V10m-10 11v-7h6v7'],
 ['buy','Buy vs. Rent','M4 7h16l-4-4m4 14H4l4 4M4 7v4m16 6v-4'],
@@ -273,7 +274,7 @@ function navigate(tab,id=state.id,inv=state.inv,profile=false){
  loadRoute(profile)
 }
 function inventory(target,ctx){
- target.innerHTML='<div class="row bridge"><button id="desk">Screen & compare</button><button id="feed">Milwaukee city offers</button></div><div id="dealbody"></div>';
+ target.innerHTML='<div class="row bridge"><button id="desk">Screen & compare</button><button id="feed">Milwaukee city offers</button><a class="btn" href="'+hash('acquire',ctx.city.id,ctx.inv)+'">Track acquisitions</a></div><div id="dealbody"></div>';
  const renderSection=pilot=>{ $('desk').className=pilot?'':'primary';$('feed').className=pilot?'primary':'';
  const view=document.createElement('div');$('dealbody').replaceChildren(view);(pilot?PublicOffers:Deals).render(view,ctx)};
  $('feed').onclick=()=>renderSection(true);$('desk').onclick=()=>renderSection(false);renderSection(false)
@@ -324,7 +325,7 @@ function loadRoute(profile=false){
  };
  const ctx={zone:state.zone,locate,sample:state.sample,chooseCase,second:state.second,invite:state.invite,city:current(id)||{cbsa:tier(id).id,n:tier(id).n,id},cities:Markets,tab,inv,select:id=>navigate(tab,id),go:navigate,reflect,signal:lifetime.signal};
  const target=document.createElement('div');root.replaceChildren(target);
- const views={pricing:Research.pricing,score:Research.score,proof:Research.proof,ballot:Ballot.render,overview,cities,compare:Compare.render,scenarios:AtlasStudy.compare,all:AtlasStudy.render,districts:DistrictView.render,analyst:window.Analyst?.render,draft:Draft.render,replay:window.Replay?.render,partners:window.Partners?.render,areas:Parcels.render,deals:inventory,building:Building.render,report:Briefing.render,validation:window.Validation?.render,map:MapView.render,landlord:Finance.render,buy:Finance.render,property:Property.render,backtest:Backtest.render,risk:window.Risk?.render,lab:Lab.render,clusters:Lab.render,data:library,methods:methodology};
+ const views={pricing:Research.pricing,score:Research.score,proof:Research.proof,ballot:Ballot.render,overview,cities,compare:Compare.render,scenarios:AtlasStudy.compare,all:AtlasStudy.render,districts:DistrictView.render,analyst:window.Analyst?.render,draft:Draft.render,replay:window.Replay?.render,partners:window.Partners?.render,acquire:Acquire.render,areas:Parcels.render,deals:inventory,building:Building.render,report:Briefing.render,validation:window.Validation?.render,map:MapView.render,landlord:Finance.render,buy:Finance.render,property:Property.render,backtest:Backtest.render,risk:window.Risk?.render,lab:Lab.render,clusters:Lab.render,data:library,methods:methodology};
  if(tab==='lab'||tab==='validation'){
  const tools=document.createElement('div');tools.className='row bridge';tools.innerHTML=jump('lab','Model Lab',tab==='lab'?'primary':'btn')+jump('validation','External validation',tab==='validation'?'primary':'btn')+jump('score','Prediction record','btn')+'<small>Compare results in unseen markets.</small>';root.prepend(tools)}
  if(tab==='areas'||tab==='compare'||(wide(tab)&&!['ballot','score'].includes(tab))){const tools=document.createElement('div');tools.className='row bridge';tools.innerHTML=(current(id)?jump('compare','53 sale studies',tab==='compare'?'primary':'btn'):'')+jump('pricing','Local prices',tab==='pricing'?'primary':'btn')+jump('scenarios','387 scenarios',tab==='scenarios'?'primary':'btn')+jump('map','Metro map',tab==='map'?'primary':'btn')+jump('all','387 price ceilings',tab==='all'?'primary':'btn')+jump('districts','Counties & tracts',tab==='districts'?'primary':'btn')+jump('areas','Parcels',tab==='areas'?'primary':'btn');root.prepend(tools)}
