@@ -2,9 +2,12 @@ name: Build local study
 on:
   workflow_dispatch:
   push:
-    paths: ['pipeline/lab_sources.py','pipeline/local_study.py','pipeline/more.py','.github/workflows/local-study.yml']
+    paths: ['pipeline/local_study.py','pipeline/more.py','.github/workflows/local-study.yml']
 permissions:
   contents: read
+concurrency:
+  group: local-study
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -14,4 +17,28 @@ jobs:
         with:
           persist-credentials: false
       - run: pip install requests openpyxl
-      - run: python -u pipeline/more.py
+      - run: |
+          python -u pipeline/local_study.py
+          node tests/release.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: local-study
+          path: site/data/localStudy.js
+          if-no-files-found: error
+  record:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v5
+        with:
+          name: local-study
+          path: site/data
+      - run: |
+          git add -- site/data/localStudy.js
+          git diff --cached --quiet && exit 0
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Record pinned ACS rent and mobility series and supplemental assessor evidence"
+          git push origin HEAD:main

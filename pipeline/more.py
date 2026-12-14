@@ -76,59 +76,74 @@ def ny():
     if seen!=n:raise ValueError('NY incomplete data')
     return {k:dict(scope='New York · municipality and county',year=2025,source='https://data.ny.gov/d/7vem-aaz7',areas=[[a,x,y,median(v,x)] for a,(x,y,v) in sorted(by[k].items())]) for k in NYIDS if by[k]}
 
+
 def ohio():
     lookup=counties('Ohio',OHIDS)
-    stat=json.dumps([{'statisticType':'count','onStatisticField':'OBJECTID','outStatisticFieldName':'parcels'},{'statisticType':'max','onStatisticField':'CurrentTo','outStatisticFieldName':'exported'}])
-    def stats(where):
-        d=request(OH+'/query',f='json',where=where,groupByFieldsForStatistics='County,StateLUC',outStatistics=stat,returnGeometry='false')
-        if d.get('exceededTransferLimit'):raise ValueError('Ohio incomplete response')
-        return [{k.lower():v for k,v in r['attributes'].items()} for r in d['features']]
-    try:rows=stats("StateLUC in ('520','530')")
-    except ValueError:rows=[]
-    if not rows:rows=stats("StateLUC like '520%' OR StateLUC like '530%'")
-    print('OH aggregated responses',len(rows),rows[:3])
-    by=defaultdict(lambda:defaultdict(lambda:[0,0]))
-    dates=defaultdict(list)
-    for r in rows:
-        area=r['county'].upper().strip().removesuffix(' COUNTY')
-        if area not in lookup:continue
-        s=str(r['stateluc']).strip()
-        if not re.match(r'^(520|530)(?:$|[ -])',s):continue
-        key=lookup[area]
-        by[key][area.title()+' County'][int(s.startswith('530'))]+=int(r['parcels'])
-        if r.get('exported'):dates[key].append(datetime.datetime.fromtimestamp(int(r['exported'])/1000,datetime.timezone.utc).year)
-    result={}
-    for k,areas in by.items():
-        if any(min(p)<1 for p in areas.values()):print('OH missing code',k)
-        yr=max(dates[k]) if dates[k] else None
-        result[k]=dict(scope='Ohio · reporting counties, export vintage',source=OH,year=yr,areas=[[a,x if x else None,y if y else None,None] for a,(x,y) in sorted(areas.items()) if x])
-    return result
+    stat=json.dumps([{'statisticType':'count','onStatisticField':'OBJECTID','outStatisticFieldName':'parcels'}])
+    q=OH+'/query'
+    check=request(q,f='json',where='1=1',outFields='County,StateLUC,CurrentTo',returnGeometry='false',resultRecordCount=12)
+    print('OH sample',str([r['attributes'] for r in check.get('features',[])])[:500])
+    # Separate core counties, count land-use features without sending site or mailing information.
+    def load(name):
+        try:
+            choices=','.join("'"+s+"'" for s in [name,name.title(),name.lower(),name.title()+' County',name+' COUNTY'])
+            where=f"County in ({choices}) and StateLUC in ('520','530')"
+            d=request(q,f='json',where=where,groupByFieldsForStatistics='StateLUC',outStatistics=stat,returnGeometry='false')
+            if d.get('exceededTransferLimit'):raise ValueError('Incomplete aggregation')
+            values=[{k.lower():v for k,v in row['attributes'].items()} for row in d['features']]
+            print('OH counts',name,values[:4],flush=True)
+            by={str(v['stateluc']):int(v['parcels']) for v in values}
+            if by.get('520',0)<100:return {}
+            return {lookup[name]:dict(scope=name.title()+' County, Ohio · core county only',source=OH,year=None,areas=[[name.title()+' County',by['520'],by.get('530'),None]])}
+        except Exception as e:
+            print('OH failed',name,str(e)[:240])
+            return {}
+    out={}
+    with ThreadPoolExecutor(3) as pool:
+        for part in pool.map(load,['SUMMIT','LUCAS','HAMILTON','MONTGOMERY','FRANKLIN']):out.update(part)
+    return out
 
 def phila():
-    # Keep explicit 2- and 3-family descriptions only. Do not count general multifamily codes.
-    q="""select left(zip_code::text,5) zip, upper(building_code_description) descr, count(*) n,
-        count(case when market_value>0 then 1 end) good, percentile_cont(0.5) within group (order by case when market_value>0 then market_value end) val
-        from opa_properties_public where upper(building_code_description) ~ '(DUPLEX|TRIPLEX|[23] ?(FAM|UNIT)|TWO FAM|THREE FAM)' group by 1,2"""
+    # Require explicit duplex/triplex tags, with a residential structure type.
+    q='''select left(zip_code::text,5) zip,
+        case when upper(building_code_description) like '%(DUPLEX)' then 2 else 3 end as units,
+        count(*) n,count(case when market_value>0 then 1 end) good,
+        percentile_cont(0.5) within group (order by case when market_value>0 then market_value end) val
+        from opa_properties_public where upper(building_code_description) ~ '^(APT 2-4 UNITS |DET |ROW |TWIN |SEMI-DET )'
+        and (upper(building_code_description) like '%(DUPLEX)' or upper(building_code_description) like '%(TRIPLEX)')
+        and upper(building_code_description) !~ 'COMM|STORE|MIX|SHOP|OFFICE|CONDO|SHELL|LOT|VACANT|INDUSTR|DORM'
+        group by 1,2'''
     raw=request(PA,q=q)['rows']
-    print('PA descriptions',sorted(set(d['descr'] for d in raw))[:40])
-    by=defaultdict(lambda:[0,0,[]])
-    for row in raw:
-        if not re.fullmatch(r'191[0-9]{2}',str(row['zip'])):continue
-        d=row['descr']
-        if re.search('COMM|STORE|APT |MIX|SHOP|OFFICE|CONDO|SHELL|LOT|VACANT|INDUSTR|[0-9]-[0-9]',d):continue
-        two=bool(re.search(r'\b(DUPLEX|2 ?FAM(?:ILY)?|2 ?UNITS?|TWO FAM(?:ILY)?)\b',d))
-        three=bool(re.search(r'\b(TRIPLEX|3 ?FAM(?:ILY)?|3 ?UNITS?|THREE FAM(?:ILY)?)\b',d))
-        if two==three:continue
-        entry=by[row['zip']]
-        entry[int(three)]+=int(row['n'])
-        if two:entry[2].append(row)
-    areas=[]
-    for z,(x,y,v) in sorted(by.items()):
-        # Do not combine subgroup medians. Suppress whenever more than one descriptor contributes.
-        m=value(v[0]['val']) if len(v)==1 and v[0]['good']>=max(10,.9*x) else None
-        if x:areas.append(['ZIP '+z,x,y,m])
-    return {'37980':dict(scope='Philadelphia · explicit descriptions, OPA market value',year=None,source='https://opendataphilly.org/datasets/philadelphia-properties-and-assessment-history/',areas=areas)}
+    by=defaultdict(lambda:[None,None,None])
+    for r in raw:
+        if not re.fullmatch(r'191[0-9]{2}',str(r['zip'])):continue
+        entry=by[r['zip']]
+        entry[r['units']-2]=int(r['n'])
+        if r['units']==2 and r['good']>=max(10,.9*r['n']):entry[2]=value(r['val'])
+    areas=[['ZIP '+z,*v] for z,v in sorted(by.items()) if v[0]]
+    return {'37980':dict(scope='Philadelphia · explicit residential labels, OPA market value',year=None,source='https://opendataphilly.org/datasets/philadelphia-properties-and-assessment-history/',areas=areas)}
 
+def probe():
+    import openpyxl,io
+    def check(url):
+        try:
+            if url.endswith('.xlsx'):
+                v=requests.get(url,timeout=60)
+                v.raise_for_status()
+                b=openpyxl.load_workbook(io.BytesIO(v.content),read_only=True,data_only=True)
+                print('RVA fields',str(next(b.active.values))[:2000])
+            else:
+                x=request(url,f='json')
+                print('OH metadata',url,[a['name'] for a in x.get('fields',[])][:100])
+        except Exception as err:print('OH unavailable',url,str(err)[:140])
+    with ThreadPoolExecutor(5) as p:
+        list(p.map(check,[
+            'https://www.rva.gov/sites/default/files/2026-09/Assessor_Public_Data_Set_2026-09-23.xlsx',
+            'https://gis.lehighcounty.org/arcgis/rest/services/ParcelSDE/FeatureServer/0',
+            'https://gis.lackawannacounty.org/arcgis/rest/services/GISViewer/Parcels/FeatureServer/0',
+            'https://gis.lackawannacounty.org/arcgis/rest/services/Tyler/LandRecords_Tyler/MapServer/0',
+            'https://jcgis.jacksongov.org/arcgis/rest/services/Cadastral/LotsAndDimensions/MapServer/8',
+            'https://jccgis.jccal.org/server/rest/services/BOE/JCParcelsWMS/MapServer/0']))
 def build():
     result={}
     with ThreadPoolExecutor(3) as executor:
@@ -144,4 +159,6 @@ def build():
                 print('MORE without',label,repr(err)[:300],flush=True)
     return result
 
-if __name__=='__main__':build()
+if __name__=='__main__':
+    probe()
+    build()
