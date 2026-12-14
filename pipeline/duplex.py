@@ -1,52 +1,106 @@
-"""Compare selected public parcels. Do not export personal or mailing fields."""
-from acquire import get, rows, U, date
+"""Re-query only public property facts. No party names or mailing fields are published."""
+from acquire import arc, get, rows, U, date, num
 from concurrent.futures import ThreadPoolExecutor
+from collections import Counter
 import json
+from pathlib import Path
 
-def emit(k,a):
-    print(k+' '+json.dumps(a,sort_keys=True))
+PIT = ['0013P00003000000','0013A00006000000','0095M00015000000']
+MKE = ['3102602000','2840522000','2830655000']
+CLE = ['13514048','13426002','13420012']
+BUF = ['0906700002022000','0903900003022000','0797900007010000']
+
+def record(key,address,z,kind,value,area,beds,day,price,xy=None,**extra):
+    return dict(key=key,address=' '.join(address.upper().split()),zip=str(z)[:5],kind=kind,
+                assessed=num(value),sqft=num(area),beds=num(beds) if beds else None,
+                transfer=date(day) if not str(day).startswith('9999') else '',
+                amount=num(price) or None,xy=[round(float(v),5) for v in xy] if xy else None,**extra)
 
 def pit():
+    found={}
     for a in rows(get(U['pit']).content):
-        if a['PARID'].strip() in ('0095M00015000000',):
-            emit('PIT',{k:a[k] for k in 'PARID PROPERTYHOUSENUM PROPERTYADDRESS PROPERTYZIP USEDESC COUNTYTOTAL SALEDATE SALEPRICE SALEDESC BEDROOMS FINISHEDLIVINGAREA TAXYEAR ASOFDATE'.split()})
+        k=a['PARID'].strip()
+        if k in PIT:
+            assert k not in found
+            found[k]=record(k,a['PROPERTYHOUSENUM']+' '+a['PROPERTYADDRESS'],a['PROPERTYZIP'],
+                a['USEDESC'].strip(),a['COUNTYTOTAL'],a['FINISHEDLIVINGAREA'],a['BEDROOMS'],a['SALEDATE'],
+                a['SALEPRICE'],saleClass=a['SALEDESC'].strip(),year=a['TAXYEAR'])
+    res=get('https://data.wprdc.org/api/3/action/package_show',id='parcel-centroids-in-allegheny-county-with-geographic-identifiers').json()['result']['resources']
+    url=next(r['url'] for r in res if r['format'].upper()=='CSV')
+    assert url.startswith('https://data.wprdc.org/')
+    for row in rows(get(url).content):
+        d={k.lower().replace('_',''):v for k,v in row.items() if k}
+        k=(d.get('parid') or d.get('parcelid') or d.get('pin') or '').strip()
+        if k in found:
+            found[k]['xy']=[round(float(v),5) for v in (d.get('longitude') or d.get('long') or d.get('lon') or d.get('x'),d.get('latitude') or d.get('lat') or d.get('y'))]
+    cases={k:set() for k in PIT}
+    for a in rows(get('https://data.wprdc.org/datastore/dump/70c06278-92c5-4040-ab28-17671866f81c').content):
+        k=a['parcel_id'].strip()
+        if k in found:cases[k].add((a['casefile_number'],a['status']))
+        elif any(a['address'].upper().startswith(s) for s in ['2112 ABEL','1511 SAINT PATRICK','1511 ST PATRICK','53 CARRICK AVE']):print('ALIAS',k,a['status'])
+    for k in PIT:
+        found[k]['caseStatus']=dict(Counter(s for _,s in cases[k]))
+        yield found[k]
 
 def mke():
+    found={}
     for a in rows(get(U['mke']).content):
-        if a['TAXKEY'].strip().zfill(10) in ('3102602000','2840522000','2830655000'):
-            emit('MKE',{k:a[k] for k in 'TAXKEY HOUSE_NR_LO HOUSE_NR_HI SDIR STREET STTYPE NR_UNITS YR_ASSMT C_A_TOTAL BLDG_AREA BEDROOMS GEO_ZIP_CODE BI_VIOL RAZE_STATUS CONVEY_DATE'.split()})
-
-def buf():
-    q="zip_code_5_digit='14215' AND upper(street) in ('ROMA','SCHRECK','CLARENCE','DUNLOP','ROMA AVE','SCHRECK AVE','CLARENCE AVE','DUNLOP AVE')"
-    cols='sbl,print_key,address,zip_code_5_digit,property_class_code,number_of_units,of_beds,total_living_area,total_value,latitude,longitude,deed_date,sale_price'
-    data=get(U['buf'],**{'$select':cols,'$where':q}).json()
-    print("length",len(data))
-    for a in data:
-        if False:emit('BUF',a)
-def cle():
-    from acquire import arc
-    cols='parcel_id,myplaceppn,par_addr_all,parcel_zip,tax_luc_description,tax_assessed_total,cur_tax_year,net_tax_total,last_transfer_date,last_sales_amount,total_res_liv_area'
-    for a in arc('cle',"tax_luc_description in ('2-FAMILY PLATTED LOT','3-FAMILY PLATTED LOT')",cols,True):
-        if str(a['parcel_zip']).startswith('44105') and any(n in str(a['par_addr_all']) for n in ('11118','9110','8511','9622')):emit('CLE',a)
-def codes():
-    src='https://data.wprdc.org'
-    data=get(src+'/api/3/action/package_show',id='pittsburgh-pli-violations-report').json()['result']['resources']
-    for r in data:
-        print('CODES',r['name'],r['url'])
-        if r['format']=='CSV' and r['url'].startswith(src):
-            print('COLUMNS',rows(get(r['url']).content).fieldnames)
-def bc():
-    data=get('https://data.buffalony.gov/resource/ivrf-k9vm.json',**{'$select':'sbl,address,case_number,status,date,code', '$where':"upper(address) like '33 SCHRECK%' OR upper(address) like '41 DUNLOP%' OR upper(address) like '129 ROMA%' OR upper(address) like '77 CLARENCE%'"}).json()
-    print("CODES",len(data))
-    for a in data[:12]:emit('BC',a)
-def mkesales():
+        k=a['TAXKEY'].strip().zfill(10)
+        if k in MKE:
+            assert k not in found
+            address=' '.join(a[s].strip() for s in ['HOUSE_NR_LO','SDIR','STREET','STTYPE'])
+            found[k]=record(k,address,a['GEO_ZIP_CODE'],a['NR_UNITS'].strip()+' units',a['C_A_TOTAL'],
+                            a['BLDG_AREA'],a['BEDROOMS'],a['CONVEY_DATE'],None,year=a['YR_ASSMT'])
     for r in get('https://data.milwaukee.gov/api/3/action/package_show',id='property-sales-data').json()['result']['resources']:
         if r['name'] not in ('2023','2024','2025','2026') or not r['url'].startswith('https://data.milwaukee.gov/'):continue
         for a in rows(get(r['url']).content):
             b={k.lower().replace('_',''):v for k,v in a.items() if k}
-            if b['taxkey'].strip().zfill(10) in ('3102602000','2840522000'):emit('MS',[b[k] for k in ['taxkey','saledate','saleprice','units']])
+            k=b['taxkey'].strip().zfill(10)
+            if k in found and num(b['units'])==2 and date(b['saledate'])==found[k]['transfer']:
+                found[k]['amount']=num(b['saleprice']) or None
+    U['geom']='https://milwaukeemaps.milwaukee.gov/arcgis/rest/services/property/parcels_mprop/MapServer/2'
+    for a in arc('geom',"TAXKEY IN ('3102602000','2840522000','2830655000')",'TAXKEY',True):
+        found[a['taxkey'].strip().zfill(10)]['xy']=a['xy']
+    yield from found.values()
+
+def cle():
+    cols='parcel_id,par_addr_all,parcel_zip,tax_luc_description,tax_assessed_total,cur_tax_year,net_tax_total,last_transfer_date,last_sales_amount,total_res_liv_area'
+    for a in arc('cle',"parcel_id IN ('13514048','13426002','13420012')",cols,True):
+        yield record(a['parcel_id'],a['par_addr_all'].split(',')[0],a['parcel_zip'],a['tax_luc_description'],
+                     a['tax_assessed_total'],a['total_res_liv_area'],None,a['last_transfer_date'],a['last_sales_amount'],
+                     a['xy'],year=str(a['cur_tax_year']),netTax=a['net_tax_total'])
+
+def buf():
+    where="sbl in ('0906700002022000','0903900003022000','0797900007010000')"
+    cols='sbl,print_key,address,zip_code_5_digit,property_class_code,number_of_units,of_beds,total_living_area,total_value,latitude,longitude,deed_date,sale_price'
+    data=get(U['buf'],**{'$select':cols,'$where':where}).json()
+    events=get('https://data.buffalony.gov/resource/ivrf-k9vm.json',**{'$select':'sbl,case_number,status,date,uniquekey','$where':where,'$limit':5000}).json()
+    assert len(events)<5000
+    for a in data:
+        k=a['sbl']
+        batch=[e for e in events if e['sbl']==k]
+        assert len(set(e['uniquekey'] for e in batch))==len(batch)
+        cases=set((e['case_number'],e['status']) for e in batch)
+        yield record(k,a['address'],a['zip_code_5_digit'],a['property_class_code'],a['total_value'],a['total_living_area'],
+                     a['of_beds'],a.get('deed_date'),a.get('sale_price'),[a['longitude'],a['latitude']],printKey=a['print_key'],
+                     unitField=a.get('number_of_units'),caseStatus=dict(Counter(s for _,s in cases)),
+                     activeYears=sorted(set(e['date'][:4] for e in batch if e['status']=='ACTIVE')))
+
 if __name__=='__main__':
-    with ThreadPoolExecutor(5) as pool:
-        for f in [pool.submit(g) for g in (pit,cle,codes,bc,mkesales)]:
-            try:f.result()
-            except Exception as e:print(type(e),str(e)[:400])
+    out={}
+    with ThreadPoolExecutor(4) as pool:
+        futures=[pool.submit(list,g()) for g in (pit,mke,cle,buf)]
+        for f in futures:
+            try:
+                for row in f.result():
+                    assert row['key'] not in out
+                    out[row['key']]=row
+                    print('ROW '+json.dumps(row,sort_keys=True))
+            except Exception:
+                import traceback
+                traceback.print_exc()
+    assert set(out)==set(PIT+MKE+CLE+BUF)
+    file=Path(__file__).resolve().parents[1]/'site/data/duplex.js'
+    if file.exists():
+        saved=json.loads(file.read_text(encoding='utf-8').strip().removeprefix('window.DuplexRoll=').removesuffix(';'))
+        assert saved==out,'Public fields changed. Reconcile each row and update the dated study manually.'
