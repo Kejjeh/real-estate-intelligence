@@ -65,19 +65,27 @@ def history(batches,today):
 
 def rochester(keys):
     import rochester as r
+    from acquire import date as sale_date
     from duplex import in_list
     clause=in_list(keys)
     sites=r.query(r.root,'PARCELID'+clause,'PARCELID,SITEADDRESS,ZIP5,CLASSCD,NORESUNITS,CURRENT_TOTAL_VALUE,SALE_DATE,SALE_PRICE')
-    info={i:r.query(r.blocks+str(i),r.columns[i].split(',')[0]+clause,r.columns[i]) for i in [0,3,8]}
+    info={i:r.query(r.blocks+str(i),r.columns[i].split(',')[0]+clause,r.columns[i]) for i in [0,1,3,8]}
     for a in sites:
         k=a['PARCELID']
         def matches(i):return [v for v in info[i] if v[r.columns[i].split(',')[0]]==k]
         active=[v for v in matches(0) if str(v['Status']).lower().startswith('open')]
+        open_ids={c['CaseNumber'] for c in active}
+        items=[v for v in matches(1) if v['CaseNumber'] in open_ids and not v['ViolationAbatedDate']]
+        consistent=(len({v['ViolationKey'] for v in items})==len(items)
+            and all(v['ViolationKey'] and str(v['ViolationStatus'] or '').strip().lower()!='abated' for v in items)
+            and all(sum(v['CaseNumber']==c['CaseNumber'] for v in items)==int(c['TotalOpenViolations']) for c in active))
         cert=matches(3)
         bills=matches(8)
         result=dict(key=k,address=a['SITEADDRESS'].strip().upper(),zip=a['ZIP5'],kind=a['CLASSCD'],units=a['NORESUNITS'],
-            transfer=str(a['SALE_DATE'] or ''),amount=a['SALE_PRICE'],reviewCases=[v['CaseNumber'] for v in active],
-            violations=sum(int(v['TotalOpenViolations']) for v in active))
+            transfer=sale_date(a['SALE_DATE']),amount=a['SALE_PRICE'],reviewCases=[v['CaseNumber'] for v in active],
+            violations=sum(int(v['TotalOpenViolations']) for v in active),
+            health=sum(v['HealthAndSafety']=='Yes' for v in items) if consistent else None,
+            caseDates=sorted({str(v['ExtractDate'])[:10] for v in active}))
         if len(cert)==1:
             result.update(certificate=cert[0]['Status'],milestone=cert[0]['Milestone'],expires=cert[0]['ExpirationDate'],certUnits=cert[0]['RESUNITS'])
         if len(bills)==1 and bills[0]['CurrentTax'] and a['CURRENT_TOTAL_VALUE']:
@@ -87,7 +95,7 @@ def rochester(keys):
 def refresh(i,keys):
     import duplex as d
     sources={28:d.pit,41:lambda keys:d.mke(keys,False),35:d.cle,51:d.buf,54:rochester}
-    keep=set('key address zip kind units transfer amount beds netTax reviewCases notices lead condemnations registry inspections unitField violations certificate milestone expires certUnits'.split())
+    keep=set('key address zip kind units transfer amount beds netTax reviewCases notices lead condemnations registry inspections unitField violations health caseDates certificate milestone expires certUnits'.split())
     result={}
     for start in range(0,len(keys),12):
         for a in sources[i](keys[start:start+12]):
