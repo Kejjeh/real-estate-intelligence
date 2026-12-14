@@ -4,6 +4,8 @@
 
 ## Results on December 14, 2026
 
+To reproduce the counts, run `node qa/pilot.cjs` from the repository root. The original release is [c54797b](https://github.com/Kejjeh/real-estate-intelligence/tree/c54797b06cf203ab5a4106e490d2629a8383327b). Use its data files with the [audit script](../qa/pilot.cjs) for this exact snapshot. Scheduled updates may change these figures.
+
 No building has passed due diligence. These calculations combine historical transfers, a 2020–24 all-building rent survey, two equal owners, two bedrooms per unit, $150 of monthly tenant utilities, $25,000 of initial work, and proxy operating and financing costs. All amounts below are nominal and before personal income taxes.
 
 | Geography | Usable pooled ZIP screens | Recent median available | At least 10 recent locations and no sample or mix flag | Live-in clears both screens in that subset | Rental clears both |

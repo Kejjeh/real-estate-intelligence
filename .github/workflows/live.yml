@@ -1,8 +1,7 @@
 name: Check public site
 on:
-  push:
-    branches: [main]
-    paths: ['qa/live.cjs', '.github/workflows/live.yml']
+  # Testing on push can compare new assertions to the previous Pages release.
+  # Run automatically after a successful deployment, or manually for QA-only edits.
   workflow_run:
     workflows: ['Verify and publish']
     types: [completed]
