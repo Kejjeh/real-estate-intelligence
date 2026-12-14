@@ -175,9 +175,14 @@ async function checkStudio(page, tab, width) {
       break;
     case 'proof':
       await page.click('[data-case="6"]');
-      await page.waitForURL(url=>url.hash.startsWith('#proof/28/'));
+      assert.match(page.url(),/#proof[/]28[/](owner|rental)[/]6$/);
       await page.locator('#caseprice').waitFor();
       assert.equal(await page.locator('#caseprice').inputValue(),'205000');
+      await page.click('[data-case="7"]');
+      await page.fill('#caseprice','321987');
+      assert.ok(!page.url().includes('321987'));
+      await page.reload();
+      assert.equal(await page.locator('#caseprice').inputValue(),'292000');
       break;
     case 'score':
       assert.ok((await page.locator('#exportBook').count())===1);

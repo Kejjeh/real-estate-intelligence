@@ -68,12 +68,12 @@ function testCase(record,inv,override={}){
  const d=Finance.run(x,true);
  return {name,id,ask,p,date,lo,hi,tax,note,url,city,x,d,bad:stress(x),sold:date.startsWith('20')};
 }
-function proof(root,{city,inv}){
+function proof(root,{city,inv,sample,chooseCase}){
  const records=FieldCases.map(r=>testCase(r,inv));
  const count=a=>a.filter(r=>r.bad>0).length+' of '+a.length;
  const sold=records.filter(r=>r.sold),others=records.filter(r=>!r.sold);
  const taxTest=FieldCases.filter(r=>r[7]).map(r=>testCase(r,inv,{t:100*r[7]/r[3]}));
- const initial=city.id===28?6:0;
+ const initial=sample??(city.id===28?6:0);
  root.innerHTML=`<div class="stack"><section class="panel"><div class="eyebrow">Detroit &amp; Pittsburgh · December 2026 pilot</div>
  <h2>Do green metros survive a look at the leases?</h2>
  <p>Both metro studies were green. Substitute each building’s reported price and rents while keeping the metro cost assumptions. ${inv?'Both rents count as income.':'Assume the owners occupy the cheaper unit. Its rent is housing value, and only the other unit brings in cash.'}</p>
@@ -110,12 +110,7 @@ function proof(root,{city,inv}){
  update();
  }
  root.querySelectorAll('[data-case]').forEach(b=>b.onclick=()=>{const i=+b.dataset.case;
- if(records[i].id!==city.id){
-   const dest=link('proof',records[i].id,inv);
-   window.addEventListener('hashchange',()=>{document.querySelector('[data-case="'+i+'"]')?.click()},{once:true});
-   location.hash=dest;
-   return
- }
+ chooseCase(i);
  show(i);box.focus()});show(initial);
 }
 function stats(rows){
