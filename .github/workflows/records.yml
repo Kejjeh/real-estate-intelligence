@@ -1,0 +1,17 @@
+name: Refresh public property records
+on:
+  workflow_dispatch:
+  push:
+    paths: ['pipeline/acquire.py','.github/workflows/records.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: pip install requests
+      - run: python -u pipeline/acquire.py --log
