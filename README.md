@@ -6,6 +6,8 @@ Compare buying with renting equivalent housing and investing the same cash. Choo
 
 ## Review a property with a co-owner
 
+[Five Rochester duplexes](https://kejjeh.github.io/real-estate-intelligence/#proof/54/owner) · [Municipal record audit and cash outcomes](docs/rochester.md). Three properties had open cases and a fourth showed an exemption requiring review. None has verified lease collections.
+
 [Read the five-city price-window audit](docs/window-audit.md) · [Compare recent and pooled prices](https://kejjeh.github.io/real-estate-intelligence/#rents/54/owner) · [Model a forced sale](https://kejjeh.github.io/real-estate-intelligence/#diligence/54/owner)
 
 Of 134 usable ZIP screens, 49 had at least ten recent mapped locations and passed the sample and building-mix filters. One met both live-in thresholds by a margin as small as $2 per unit. No pure rental cleared both in that group. These results identify questions for verification, not properties to buy.

@@ -54,6 +54,15 @@ async function check(browser,width,height){
  await open('score');
  await page.locator('#exportBook').waitFor();
  await open('proof');
+ await page.selectOption('#city','54');
+ await page.locator('#roc-detail').waitFor();
+ assert.equal(await page.locator('[data-roc]').count(),5);
+ await page.click('[data-roc="4"]');
+ assert.match(await page.innerText('#roc-detail'),/21 open violations/);
+ await page.click('#roc-review');
+ assert.equal(await page.inputValue('[data-dg="tax"]'),'3506');
+ await open('proof');
+ await page.selectOption('#city','14');
  assert.equal(await page.locator('[data-case]').count(),12);
  await open('ballot');
  await page.locator('#lockVotes').waitFor();

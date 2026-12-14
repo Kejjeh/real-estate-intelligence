@@ -121,7 +121,7 @@ function bills(parts){
 const drafts=new Map();
 function render(root,ctx){
  const {city:c,inv}=ctx,market=c.cbsa,key=String(market);
- if(ctx.seed||!drafts.has(key))drafts.set(key,{x:defaults(c,ctx.seed),checks:{},seed:ctx.seed});
+ if(ctx.seed||!drafts.has(key))drafts.set(key,{x:c.id===54&&ctx.seed?.field?{...ctx.seed.field}:defaults(c,ctx.seed),checks:{},seed:ctx.seed});
  let draft=drafts.get(key);
  const field=(k,label,min=0,max=1e7,step='any')=>`<label>${label}<input type="number" data-dg="${k}" required min="${min}" max="${max}" step="${step}" value="${draft.x[k]}"></label>`;
  const check=(k,label)=>`<label><input type="checkbox" data-check="${k}" ${draft.checks[k]?'checked':''}> ${label}</label>`;

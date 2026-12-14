@@ -174,6 +174,23 @@ async function checkStudio(page, tab, width) {
       assert.equal(await page.locator('#locTable tbody tr').count(),1);
       break;
     case 'proof':
+      await page.selectOption('#city','54');
+      assert.equal(await page.locator('[data-roc]').count(),5);
+      assert.match(await page.innerText('#roc-detail'),/Exemption Approved/);
+      await page.click('[data-roc="0"]');
+      await page.selectOption('#roc-choice','seller');
+      await page.click('#rental');
+      assert.match(await page.innerText('#roc-detail'),/18 open violations/);
+      assert.equal(await page.inputValue('#roc-choice'),'seller');
+      await checkLayout(page,'Rochester property example',width);
+      await page.click('#roc-review');
+      for(const [k,v] of Object.entries({p:174000,r1:1500,r2:1800,equiv:899,common:150,management:8,other:25000,tax:3247,itax:3247}))
+        assert.equal(await page.inputValue('[data-dg="'+k+'"]'),String(v));
+      assert.match(await page.innerText('#dg-results'),/Review incomplete/);
+      assert.ok(!page.url().includes('174000'));
+      await page.goBack();
+      await page.locator('#roc-detail').waitFor();
+      await page.selectOption('#city','14');
       await page.click('[data-case="6"]');
       assert.match(page.url(),/#proof[/]28[/](owner|rental)[/]6$/);
       await page.locator('#caseprice').waitFor();
@@ -479,6 +496,7 @@ async function social(browser,origin,axe=false){
  await checkLayout(b,'ballot result',390);
  for(const tab of ['overview','pricing','proof','score','ballot','draft','areas','acquire','rents','diligence','move']){
   await go(tab);
+  if(tab==='proof')await a.selectOption('#city','54');
   await checkLayout(a,tab,390);
   if(axe){
    if(!await a.evaluate(()=>!!window.axe))await a.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
