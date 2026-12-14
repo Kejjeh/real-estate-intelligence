@@ -1,0 +1,17 @@
+name: Inspect public market sources
+on:
+  workflow_dispatch:
+  push:
+    paths: ['pipeline/market_sources.py']
+permissions:
+  contents: read
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: pip install requests beautifulsoup4
+      - run: python -u pipeline/market_sources.py
