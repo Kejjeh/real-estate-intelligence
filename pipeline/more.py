@@ -1,5 +1,4 @@
 """Public assessment screens. Never persist a property row or query owners."""
-import datetime
 import json
 import re
 import statistics
@@ -101,7 +100,7 @@ def ohio():
             return {}
     out={}
     with ThreadPoolExecutor(3) as pool:
-        for part in pool.map(load,['SUMMIT','LUCAS','HAMILTON','MONTGOMERY','FRANKLIN']):out.update(part)
+        for part in pool.map(load,['LUCAS','HAMILTON','MONTGOMERY','FRANKLIN']):out.update(part)
     return out
 
 def phila():
@@ -124,6 +123,38 @@ def phila():
     areas=[['ZIP '+z,*v] for z,v in sorted(by.items()) if v[0]]
     return {'37980':dict(scope='Philadelphia · explicit residential labels, OPA market value',year=None,source='https://opendataphilly.org/datasets/philadelphia-properties-and-assessment-history/',areas=areas)}
 
+def summit():
+    import io,csv,zipfile
+    source='https://fiscaloffice.summitoh.net/data-downloads'
+    page=requests.get(source,timeout=45)
+    page.raise_for_status()
+    link=re.search(r'''href=["'](?:https://fiscaloffice\.summitoh\.net)?(/sites/default/files/assets/forms/SC705_PARDAT(?:_\d+)?\.zip)["']''',page.text,re.I)
+    if not link:raise ValueError('Current Summit parcel archive not identified')
+    archive=requests.get('https://fiscaloffice.summitoh.net'+link[1],timeout=65)
+    archive.raise_for_status()
+    with zipfile.ZipFile(io.BytesIO(archive.content)) as z:
+        members=[k for k in z.infolist() if k.filename.lower().endswith(('.csv','.txt','.dat'))]
+        if len(members)!=1 or members[0].file_size>850000000:raise ValueError('Unexpected SC705 files')
+        with io.TextIOWrapper(z.open(members[0]),encoding='cp1252',errors='replace',newline='') as f:
+            header=f.readline().strip().lstrip('\xef\xbb\xbf')
+            delimiter=max(',|\t;',key=header.count)
+            cols=[c.strip().upper().replace(' ','_') for c in next(csv.reader([header],delimiter=delimiter))]
+            if not any(k in cols for k in ('PARID','PARCEL_ID','PARCEL_NUMBER')):raise ValueError('Summit target ID not found')
+            print('Summit fields',cols[:70])
+            idcol=next(cols.index(k) for k in ('PARID','PARCEL_ID','PARCEL_NUMBER') if k in cols)
+            usecol=next(cols.index(k) for k in ('LUC','USECD','LANDUSE','LAND_USE','LAND_USE_CODE','USE_CODE') if k in cols)
+            seen={}
+            for row in csv.reader(f,delimiter=delimiter):
+                if not row:continue
+                land=row[usecol].strip().removesuffix('.0').lstrip('0')
+                if land not in ('520','530'):continue
+                identifier=row[idcol].strip()
+                if not identifier or seen.get(identifier,land)!=land:raise ValueError('Invalid Summit parcel identifier or conflicting use')
+                seen[identifier]=land
+    counts=[sum(v==t for v in seen.values()) for t in ('520','530')]
+    return {'10420':dict(scope='Summit County, Ohio - core county only',source=source,year=None,areas=[['Summit County',counts[0],counts[1] or None,None]])}
+
+
 def jackson():
     url='https://jcgis.jacksongov.org/arcgis/rest/services/ParcelViewer/ParcelsAscendRelate/FeatureServer/2'
     where='num_families in (2,3) and Assessed_Val_Res>0 and Assessed_Val_Comm=0'
@@ -131,25 +162,34 @@ def jackson():
     n=request(url+'/query',**config,returnCountOnly='true')['count']
     if not 100<=n<150000:raise ValueError('Unexpected Jackson County record total '+str(n))
     entries=defaultdict(lambda:[0,0,[]])
-    seen=set()
+    seen={}
     years=set()
-    while len(seen)<n:
-        d=request(url+'/query',**config,outFields='OBJECTID,num_families,situs_zip,Assessed_Value_Total,tax_year',
-                  orderByFields='OBJECTID',resultRecordCount=1000,resultOffset=len(seen))
+    offset=0
+    while offset<n:
+        d=request(url+'/query',**config,outFields='property_id,num_families,situs_zip,Assessed_Value_Total,tax_year',
+                  orderByFields='property_id',resultRecordCount=1000,resultOffset=offset)
         if not d.get('features'):raise ValueError('Missing Jackson County page')
+        old=len(seen)
         for row in d['features']:
             r={k.lower():v for k,v in row['attributes'].items()}
-            oid=r['objectid']
-            if oid in seen:raise ValueError('Duplicate Jackson County page')
-            seen.add(oid)
-            z=str(r.get('situs_zip') or '').strip()[:5]
-            if not re.fullmatch(r'64[0-9]{3}',z):continue
-            v=entries[z]
-            if r.get('tax_year'):years.add(value(r['tax_year']))
-            v[r['num_families']-2]+=1
-            if r['num_families']==2 and (a:=value(r.get('assessed_value_total'))):v[2].append(a)
-    if n!=len(seen):raise ValueError('Jackson County total changed')
-    return {'28140':dict(scope='Jackson County, MO · residential family count by ZIP',year=next(iter(years)) if len(years)==1 else None,source=url,areas=[['ZIP '+k,x,y,median(v,x)] for k,(x,y,v) in sorted(entries.items()) if x])}
+            key=r['property_id']
+            if key is None:raise ValueError('Missing Jackson County property id')
+            if key in seen and seen[key]!=r:raise ValueError('Conflicting Jackson County rows')
+            seen[key]=r
+        offset+=len(d['features'])
+        if old==len(seen):raise ValueError('Repeated Jackson County page')
+    if n!=offset:raise ValueError('Jackson County total changed')
+    if len(seen)!=n:
+        check=request(url+'/query',**config,returnDistinctValues='true',outFields='property_id',returnCountOnly='true')
+        if check.get('count')!=len(seen):raise ValueError('Distinct Jackson property count unverified')
+    for r in seen.values():
+        z=str(r.get('situs_zip') or '').strip()[:5]
+        if not re.fullmatch(r'64[0-9]{3}',z):continue
+        v=entries[z]
+        years.add(value(r.get('tax_year')))
+        v[r['num_families']-2]+=1
+        if r['num_families']==2 and (a:=value(r.get('assessed_value_total'))):v[2].append(a)
+    return {'28140':dict(scope='Jackson County, MO - residential family count by ZIP',year=next(iter(years)) if len(years)==1 else None,source=url,areas=[['ZIP '+k,x,y,median(v,x)] for k,(x,y,v) in sorted(entries.items()) if x])}
 
 
 def richmond():
@@ -160,32 +200,29 @@ def richmond():
     wb=openpyxl.load_workbook(io.BytesIO(response.content),read_only=True,data_only=True)
     rows=iter(wb.active.values)
     h=next(rows)
-    cols=['PRIMARY_USE','PROP_TYPE','PROP_TYPE_2','STYLE','PARCEL_LOCATION_ZIP','ASSSESS_TOTAL_VALUE_1']
+    cols=['PRIMARY_USE','PARCEL_LOCATION_ZIP','ASSSESS_TOTAL_VALUE_1']
     indices=[h.index(k) for k in cols]
     by=defaultdict(lambda:[0,0,[]])
-    counts=[collections.Counter() for _ in range(4)]
+    counts=collections.Counter()
     for row in rows:
-        selected=[row[i] for i in indices]
-        labels=[safe_name(v).upper() for v in selected[:4]]
-        for j,d in enumerate(labels):counts[j][d]+=1
-        z=str(selected[4] or '')[:5]
+        label,zip_code,amount=[row[i] for i in indices]
+        label=safe_name(label).upper()
+        if re.match(r'^16[01] - R TWO FAMILY\b',label):u=2
+        elif re.match(r'^\d{3} - R (THREE|3) FAMILY\b',label):u=3
+        else:continue
+        z=str(zip_code or '')[:5]
         if not re.fullmatch('232[0-9]{2}',z):continue
-        typ=set()
-        for d in labels:
-            if re.search(r'\b(DUPLEX|(?:2|TWO)[ -]?(?:FAM(?:ILY)?|UNITS?))\b',d):typ.add(2)
-            if re.search(r'\b(TRIPLEX|(?:3|THREE)[ -]?(?:FAM(?:ILY)?|UNITS?))\b',d):typ.add(3)
-        if len(typ)!=1 or re.search('COMM|MIX|CONDO|VACANT|STORE|OFFICE|[0-9]-[0-9]',' '.join(labels)):continue
-        u=typ.pop()
+        counts[label]+=1
         by[z][u-2]+=1
-        if u==2 and (v:=value(selected[5])):by[z][2].append(v)
+        if u==2 and (v:=value(amount)):by[z][2].append(v)
     wb.close()
-    for name,c in zip(cols,counts):print('RVA',name,c.most_common(14))
-    return {'40060':dict(scope='Richmond city · explicit use or style labels',year=2026,source='https://www.rva.gov/assessor-real-estate/data-request',areas=[['ZIP '+k,x,y,median(v,x)] for k,(x,y,v) in sorted(by.items()) if x])}
+    print('Richmond primary use',dict(counts))
+    return {'40060':dict(scope='Richmond city - explicit residential primary use',year=2026,source='https://www.rva.gov/assessor-real-estate/data-request',areas=[['ZIP '+k,x,y or None,median(v,x)] for k,(x,y,v) in sorted(by.items()) if x])}
 
 def build():
     result={}
     with ThreadPoolExecutor(3) as executor:
-        jobs=[(f.__name__,executor.submit(f)) for f in (ny,ohio,phila,jackson,richmond)]
+        jobs=[(f.__name__,executor.submit(f)) for f in (ny,ohio,phila,jackson,richmond,summit)]
         for label,job in jobs:
             try:
                 for k,data in job.result().items():
