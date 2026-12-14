@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Compare homeownership, small rental properties and renting with a matched investment account. Explore four strategies in 53 markets and Census housing data across 387 metros.">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; worker-src 'self'; img-src 'self' data:; object-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; worker-src 'self'; img-src 'self' data: https://tiles.arcgis.com https://tile.openstreetmap.org; object-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta property="og:title" content="Two friends. One duplex. Which city wins?">
 <meta property="og:description" content="Play the Duplex Draft, test a real listing and compare buying with investing across 387 US metros.">
 <meta property="og:type" content="website">
@@ -63,6 +63,9 @@
 <script defer src="research.js"></script>
 <script defer src="ballot.js"></script>
 <link rel="stylesheet" href="research.css">
+<script defer src="data/parcelStarts.js"></script>
+<script defer src="parcels.js"></script>
+<link rel="stylesheet" href="parcels.css">
 <script defer src="app.js"></script>
 <link rel="stylesheet" href="studio.css">
 </head>

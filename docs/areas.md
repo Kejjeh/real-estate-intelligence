@@ -2,7 +2,7 @@
 
 [Explore the map](https://kejjeh.github.io/real-estate-intelligence/#areas/14/owner) · [Source run](https://github.com/Kejjeh/real-estate-intelligence/actions/runs/49169905193) · [Script](../pipeline/neighborhoods.py)
 
-The Detroit pilot asks where the assessor identifies two-unit stock, how much observed transfers vary within neighborhoods and which rents would be necessary for a hypothetical purchase. The global strategy switch selects owner occupancy or pure rental. Geography is fixed to Detroit city even when another metro is active. The national rankings do not use these observations.
+The Detroit pilot asks where the assessor identifies two-unit stock, how much observed transfers vary within neighborhoods and which rents would be necessary for a hypothetical purchase. The global strategy switch selects owner occupancy or pure rental. This supplemental study appears under the [national parcel explorer](parcels.md) when the selected metro is Detroit. The neighborhood sample covers Detroit city only. The national rankings do not use these observations.
 
 ## What the data show
 

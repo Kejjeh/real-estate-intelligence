@@ -53,7 +53,7 @@ function render(root,ctx){
  function focus(){
    const c=arr.find(x=>x.fips===get('pick').value),[one,m1,two,m2]=c.rent,[all,duplex,md,tri,mt]=c.stock;
    get('focus').innerHTML=`<div class="grid4">${kpi('1 bedroom · monthly',usd(one),m1==null?'Margin unavailable':'±'+usd(m1))}${kpi('2 bedrooms · monthly',usd(two),m2==null?'Margin unavailable':'±'+usd(m2))}${kpi('Units in duplexes',n(duplex),md==null?'Margin unavailable':'±'+n(md))}${kpi('2–4 unit share',pct(c),'Of '+n(all)+' housing units')}</div>
-   <section class="panel grid2"><div><h3>${esc(c.name)}</h3><p>There are ${estimate(duplex,md,n)} housing units in two-unit buildings and ${estimate(tri,mt,n)} in three- or four-unit buildings. These counts describe homes, not buildings for sale.</p></div><div><div class="eyebrow">Local tract rent spread · 2 bedrooms</div>${band(c.q,cap)}</div></section>`;
+   <section class="panel grid2"><div><h3>${esc(c.name)}</h3><p><a href="#areas/${city.id}/${ctx.inv?'rental':'owner'}/${c.fips}">View parcels in this county →</a></p><p>There are ${estimate(duplex,md,n)} housing units in two-unit buildings and ${estimate(tri,mt,n)} in three- or four-unit buildings. These counts describe homes, not buildings for sale.</p></div><div><div class="eyebrow">Local tract rent spread · 2 bedrooms</div>${band(c.q,cap)}</div></section>`;
    for(const tr of root.querySelectorAll('[data-county]'))tr.closest('tr').setAttribute('aria-selected',String(tr.dataset.county===c.fips));
  }
  function table(){

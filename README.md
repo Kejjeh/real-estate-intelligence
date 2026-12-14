@@ -29,6 +29,7 @@ Pick a city each before revealing the results. Follow the signed rents, operatin
 | Question | Open |
 | --- | --- |
 | Why does one city beat another? | [Ask a question](https://kejjeh.github.io/real-estate-intelligence/#analyst/14/rental) and [calculation guide](docs/analyst.md) |
+| Where are the parcel boundaries? | [Explore all 387 metros](https://kejjeh.github.io/real-estate-intelligence/#areas/28/owner) and [map methodology](docs/parcels.md) |
 | What changes within Detroit? | [Neighborhoods](https://kejjeh.github.io/real-estate-intelligence/#areas/14/owner) and [assessor evidence](docs/areas.md) |
 | Can we compare real offers privately? | [Deal Room](https://kejjeh.github.io/real-estate-intelligence/#deals/41/owner) and [private CSV format](docs/deals.md) |
 | How does each unit contribute? | [3D Explorer](https://kejjeh.github.io/real-estate-intelligence/#building/14/owner) and [Investment Report](https://kejjeh.github.io/real-estate-intelligence/#report/14/owner) |
@@ -56,7 +57,7 @@ Pick a city each before revealing the results. Follow the signed rents, operatin
 
 The government data layer covers 387 metros, including 196 with at least 250,000 residents. It has 386 broad price indexes and 75 HVS vacancy estimates. The separate [ACS layer](docs/context.md) includes rental vacancy, two-bedroom rent, housing stock and remote-work indicators for all 387. The sale-based underwriting layer covers the original 53. Its price is a smoothed estimate for pooled two- to four-unit transactions, modeled as a duplex. Single-family, three- and four-unit analysis requires updated deal inputs. A separate Detroit pilot counts 17,752 two-unit parcel records citywide, including 17,079 in 96 displayed neighborhoods. The Milwaukee list contains eight dated city offers. Neither source establishes current availability, unit legality or condition.
 
-The site has no application server, analytics library, tracking pixel, account requirement or paid dependency. GitHub serves it like other Pages sites. Input values and selected files are processed in the browser. Watchlists and saved scenarios use this browser's local storage, which is shared by pages on the same origin. Draft links include both markets and strategy. Shortlist links also include a random round ID and selected metro codes. Plain-text reply codes contain votes. CSV, Excel, exchange files, PDF and print output can contain private values that you enter. Keep these files private.
+The site has no application server, analytics library, tracking pixel, account requirement or paid dependency. GitHub serves it like other Pages sites. Financial inputs and selected files are processed in the browser. Loading the optional parcel map requests the viewed area from ArcGIS and OpenStreetMap. Following the address lookup sends that address to ArcGIS. Parcel links include the starting tract and strategy, excluding addresses, pan positions and calculator edits. Watchlists and saved scenarios use this browser's local storage, which is shared by pages on the same origin. Draft links include both markets and strategy. Shortlist links also include a random round ID and selected metro codes. Plain-text reply codes contain votes. CSV, Excel, exchange files, PDF and print output can contain private values that you enter. Keep these files private.
 
 ## Run locally
 

@@ -206,10 +206,45 @@ async function checkStudio(page, tab, width) {
       assert.ok((await prompt.inputValue()).trim(), 'Suggested question was not applied');
       break;
     }
-    case 'areas':
+    case 'areas': {
       await content.locator('#dt-select').waitFor();
       assert.ok(await content.locator('#dt-select option').count() > 1, 'Neighborhood selector empty');
+      assert.equal(await page.locator('#city option').count(),387);
+      await page.selectOption('#city','28');
+      assert.match(page.url(),/#areas[/]28[/]owner[/]42003/);
+      assert.equal(await page.locator('#dt-study').count(),0);
+      assert.equal(await page.locator('#pc-tiles img').count(),0);
+      const before=await page.locator('#pc-external').getAttribute('href');
+      await page.selectOption('#pc-tract',{index:1});
+      assert.notEqual(before,await page.locator('#pc-external').getAttribute('href'));
+      const token=page.url().split('/').at(-1);
+      await page.fill('#pc-address','123 Private Street');
+      await page.fill('#pc-p','173842');
+      assert.ok(!page.url().includes('Private')&&!page.url().includes('173842'));
+      await page.click('#rental');
+      assert.ok(page.url().endsWith('/rental/'+token));
+      await page.reload();
+      assert.equal(await page.locator('#pc-tract').inputValue(),token);
+      assert.equal(await page.locator('#pc-address').inputValue(),'');
+      const fixture=route=>route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><rect width="22" height="28" fill="#186568"/></svg>'});
+      await page.route('https://tiles.arcgis.com/**',fixture);
+      await page.route('https://tile.openstreetmap.org/**',fixture);
+      await page.click('#pc-load');
+      await page.locator('#pc-status[data-load=ready]').waitFor();
+      assert.ok(await page.locator('#pc-tiles .pc-boundary').count()>0);
+      const point=await page.locator('#pc-coord').innerText();
+      await page.locator('#pc-viewport').press('ArrowRight');
+      assert.notEqual(point,await page.locator('#pc-coord').innerText());
+      await page.click('#pc-plus');
+      assert.match(await page.locator('#pc-coord').innerText(),/zoom 18/);
+      await checkLayout(page,'loaded parcel map',width);
+      await page.click('#pc-off');
+      await page.selectOption('#city','387');
+      assert.match(await page.locator('#pc-title').innerText(),/Carson City/);
+      await page.selectOption('#city','14');
+      await page.click('#owner');
       break;
+    }
     case 'draft': {
       const title = content.locator('#title');
       const opening = await title.innerText();
@@ -355,7 +390,7 @@ async function social(browser,origin,axe=false){
  await b.click('#revealVotes');
  assert.match(await b.locator('#results').innerText(),/1 cities|1 city/);
  await checkLayout(b,'ballot result',390);
- for(const tab of ['overview','pricing','proof','score','ballot','draft']){
+ for(const tab of ['overview','pricing','proof','score','ballot','draft','areas']){
   await go(tab);
   await checkLayout(a,tab,390);
   if(axe){
