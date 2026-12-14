@@ -188,6 +188,48 @@ async function check(browser,width,height){
  await page.click('[data-ac="results"]');
  assert.match(await page.locator('#ac-view').innerText(),/0 sold/);
  console.log('Verified ten acquisition views, unpriced city inventory and empty private outcomes',width);
+ await open('rents');
+ await page.click('#owner');
+ const population=await page.evaluate(()=>({
+  ids:Rents.study.map(String),zips:Object.keys(LocalStudy.zips).length,
+  mix:Object.keys(LocalStudy.mix).length,rolls:Object.keys(LocalStudy.more).length,
+  tracts:Object.values(LocalStudy.tracts).flat().length,
+  local:Object.values(Acquired).filter(d=>d.samples?.length).length
+ }));
+ assert.equal(population.ids.length,25);
+ assert.equal(population.zips,23611);
+ assert.equal(population.mix,23611);
+ assert.equal(population.tracts,9901);
+ assert.ok(population.rolls>=10&&population.local>=7);
+ if(!mobile)for(const id of population.ids){
+  await page.selectOption('#city',id);
+  assert.equal(await page.inputValue('#city'),id);
+  assert.ok(await page.locator('#rt-county option').count()>0,id);
+  assert.ok(await page.locator('#rt-tracts tbody tr').count()>0,id);
+ }
+ await page.selectOption('#city','35');
+ await page.fill('#rt-zip','44114');
+ assert.match(await page.locator('#rt-local').innerText(),/small or uncertain/);
+ await page.selectOption('#city','28');
+ await page.fill('#rt-zip','15210');
+ assert.match(await page.locator('#rt-local').innerText(),/933/);
+ await page.click('#rt-review');
+ assert.equal(await page.inputValue('[data-dg="r2"]'),'660');
+ assert.equal(await page.inputValue('[data-dg="other"]'),'25000');
+ await page.fill('[data-dg="roof"]','26917');
+ assert.match(await page.locator('#dg-bid').innerText(),/51,917/);
+ assert.ok(!page.url().includes('26917'));
+ assert.match(await page.locator('#dg-results').innerText(),/Review incomplete/);
+ await open('move');
+ assert.equal(await page.locator('#mv-all tbody tr').count(),387);
+ await page.click('#mv-owner2');
+ await page.selectOption('#mv-other','33340');
+ await open('areas');
+ await page.locator('#mt-summary').waitFor();
+ await open('acquire');
+ await page.click('[data-ac="board"]');
+ assert.equal(await page.locator('#ib-start').count(),1);
+ console.log('Rent coverage, weak proxy warning, repair and lease transfer, two-owner review, comparable sales and monitored CSV passed',width,JSON.stringify(population));
  console.log('Live yields, evidence sorting, four strategies, 387 metro scenarios and county detail passed',width);
  assert.deepEqual(errors,[]);
  console.log('Live checks passed',width,height);

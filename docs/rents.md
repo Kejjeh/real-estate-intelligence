@@ -2,6 +2,8 @@
 
 [Open the screen](https://kejjeh.github.io/real-estate-intelligence/#rents/28/owner) · [Data builder](../pipeline/local_study.py) · [Calculations](../site/rents.js) · [Reproduction tests](../tests/rents.cjs)
 
+[Read the five-market results and Rochester stress test](pilot-results.md)
+
 Start with a city, unit size, tenant utilities and initial work. The five priority markets show qualifying areas in the city or county data. Transfers are historical. Other metros have different coverage. See the [assessor and transfer criteria](acquisitions.md), [additional roll coverage](more.md) and [comparable sales guide](matches.md).
 
 ## Geography and measurement
