@@ -18,7 +18,7 @@ const types = {
 };
 const tabs = ['overview', 'analyst', 'cities', 'compare', 'all', 'scenarios', 'map', 'districts', 'areas', 'draft', 'replay',
   'partners', 'deals', 'landlord', 'buy', 'property', 'building', 'report',
-  'backtest', 'risk', 'clusters', 'lab', 'validation', 'data', 'methods'];
+  'backtest', 'risk', 'clusters', 'lab', 'validation', 'data', 'methods', 'pricing','proof','score','ballot'];
 
 async function serve(req, res) {
   try {
@@ -168,6 +168,19 @@ async function checkStudio(page, tab, width) {
       await page.click('#owner');
       break;
     }
+    case 'pricing':
+      assert.equal(await page.locator('#locTable tbody tr').count(),387);
+      await page.fill('#locFind','19820');
+      assert.equal(await page.locator('#locTable tbody tr').count(),1);
+      break;
+    case 'proof':
+      await page.click('[data-case="6"]');
+      await page.locator('#caseprice').waitFor();
+      assert.equal(await page.locator('#caseprice').inputValue(),'205000');
+      break;
+    case 'score':
+      assert.ok((await page.locator('#exportBook').count())===1);
+      break;
     case 'map': {
       await page.selectOption('#atlas-layer','rent2');
       assert.match(await page.locator('#atlas-count').innerText(),/387 with data/);
@@ -299,6 +312,59 @@ async function exercise(browser, origin, viewport, phone, errors) {
   }
 }
 
+async function social(browser,origin,axe=false){
+ const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,bypassCSP:axe});
+ const guest=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const a=await ctx.newPage(),b=await guest.newPage();
+ const errors=[];
+ for(const page of [a,b]){
+  page.on('pageerror',e=>errors.push(e.message));
+  page.setDefaultTimeout(9000);
+ }
+ const go=async tab=>{await a.goto(origin+prefix+'#'+tab+'/14/rental');await a.locator('[data-view="'+tab+'"]').waitFor()};
+ try{
+ await go('draft');
+ await a.locator('#lineup button').filter({hasText:'Memphis'}).first().click();
+ const ids=async()=>[await a.locator('#city0').inputValue(),await a.locator('#city1').inputValue()];
+ const pair=await ids();
+ assert.equal(pair[0],'45');
+ assert.ok(a.url().endsWith('/45/rental/'+pair[1]));
+ await a.reload();
+ assert.deepEqual(await ids(),pair);
+ await go('ballot');
+ await a.selectOption('#pick19820','2');await a.selectOption('#pick38300','0');
+ await a.click('#lockVotes');
+ const url=await a.locator('#packetText').inputValue();
+ await b.goto(url);
+ await b.locator('#respond').waitFor();
+ assert.equal(await b.locator('#pick19820').inputValue(),'');
+ await b.selectOption('#pick19820','2');await b.selectOption('#pick38300','1');
+ await b.click('#respond');
+ const response=await b.locator('#packetText').inputValue();
+ await a.reload();
+ await a.fill('#replyCode',response);
+ await a.click('#revealVotes');
+ assert.match(await a.locator('#results').innerText(),/1 cities|1 city/);
+ await b.fill('#replyCode',await a.locator('#packetText').inputValue());
+ await b.click('#revealVotes');
+ assert.match(await b.locator('#results').innerText(),/1 cities|1 city/);
+ await checkLayout(b,'ballot result',390);
+ for(const tab of ['overview','pricing','proof','score','ballot','draft']){
+  await go(tab);
+  await checkLayout(a,tab,390);
+  if(axe){
+   if(!await a.evaluate(()=>!!window.axe))await a.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
+   const issues=await a.evaluate(async()=> (await window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>[v.id,v.impact,v.nodes.length,v.nodes[0].target]));
+   console.log('Accessibility',tab,JSON.stringify(issues));
+   assert.ok(!issues.some(v=>v[1]==='critical'),tab+' critical accessibility issues')
+  }
+ }
+ assert.deepEqual(errors,[]);
+ console.log('Pair links, independent voting and mobile layouts passed on '+browser.browserType().name());
+ }finally{await ctx.close();await guest.close()}
+}
+
+
 async function main() {
   const server = createServer(serve);
   await new Promise((resolve, reject) => {
@@ -312,6 +378,9 @@ async function main() {
     const errors = [];
     await exercise(browser, origin, { width: 1440, height: 960 }, false, errors);
     await exercise(browser, origin, { width: 390, height: 844 }, true, errors);
+    await social(browser,origin,true);
+    const wk=await require('playwright').webkit.launch();
+    try{await social(wk,origin)}finally{await wk.close()}
     if (errors.length) throw Error(errors.length + ' browser test failure(s)\n' + errors.join('\n\n'));
     console.log('Chromium passed all ' + tabs.length + ' tabs at both sizes, game controls, deal review, CSV, Excel and PDF exports.');
   } finally {

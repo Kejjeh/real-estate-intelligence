@@ -3,6 +3,10 @@ on:
   push:
     branches: [main]
     paths: ['site/**', 'tests/**', '.github/workflows/pages.yml']
+  workflow_run:
+    workflows: ['Refresh forecast ledger']
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,6 +15,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'push')
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
@@ -21,12 +26,13 @@ jobs:
           node-version: 24
       - run: |
           node tests/release.cjs
+          python tests/score.py
           python tests/lab.py
           node models/paths.cjs --check
       - name: Browser regression checks
         run: |
-          npm install --no-save --no-package-lock playwright@1.56.1
-          npx playwright install --with-deps chromium
+          npm install --no-save --no-package-lock playwright@1.56.1 axe-core@4.10.3
+          npx playwright install --with-deps chromium webkit
           node tests/browser.cjs
       - uses: actions/upload-pages-artifact@v4
         with:

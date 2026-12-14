@@ -1,0 +1,16 @@
+.tour,.voteLine{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.tour{padding:14px 18px;background:var(--sel);border-radius:12px;justify-content:space-between}
+.tour a,.voteLine a{font-weight:650;text-decoration:none}
+.tour a:hover,.voteLine a:hover{text-decoration:underline}
+.voteLine{padding:14px 0;border-top:1px solid var(--line)}
+.voteLine>div,.voteLine label{flex:1 1 200px}
+.voteLine label{max-width:330px}
+.researchTable{max-height:490px;margin:16px 0}
+.researchTable td:first-child,.researchTable th:first-child{text-align:left}
+.researchTable button[aria-pressed=true]{background:var(--sel);text-decoration:underline}
+#inspect{scroll-margin-top:120px}
+#caseResult,#exchange button,#picks,#results,#packet,#ballotStatus{margin-top:16px}
+:is([data-view=pricing],[data-view=ballot],[data-view=proof],[data-view=score]) .panel .row{margin:16px 0;align-items:end}
+#packetText{flex:1 1 210px}
+@media(max-width:700px){.tour{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));font-size:13px}.tour b{grid-column:1/-1}.voteLine label{flex-basis:58%}.researchTable{max-height:400px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}

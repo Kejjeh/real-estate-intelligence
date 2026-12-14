@@ -65,7 +65,7 @@ const usdSign=n=>(Math.round(n)<0?'−':Math.round(n)>0?'+':'')+usd(n);
 const pct=n=>Number(n.toFixed(2))+'%';
 const city=id=>markets.find(c=>c.id===+id),short=c=>c.n.split(',')[0];
 const pair=['A','B'];
-let ids=[ctx.city.id,ctx.city.id===28?14:28],inv=ctx.inv,level=0,edits={},year=10;
+let ids=[ctx.city.id,ctx.second||(ctx.city.id===28?14:28)],inv=ctx.inv,level=0,edits={},year=10;
 const scenarios=[
  ['Pick your duplex.','Choose a city each. Either way, you’d own the building together, 50/50. Which one leaves you richer after ten years?','Reveal the numbers'],
  ['The opening numbers.','You buy at the modeled price. You collect the estimated rent and sell in ten years. Who beats renting and investing?','Check the leases'],
@@ -232,7 +232,7 @@ function custom(){
  $('story').textContent=`You’re editing round ${level}. The next round restores the original assumptions.`;
 }
 function show(l,scroll=true){
- level=l;edits={};year=l===5?3:10;ctx.reflect(ids[0],inv);
+ level=l;edits={};year=l===5?3:10;ctx.reflect(ids[0],inv,ids[1]);
  $('exit').value=year;
  const [title,story,next]=scenarios[l];
  $('live').setAttribute('aria-pressed',!inv);$('invest').setAttribute('aria-pressed',inv);
@@ -250,10 +250,10 @@ function show(l,scroll=true){
 function reset(){show(0)}
 $('lineup').innerHTML=matches.map(m=>`<button><b>${m[2]}</b><small>${m[3]} →</small></button>`).join('');
 Array.from($('lineup').children).forEach((b,i)=>b.onclick=()=>{ids=matches[i].slice(0,2);reset()});
-$('again').onclick=()=>{ids=[ctx.city.id,ctx.city.id===28?14:28];inv=ctx.inv;reset()};
+$('again').onclick=()=>{ids=[ctx.city.id,ctx.second||(ctx.city.id===28?14:28)];inv=ctx.inv;reset()};
 function switchMode(next){
  if(inv===next)return true;
- inv=next;ctx.reflect(ids[0],inv);
+ inv=next;ctx.reflect(ids[0],inv,ids[1]);
  $('live').setAttribute('aria-pressed',!inv);$('invest').setAttribute('aria-pressed',inv);
  if(level)sliders();
  update();

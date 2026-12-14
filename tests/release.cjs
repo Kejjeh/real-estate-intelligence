@@ -8,6 +8,11 @@ assert.ok(html.includes('Data Provided by Zillow Group.')&&html.includes('redfin
 const allow=/\.(js|html|txt|svg|css)$/;
 for(const f of fs.readdirSync('site',{recursive:true})){
  const file=path.join('site',f);if(!fs.statSync(file).isFile())continue;
+ if(f==='share.png'){
+  const img=fs.readFileSync(file);
+  assert.equal(img.readUInt32BE(0),0x89504e47);assert.equal(img.readUInt32BE(16),1200);assert.equal(img.readUInt32BE(20),630);
+  continue;
+ }
  assert.ok(allow.test(f),f);
  const body=fs.readFileSync(file,'utf8');
  assert.ok(!/(?:C:\\[U]sers|file:\/\/\/|@gmail\.com|libfil[e]_|github_pa[t]_|gh[pousr]_[a-z0-9]{20,}|PRIVATE KEY|[\u0000-\u0008\u000e-\u001f]|\ufffd)/i.test(body),'Review '+f);
@@ -44,5 +49,5 @@ for(let i=0;i<2;i++){
  }
  assert.equal(count,[9,7][i]);assert.equal(wins,[583,511][i]);
 }
-for(const test of ['audit','finance','property','export','lab','risk','studio','replay','analyst','areas','building','partners','deals','validation','draft','compare','evidence','context','districts','atlasstudy','expanded'])cp.execFileSync(process.execPath,['tests/'+test+'.cjs'],{stdio:'inherit'});
+for(const test of ['research','audit','finance','property','export','lab','risk','studio','replay','analyst','areas','building','partners','deals','validation','draft','compare','evidence','context','districts','atlasstudy','expanded'])cp.execFileSync(process.execPath,['tests/'+test+'.cjs'],{stdio:'inherit'});
 console.log('Release passed for 387 metros, 106 underwriting screens, static integrity and regression cases.');

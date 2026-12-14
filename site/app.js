@@ -1,4 +1,4 @@
-/* Static application. Route state is restricted to a view, a market ID and a financing mode. */
+/* Static application. Route state is restricted to public view, market IDs, strategy and optional game or ballot state. */
 (function () {
 'use strict';
 
@@ -8,14 +8,17 @@ const tabs=[
 ['cities','Cities','M2 21h20M4 21V8h6v13m0-16 9-2v18M7 12h.1M7 16h.1M14 8h1M14 12h1M14 16h1'],
 ['compare','Compare strategies','M4 5h16M4 5l5-3M4 5l5 3M20 18H4m16 0-5 4m5-4-5-4'],
 ['all','All 387 metros','M3 20h18M5 17V9h4v8m2 0V3h4v14m2 0v-6h3v6'],
+['pricing','Local prices','M3 21V9l9-6 9 6v12H3M9 21v-8h6v8'],
 ['scenarios','Census scenarios','M3 3h18v18H3zM3 10h18M10 10v11'],
 ['map','Interactive Map','M2.5 5.5 9 3l6 3 6.5-2.5v15L15 21l-6-3-6.5 2.5zM9 3v15m6-12v15'],
 ['districts','Within each metro','M3 3h18v18H3zM12 3v18M3 13h9m0-5h9'],
 ['areas','Detroit parcels','M4 4l6 2 5-3 6 3-2 14-8-1-5 2-3-7 1-10M10 6l1 13m4-16 1 9 4 2'],
 ['draft','Duplex Draft','M12 8 6 3 1 8v12h10V8m1 0 6-5 5 5v12H13V8M6 20v-6m12 6v-6','Play together'],
+['ballot','Shared shortlist','M4 4h16v16H4zM7 12l4 4 6-8'],
 ['replay','Time Machine','M2 12 11 5v14L2 12M12 12l9-7v14l-9-7'],
 ['partners','Partners & Portfolio','M10 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M20 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M2 20v-2a5 5 0 0 1 10 0v2M12 20v-2a5 5 0 0 1 10 0v2'],
 ['deals','Deal Room','M3 5h7l2 3h9v12H3zM7 12h10m-10 4h6','Underwrite'],
+['proof','Real duplexes','M3 3h18v18H3zM7 8h10M7 12h10M7 16h6'],
 ['landlord','Landlord','M3 11 12 3l9 8M5 10v11h14V10m-10 11v-7h6v7'],
 ['buy','Buy vs. Rent','M4 7h16l-4-4m4 14H4l4 4M4 7v4m16 6v-4'],
 ['property','Property Analyzer','M13 3H5v18h7m0-18v6h6l-6-6M8 13h2M8 17h2M19 19l3 3M20 16a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0'],
@@ -25,6 +28,7 @@ const tabs=[
 ['risk','Forecasts & Risk','M3 19h18M4 16l5-7 4 5 6-11M4 12l6-8 5 4'],
 ['clusters','Market Clusters','M9 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 8a3 3 0 1 1-6 0 3 3 0 1 1 6 0M15 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0M7 9l3 6m4 0 3-4M9 6l6 1'],
 ['lab','Model Lab','M8 3h8m-6 0v7l-6 9q-1 2 2 2h12q3 0 2-2l-6-9V3M7 15h10'],
+['score','Prediction record','M3 3v18h18M7 16l4-6 4 3 5-8'],
 ['validation','Validation','M12 3 4 6v6q0 5 8 9 8-4 8-9V6zM8 12l3 3 5-6'],
 ['data','Data Library','M3 6C3 1 21 1 21 6S3 11 3 6v12c0 4 18 4 18 0V6M3 12c0 4 18 4 18 0','Reference'],
 ['methods','Methodology','M12 5q-4-3-10-1v15q6-2 10 1 4-3 10-1V4q-6-2-10 1v15']
@@ -36,7 +40,7 @@ const kpi=(k,v,n='')=>`<div class="kpi"><small>${k}</small><strong>${v}</strong>
 const badge=s=>`<span class="signal ${s}">${s}</span>`,cityButton=c=>`<button class="flat" data-city="${c.id}">${c.n}</button>`,jump=(t,label,cl='flat')=>`<button class="${cl}" data-go="${t}">${label}</button>`;
 const med=arr=>{let a=arr.filter(Number.isFinite).sort((a,b)=>a-b);return (a[(a.length-1)>>1]+a[a.length>>1])/2};
 const tier=(id)=>Coverage.metros.find(m=>m.rank===Number(id));
-const wide=tab=>['all','districts','map','scenarios'].includes(tab);
+const wide=tab=>['all','districts','map','scenarios','pricing','score','ballot'].includes(tab);
 const tenant=(c,inv)=>1200*c.r*(1+Number(inv))/c.p;
 const rows=inv=>Markets.map(c=>({...c,...c.cases[+inv],...Paths[c.id][+inv]})).sort((a,b)=>a.rank-b.rank);
 const current=id=>Markets.find(c=>c.id===Number(id)), root=$('content');
@@ -58,6 +62,7 @@ function overview(el,{city,inv}){
  <a class="hero-house" href="#building/${city.id}/${inv?'rental':'owner'}" aria-label="Explore the illustrative 3D duplex">${Building.scene(2,34,.68,-1,true)}
  <span>Explore in 3D ↗</span></a>
  </section>
+ <div class="tour"><b>60-second tour</b><a href="#draft/14/rental/28">01 &nbsp; Pick a city</a><a href="#proof/14/rental">02 &nbsp; Test real rents</a><a href="#ballot/14/rental">03 &nbsp; Vote separately</a><a href="#score/14/rental">04 &nbsp; Check the model</a></div>
  <div class="quick-flow">${[['analyst','Ask a question','Compare 53 markets'],['deals','Review deals','Screen and vote'],['partners','Plan together','Test a partner exit'],['report','Write a report','Download a PDF']].map(([t,a,b])=>`<button data-go="${t}">${icon(tabs.find(q=>q[0]===t)[2])}<span>${a}<small>${b}</small></span></button>`).join('')}</div>
  <section class="spotlight"><div><div class="eyebrow">${mode(inv)} duplex · 10 years</div>
  <h2>${g.length} of ${a.length} markets earn a green signal</h2><p>${lead.n.split(',')[0]} has the largest cushion relative to price. ${lead.id===strong.id?'It also leads':strong.n.split(',')[0]+' leads'} in dollars, at <b>${money(strong.stress)}</b> per owner after stress.</p>
@@ -251,18 +256,18 @@ function methodology(el,ctx){
  <p>The Model Lab evaluates annual metro price growth on later years and excluded geographies. Models use revised data. Tests on earlier periods are historical reconstructions. The lab reports forecast errors and empirical coverage. The cluster view describes similarities between price histories.</p>
  <p>The risk engine draws 10,000 possible paths under explicit assumptions. Its frequencies reflect the scenario generator. They are separate from both historical win rates and independently calibrated forecasts. No validated ten-year probability is available.</p>
  <div class="row">${note('MODEL_CARDS.md','Model cards')}${note('docs/risk.md','Simulation rules')}${note('docs/warehouse.md','Data releases')}${note('CHANGELOG.md','Change log')}</div>
- <h3>Privacy and sharing</h3><p>Only the selected market ID, view and strategy go into the link. Optional saved inputs use local storage in this browser profile. Other users of the same profile and scripts on the same web origin may have access. Keep sensitive information out of public or shared browsers. Files you download and print can include your own inputs. Issuing a browser print command includes visible columns. Export the table for all fields.</p></section>
+ <h3>Privacy and sharing</h3><p>View links contain the market, view and strategy. Draft links include both cities and always start at round one. Shortlist invitations add a random code and selected metro IDs. A separate reply code carries votes in plain text. Only send it to your partner. Optional saved inputs use local storage in this browser profile. Other users of the same profile and scripts on the same web origin may have access. Keep sensitive information out of public or shared browsers. Files you download and print can include your own inputs. Issuing a browser print command includes visible columns. Export the table for all fields.</p></section>
  </div>`;
 }
 let lifetime,studyId=14;
 let state={tab:'overview',id:14,inv:false},toastTimer;
 function feedback(s){$('status').textContent=s;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('status').textContent='',3600)}
-function hash(tab=state.tab,id=state.id,inv=state.inv){return '#'+tab+'/'+id+'/'+(inv?'rental':'owner')}
+function hash(tab=state.tab,id=state.id,inv=state.inv){return '#'+tab+'/'+id+'/'+(inv?'rental':'owner')+(tab==='draft'&&current(state.second)&&state.second!==id?'/'+state.second:tab==='ballot'&&state.invite&&inv===state.inv?'/'+state.invite.code:'')}
 function closeMenu(){ $('sidebar').classList.remove('open');$('menu').setAttribute('aria-expanded','false') }
 function navigate(tab,id=state.id,inv=state.inv,profile=false){
  if(!tier(id)||!tabs.some(t=>t[0]===tab))return;
  if(tab==='compare'&&!current(id))tab='scenarios';
- if(!wide(tab)&&!current(id)){feedback(tier(id).n+' has a Census screen only. Returning to '+current(studyId).n+' for this view.');id=studyId}
+ if(!wide(tab)&&!current(id)){feedback(tier(id).n+' has national coverage only. Returning to '+current(studyId).n+' for this view.');id=studyId}
  const url=hash(tab,id,inv);
  if(location.hash!==url)history.pushState(null,'',url);
  loadRoute(profile)
@@ -274,7 +279,7 @@ function inventory(target,ctx){
  $('feed').onclick=()=>renderSection(true);$('desk').onclick=()=>renderSection(false);renderSection(false)
 }
 function loadRoute(profile=false){
- const [t,raw,mode]=location.hash.slice(1).split('/');
+ const [t,raw,mode,extra]=location.hash.slice(1).split('/');
  if(t==='content'){history.replaceState(null,'',hash());root.focus();return}
  const requested=t==='compare'&&tier(raw)&&!current(raw)?'scenarios':t;
  const def=tabs.find(row=>row[0]===requested)||tabs[0];
@@ -282,6 +287,10 @@ function loadRoute(profile=false){
  if(current(id))studyId=id;
  const inv=mode?mode==='rental':state.inv;
  const tab=def[0],comparing=tab==='compare'||tab==='scenarios';state={tab,id,inv};
+ if(tab==='draft')state.second=current(extra)?.id!==id&&current(extra)?.id || (id===28?14:28);
+ if(tab==='ballot')state.invite=Ballot.parse(extra);
+ $('share').title=tab==='draft'?'Copy both cities and strategy from round one':tab==='ballot'?'Copy view only. Use the invitation below to share a list.':'Copy market and view link';
+ $('share').setAttribute('aria-label',$('share').title);
  if(location.hash!==hash())history.replaceState(null,'',hash());
  closeMenu();setMarkets(tab,id);
  $('compareMode').setAttribute('aria-pressed',String(comparing));
@@ -294,19 +303,19 @@ function loadRoute(profile=false){
  }
  lifetime?.abort();lifetime=new AbortController();
  document.body.dataset.view=tab;
- const reflect=(id,inv)=>{state={...state,id,inv};history.replaceState(null,'',hash());$('city').value=id;
+ const reflect=(id,inv,second)=>{state={...state,id,inv,second};history.replaceState(null,'',hash());$('city').value=id;
  $('rental').setAttribute('aria-pressed',String(inv));$('owner').setAttribute('aria-pressed',String(!inv));
  $('section').textContent='Play together / '+(inv?'Pure rental':'Owner-occupied');
  for(const a of $('nav').querySelectorAll('a'))a.href=hash(a.dataset.tab,a.dataset.tab==='areas'?14:id)};
- const ctx={city:current(id)||{cbsa:tier(id).id,n:tier(id).n,id},cities:Markets,tab,inv,select:id=>navigate(tab,id),go:navigate,reflect,signal:lifetime.signal};
+ const ctx={second:state.second,invite:state.invite,city:current(id)||{cbsa:tier(id).id,n:tier(id).n,id},cities:Markets,tab,inv,select:id=>navigate(tab,id),go:navigate,reflect,signal:lifetime.signal};
  const target=document.createElement('div');root.replaceChildren(target);
- const views={overview,cities,compare:Compare.render,scenarios:AtlasStudy.compare,all:AtlasStudy.render,districts:DistrictView.render,analyst:window.Analyst?.render,draft:Draft.render,replay:window.Replay?.render,partners:window.Partners?.render,areas:window.Areas?.render,deals:inventory,building:Building.render,report:Briefing.render,validation:window.Validation?.render,map:MapView.render,landlord:Finance.render,buy:Finance.render,property:Property.render,backtest:Backtest.render,risk:window.Risk?.render,lab:Lab.render,clusters:Lab.render,data:library,methods:methodology};
+ const views={pricing:Research.pricing,score:Research.score,proof:Research.proof,ballot:Ballot.render,overview,cities,compare:Compare.render,scenarios:AtlasStudy.compare,all:AtlasStudy.render,districts:DistrictView.render,analyst:window.Analyst?.render,draft:Draft.render,replay:window.Replay?.render,partners:window.Partners?.render,areas:window.Areas?.render,deals:inventory,building:Building.render,report:Briefing.render,validation:window.Validation?.render,map:MapView.render,landlord:Finance.render,buy:Finance.render,property:Property.render,backtest:Backtest.render,risk:window.Risk?.render,lab:Lab.render,clusters:Lab.render,data:library,methods:methodology};
  if(tab==='lab'||tab==='validation'){
- const tools=document.createElement('div');tools.className='row bridge';tools.innerHTML=jump('lab','Model Lab',tab==='lab'?'primary':'btn')+jump('validation','External validation',tab==='validation'?'primary':'btn')+'<small>Compare results in unseen markets.</small>';root.prepend(tools)}
- if(tab==='areas'||tab==='compare'||wide(tab)){const tools=document.createElement('div');tools.className='row bridge';tools.innerHTML=(current(id)?jump('compare','53 sale studies',tab==='compare'?'primary':'btn'):'')+jump('scenarios','387 scenarios',tab==='scenarios'?'primary':'btn')+jump('map','Metro map',tab==='map'?'primary':'btn')+jump('all','387 price ceilings',tab==='all'?'primary':'btn')+jump('districts','Counties & tracts',tab==='districts'?'primary':'btn')+((id===14||tab==='areas')?jump('areas','Detroit parcels',tab==='areas'?'primary':'btn'):'');root.prepend(tools)}
+ const tools=document.createElement('div');tools.className='row bridge';tools.innerHTML=jump('lab','Model Lab',tab==='lab'?'primary':'btn')+jump('validation','External validation',tab==='validation'?'primary':'btn')+jump('score','Prediction record','btn')+'<small>Compare results in unseen markets.</small>';root.prepend(tools)}
+ if(tab==='areas'||tab==='compare'||wide(tab)){const tools=document.createElement('div');tools.className='row bridge';tools.innerHTML=(current(id)?jump('compare','53 sale studies',tab==='compare'?'primary':'btn'):'')+jump('pricing','Local prices',tab==='pricing'?'primary':'btn')+jump('scenarios','387 scenarios',tab==='scenarios'?'primary':'btn')+jump('map','Metro map',tab==='map'?'primary':'btn')+jump('all','387 price ceilings',tab==='all'?'primary':'btn')+jump('districts','Counties & tracts',tab==='districts'?'primary':'btn')+((id===14||tab==='areas')?jump('areas','Detroit parcels',tab==='areas'?'primary':'btn'):'');root.prepend(tools)}
  views[tab](target,ctx);
- if(!current(id)){
- const tip=document.createElement('div');tip.className='notice localScope';tip.textContent=ctx.city.n+' has Census coverage. Opening a view limited to the 53 investment studies returns to '+current(studyId).n+'.';root.insertBefore(tip,target)
+ if(!current(id)&&!['score','pricing','ballot'].includes(tab)){
+ const tip=document.createElement('div');tip.className='notice localScope';tip.textContent=ctx.city.n+' has a national price screen and Census coverage. Opening a view limited to the 53 investment studies returns to '+current(studyId).n+'.';root.insertBefore(tip,target)
  }
  if(profile&&$('profile')){ $('profile').style.scrollMarginTop='112px';$('profile').scrollIntoView({block:'start'}) }
  else window.scrollTo(0,0);
