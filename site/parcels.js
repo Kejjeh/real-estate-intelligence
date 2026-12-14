@@ -39,7 +39,7 @@ function place(x,y,z){
  const scale=256*2**z;
  return [Math.atan(Math.sinh(Math.PI*(1-2*y/scale)))*180/Math.PI,x/scale*360-180];
 }
-function mapPanel(root,signal,id){
+function mapPanel(root,signal,id,updateMatches){
  const q=id=>root.querySelector('#pc-'+id),box=q('viewport'),tiles=q('tiles');
  let lat,lon,z=17,start,drag=null,run=0,streets=true,lines=true;
  const cache=new Map();
@@ -64,6 +64,7 @@ function mapPanel(root,signal,id){
    q('coord').textContent=lat.toFixed(5)+', '+lon.toFixed(5)+' · zoom '+z;
    q('plus').disabled=z===18;q('minus').disabled=z===15;
    q('gate').hidden=live;q('map').hidden=!live;
+   if(!signal.aborted)updateMatches(lat,lon);
    if(!live||signal.aborted)return;
    const [cx,cy]=world(lat,lon,z),w=box.clientWidth,h=box.clientHeight;
    if(!w||!h)return;
@@ -182,6 +183,7 @@ function render(root,ctx){
  <p class="small muted">These survey estimates count housing units. They cannot identify individual duplexes, vacancies or listings. ± shows a 90% margin of error.</p>
  ${city.id===14?'<a href="#dt-study" id="pc-detroit">See Detroit’s assessor study ↓</a>':''}</section>
  </div>
+ <section id="pc-matches" class="panel"></section>
  <section class="panel">
  <div class="between"><div><div class="eyebrow">${inv?'Pure rental · both units leased':'Owner-occupied · one unit leased'}</div>
  <h2>What price could the rent support?</h2></div><button id="pc-clear">Restore metro inputs</button></div>
@@ -203,7 +205,7 @@ function render(root,ctx){
    Areas.render(root.querySelector('#dt-study'),ctx);
    q('detroit').onclick=e=>{e.preventDefault();const el=root.querySelector('#dt-study');el.scrollIntoView();el.focus({preventScroll:true})}
  }
- const startMap=mapPanel(root,signal,city.id);
+ const startMap=mapPanel(root,signal,city.id,Matches.render(q('matches'),ctx));
  const dollars=n=>n==null?'—':usd(n);
  const input=k=>q(k).valueAsNumber;
  function compute(){

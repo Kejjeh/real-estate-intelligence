@@ -16,7 +16,7 @@ const types = {
   '.geojson': 'application/geo+json', '.csv': 'text/csv', '.svg': 'image/svg+xml',
   '.png': 'image/png', '.woff2': 'font/woff2', '.ico': 'image/x-icon'
 };
-const tabs = ['overview', 'analyst', 'cities', 'compare', 'all', 'scenarios', 'map', 'districts', 'areas', 'acquire', 'draft', 'replay',
+const tabs = ['overview', 'analyst', 'cities', 'compare', 'all', 'scenarios', 'map', 'districts', 'areas', 'acquire', 'rents', 'diligence', 'move', 'draft', 'replay',
   'partners', 'deals', 'landlord', 'buy', 'property', 'building', 'report',
   'backtest', 'risk', 'clusters', 'lab', 'validation', 'data', 'methods', 'pricing','proof','score','ballot'];
 
@@ -284,6 +284,32 @@ async function checkStudio(page, tab, width) {
       await page.selectOption('#city','14');
       break;
     }
+    case 'rents': {
+      await page.selectOption('#city','28');
+      await page.fill('#rt-zip','15210');
+      assert.match(await page.locator('#rt-local').innerText(),/933/);
+      await page.click('#rt-review');
+      assert.equal(await page.locator('[data-dg="r2"]').inputValue(),'660');
+      assert.equal(await page.locator('[data-dg="other"]').inputValue(),'25000');
+      await page.click('#dg-clear');
+      await page.goBack();
+      await page.locator('#rt-zip').waitFor();
+      break;
+    }
+    case 'diligence': {
+      await page.fill('[data-dg="roof"]','25000');
+      assert.match(await page.locator('#dg-bid').innerText(),/25,000/);
+      assert.ok(!page.url().includes('25000'));
+      await page.click('#dg-clear');
+      break;
+    }
+    case 'move': {
+      assert.equal(await page.locator('#mv-all tbody tr').count(),387);
+      await page.selectOption('#mv-other','33340');
+      await page.click('#mv-owner2');
+      await page.selectOption('#city','14');
+      break;
+    }
     case 'draft': {
       const title = content.locator('#title');
       const opening = await title.innerText();
@@ -429,7 +455,7 @@ async function social(browser,origin,axe=false){
  await b.click('#revealVotes');
  assert.match(await b.locator('#results').innerText(),/1 cities|1 city/);
  await checkLayout(b,'ballot result',390);
- for(const tab of ['overview','pricing','proof','score','ballot','draft','areas','acquire']){
+ for(const tab of ['overview','pricing','proof','score','ballot','draft','areas','acquire','rents','diligence','move']){
   await go(tab);
   await checkLayout(a,tab,390);
   if(axe){

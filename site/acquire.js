@@ -18,10 +18,10 @@ function score(x){
   return l
  }
  const base=limit(x),floor=limit(bad);
- return {base,floor,edge:floor==null?null:floor-x.p,stress:s.gap,monthly:b.first,yield:b.tenantYield}
+ return {base,floor,edge:floor==null?null:floor-x.p,stress:s.gap,monthly:b.first,cash:b.cashFlow,saved:b.savedEach,yield:b.tenantYield}
 }
 const key=d=>[d.cityId,+d.inv,d.label.trim().toLowerCase()].join('|');
-function capture(list,deals,now=today(),verified=false){
+function capture(list,deals,now=today(),verified=false,reviewed=false){
  const next=list.slice();
  for(const d of deals){
   check(city(d.cityId)&&d.label.trim()&&d.x.units>=2&&d.x.units<=4&&d.x.years===10&&d.x.owners===2,'Choose 2–4 units with two owners and a ten-year hold.');
@@ -31,8 +31,8 @@ function capture(list,deals,now=today(),verified=false){
   const date=d.date&&d.date!=='Undated'?d.date:now;
   check(!prev||date>=prev.date,'Observation predates the last update.');
   const x={...d.x};
-  if(prev&&JSON.stringify(prev.x)===JSON.stringify(x)&&prev.verified===verified&&prev.date===date)continue;
-  const event={saved:now,date,x,verified,result:score(x)};
+  if(prev&&JSON.stringify(prev.x)===JSON.stringify(x)&&prev.verified===verified&&!!prev.reviewed===reviewed&&prev.date===date)continue;
+  const event={saved:now,date,x,verified,reviewed,result:score(x)};
   const item={label:d.label,cityId:d.cityId,inv:d.inv,events:[...(old?.events||[]),event]};
   if(old)next[at]=item;else next.push(item)
  }
@@ -77,8 +77,9 @@ function local(root,c,inv){
  let count=i=>d.areas.reduce((s,a)=>s+a[i],0);
  const results=d.areas.filter(r=>r[1]>0).map(r=>({r,edge:r[8]&&limit!=null?limit-r[8]:null}));
  root.innerHTML=html+`<div class="grid4">${metric('Two-unit records',fmt(count(1)),'Assessor classification')+metric('Three / four units',fmt(count(2))+' / '+(fmt(count(3)||null)),'Recorded classes only')+metric('Two-unit transfers',fmt(count(7)),'2023 through snapshot')+metric('Stress ceiling',usd(limit),'At metro rent of '+usd(c.r))}</div>
+ <div class="notice">The room column applies one metro rent across every area and assumes no initial work. It can overstate an advantage in lower-rent locations. <a href="#rents/${c.id}/${mode}">Check local rent, uncertainty and repair costs first</a>.</div>
  <p class="small">${esc(d.quality)} Retrieved ${d.asof}. ${d.sources.map((u,i)=>`<a rel="noopener" target="_blank" href="${esc(u)}">Source ${i+1}</a>`).join(' · ')}</p>
- <div class="between"><label>Find an area<input id="ac-find" type="search" placeholder="Name or code"></label><label>Rank areas by<select id="ac-sort"><option value="gap">Room below stress ceiling</option><option value="stock">Duplex stock</option><option value="volume">Transfer count</option></select></label></div>
+ <div class="between"><label>Find an area<input id="ac-find" type="search" placeholder="Name or code"></label><label>Rank areas by<select id="ac-sort"><option value="volume">Transfer count</option><option value="stock">Duplex stock</option><option value="gap">Room at metro rent</option></select></label></div>
  <div id="ac-table"></div><small>Room = current model ceiling minus historical median. The same rent and costs apply across this metro. Use these results to choose where to research. Sale mix changes over time. Each price median needs five observations. Dashes mean insufficient evidence. Assessment definitions differ by agency.</small>`;
  const q=id=>root.querySelector('#ac-'+id);
  const paint=()=>{
@@ -87,21 +88,10 @@ function local(root,c,inv){
   q('table').innerHTML=table('Ranked local areas',['Area','2 units','3 / 4','Transfers','Median','Room','Built','ft²','Roll value','2023','2025'],filtered.map(({r,edge})=>[esc(r[0]),fmt(r[1]),fmt(r[2]||null)+' / '+fmt(r[3]||null),fmt(r[7]),usd(r[8]),`<b class="${edge==null?'':edge>=0?'pos':'neg'}">${usd(edge)}</b>`,r[4]||'—',fmt(r[5]),usd(r[6]),usd(r[9]),usd(r[10])]))
  };q('find').oninput=q('sort').onchange=paint;paint()
 }
-function comps(rows,y,x,radius,size){
- let hits=near(rows,y,x,radius,size),m=median(hits.map(h=>h[1][2]));
- return `<div class="between"><b>${fmt(hits.length)} nearby duplex transfers</b><strong>${hits.length>=3?usd(m)+' median':'Need 3 for a median'}</strong></div>`+
- (hits.length?table('Nearest sales',['Miles','Area','Date','Price','Built','ft²'],hits.slice(0,10).map(([dist,r])=>[dist.toFixed(2),esc(r[0]),r[1],usd(r[2]),r[3]||'—',fmt(r[4]||null)])):'<p>Move the center or increase the radius.</p>')+
- '<small>Up to ten nearest shown. Median uses every match. Straight-line miles from approximate points. Check condition, sale terms and repeat transfers.</small>'
-}
 function mapped(root,id){
  const d=Acquired[id];if(!d?.samples?.length&&!d?.points)return null;
- root.innerHTML=`<div class="stack ac-map"><div class="ac-key small"></div><div class="between"><b>Sales near the map center</b><a href="${jump(id,document.getElementById('rental').getAttribute('aria-pressed')==='true')}">Area rankings →</a></div><div class="row"><label>Radius<select id="ac-radius"><option value=".25">¼ mile</option><option selected value=".5">½ mile</option><option value="1">1 mile</option><option value="2">2 miles</option></select></label><label>Building ft² ±25%<input id="ac-size" type="number" min="1" placeholder="Any size"></label></div><div id="ac-near"></div></div>`;
- let rerun;
- const q=k=>root.querySelector('#ac-'+k);
- q('radius').onchange=q('size').oninput=()=>rerun?.();
+ root.innerHTML='<div class="ac-key small"></div>';
  return (lat,lon,z,cx,cy,width,height,canvas)=>{
-  rerun=()=>{q('near').innerHTML=comps(d.samples,lat,lon,+q('radius').value,+q('size').value)};
-  rerun();
   canvas.width=width;canvas.height=height;
   const ctx=canvas.getContext('2d');
   const dot=(y,x,color,r)=>{
@@ -172,23 +162,26 @@ function render(root,ctx){
  const list=()=>items.map((t,i)=>({...t,i,last:t.events.at(-1),first:t.events[0]})).filter(d=>d.inv===inv);
  function board(){
   const active=list().filter(t=>!t.outcome).sort((a,b)=>Number(b.last.verified)-Number(a.last.verified)||(b.last.result.edge??-Infinity)-(a.last.result.edge??-Infinity));
-  const opportunities=active.filter(t=>t.last.verified&&t.last.result.edge!=null&&t.last.result.edge>=0);
+  const checked=t=>Alerts.eligible(t.last,inv);
+  const opportunities=active.filter(t=>checked(t)&&t.last.result.edge!=null&&t.last.result.edge>=0);
   view.innerHTML=`<div class="between"><h2>${active.length} open deals · all saved markets</h2>${button('new','Add in '+esc(c.n),true)}</div>
-  <div class="notice"><b>${opportunities.length} at or below the stress ceiling with checked inputs.</b> ${opportunities.length?'First calls · '+opportunities.slice(0,5).map(t=>esc(t.label)).join(' · '):'Record an asking price and confirm the inputs to qualify for the call list.'}</div>
-  <div id="ac-entry"></div>
+  <div class="notice"><b>${opportunities.length} recent, checked records at or below the stress ceiling that meet the follow-up rules.</b> ${opportunities.length?'First calls · '+opportunities.slice(0,5).map(t=>esc(t.label)).join(' · '):'Record an asking price and confirm the inputs to qualify for the call list.'}</div>
+  <div id="ac-alerts"></div><div id="ac-entry"></div>
   ${active.length?table('Tracked properties',['Property','Last seen','Asking','Since first','Stress limit','Room','Status'],active.map(t=>{
     const r=t.last.result,cut=t.last.x.p-t.first.x.p;
     const prior=t.events.at(-2);
     const crossed=prior&&prior.result.edge!=null&&prior.result.edge<0&&r.edge!=null&&r.edge>=0;
     const tag=prior&&t.last.x.p<prior.x.p?'Price cut':prior&&t.last.x.p>prior.x.p?'Price up':'';
-    return [`<button class="flat" data-record="${t.i}">${esc(t.label)}</button><br><small>${esc(city(t.cityId).n)}</small>`,esc(t.last.date),usd(t.last.x.p),usd(cut)+(tag?'<br><small>'+tag+'</small>':''),usd(r.floor),usd(r.edge),!t.last.verified?'Check inputs':r.edge==null?'No crossing':crossed?'New match':r.edge>=0?'Investigate':'Watch']
+    return [`<button class="flat" data-record="${t.i}">${esc(t.label)}</button><br><small>${esc(city(t.cityId).n)}</small>`,esc(t.last.date),usd(t.last.x.p),usd(cut)+(tag?'<br><small>'+tag+'</small>':''),usd(r.floor),usd(r.edge),!checked(t)?'Further review':r.edge==null?'No crossing':crossed?'New match':r.edge>=0?'Investigate':'Watch']
   })):'<p>Save a first observation or import an authorized inventory. Use the same metro, ID and strategy each time to build price history.</p>'}
-  <div id="ac-detail"></div>
+  <div id="ac-detail"></div><div id="ac-live"></div>
   <details class="panel" id="ac-import"><summary>Import deals or back up history</summary><p>Use the <a href="https://github.com/Kejjeh/real-estate-intelligence/blob/main/docs/deals.md">Deal Room CSV format</a> with 2–4 units. Missing costs use model defaults. A blank date means today. Imports append to this strategy and start as unchecked. Saved watchlist inputs must be for two owners and ten years.</p>
   <label>Authorized CSV<input id="ac-csv" type="file" accept=".csv,text/csv"></label><div class="row">${button('importNow','Append CSV')+button('watch','Copy Property Analyzer watchlist')+button('backup','Download history')}</div></details>
   <small>Saving stores the ID or address, values and outcomes locally on this browser origin. Your downloaded JSON includes private details. <button type="button" class="flat" id="ac-erase">Clear tracker</button></small>`;
+  Alerts.render(q('alerts'),items,inv);
   q('new').onclick=()=>form();
   for(const b of view.querySelectorAll('[data-record]'))b.onclick=()=>detail(+b.dataset.record);
+  LiveInbox.render(q('live'),{inv,city:c,signal:ctx.signal,get:()=>items,apply:rows=>{save(capture(items,rows));board();msg('New observations saved without verification. Check current inputs.')}}); 
   const add=rows=>{
    check(rows.length,'No matching records.');
    const next=capture(items,rows);save(next);board();msg('Processed '+rows.length+' records. Identical same-day observations are skipped.')
@@ -209,6 +202,8 @@ function render(root,ctx){
   ${field('p','Asking price ($)',existing?x.p:'',10000)+field('units','Units',lead?lead[3]:x.units,2,4)+field('r','Rent per leased unit ($)',lead?'':Math.round(x.r),1,500000)+(inv?'':field('equiv','Equivalent monthly rent ($)',lead?'':(x.equiv||x.r),1,500000))+field('reno','Upfront work ($)',lead?'':x.reno)+field('t','Tax rate (%)',x.t.toFixed(4),0,15)+field('ins','Annual insurance ($)',x.ins)+field('utilities','Monthly common bills ($)',Math.round(x.utilities))+field('v','Vacancy (%)',x.v,0,95)+field('rate','Mortgage rate (%)',x.rate,0,25)+field('down','Down payment (%)',x.down,inv?25:3.5,95)}</div>
   <div id="ac-preview"></div>
   <label><input type="checkbox" id="ac-verified"> I checked the asking price, legal units, rents, financing and operating costs.</label>
+  <label><input type="checkbox" id="ac-documents"> I replaced estimated costs with a post-sale tax estimate, insurance quote, utility records and itemized repair bids.</label>
+  <small>Only records checked within 30 days qualify for follow-up. Three- and four-unit FHA cases require separate review. A pure rental must also cover property expenses under stress. Reconfirm after any edit.</small>
   <div class="row"><button class="primary" type="submit">Save observation</button><small>Local history · first forecast stays fixed</small></div>
   <div role="status" id="ac-error"></div></form>`;
   q('units').step=1;
@@ -218,14 +213,14 @@ function render(root,ctx){
    const a=terms();
    if(![...q('form').querySelectorAll('input[type=number]')].every(i=>i.validity.valid)){q('preview').innerHTML='Complete the numbers for both price limits.';return}
    const mirror={...a,...Object.fromEntries(['rate','down','inv','fha','t','ins'].map(k=>[k,Finance.defaults(m,!inv)[k]])),equiv:inv?a.r:0};
-   q('preview').innerHTML=table('Offer thresholds',['Strategy','Base limit','Stress limit','Room','Monthly edge / owner'],[a,mirror].map(t=>{const r=score(t);return [modes[+t.inv],usd(r.base),usd(r.floor),usd(r.edge),usd(r.monthly)]}))+'<small>Second row uses alternate metro loan, tax and premium defaults. All units use the same rent in that illustration. Allow for major repairs before comparing.</small>'
+   q('preview').innerHTML=table('Offer thresholds',['Strategy','Base limit','Stress limit','Room','Property cash / owner','Housing saved / owner','Monthly edge / owner'],[a,mirror].map(t=>{const r=score(t);return [modes[+t.inv],usd(r.base),usd(r.floor),usd(r.edge),usd(r.cash),usd(r.saved),usd(r.monthly)]}))+'<small>Monthly property cash excludes the value of living in a unit. The edge includes it. Second row uses alternate metro loan, tax and premium defaults. All units use the same rent in that illustration. Allow for major repairs before comparing.</small>'
   }
-  preview();q('form').oninput=preview;
+  preview();q('form').oninput=e=>{if(e.target.type!=='checkbox')q('verified').checked=q('documents').checked=false;preview()};
   q('form').onsubmit=e=>{
    e.preventDefault();
    try{
     const d={label:q('id').value.trim(),date:q('date').value,x:terms(),inv,cityId:m.id};
-    save(capture(items,[d],today(),q('verified').checked));board();detail(items.findIndex(t=>key(t)===key(d)));msg('Observation saved in this browser.')
+    save(capture(items,[d],today(),q('verified').checked,q('documents').checked));board();detail(items.findIndex(t=>key(t)===key(d)));msg('Observation saved in this browser.')
    }catch(e){q('error').textContent=e.message}
   };q('id').focus();box.scrollIntoView({block:'nearest'})
  }

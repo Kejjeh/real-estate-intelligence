@@ -49,5 +49,5 @@ for(let i=0;i<2;i++){
  }
  assert.equal(count,[9,7][i]);assert.equal(wins,[583,511][i]);
 }
-for(const test of ['parcels','research','audit','finance','property','export','lab','risk','studio','replay','analyst','areas','building','partners','deals','validation','draft','compare','evidence','context','districts','atlasstudy','expanded','acquire'])cp.execFileSync(process.execPath,['tests/'+test+'.cjs'],{stdio:'inherit'});
+for(const test of ['parcels','research','audit','finance','property','export','lab','risk','studio','replay','analyst','areas','building','partners','deals','validation','draft','compare','evidence','context','districts','atlasstudy','expanded','acquire','independent','diligence','alerts','matches','move','rents'])cp.execFileSync(process.execPath,['tests/'+test+'.cjs'],{stdio:'inherit'});
 console.log('Release passed for 387 metros, 106 underwriting screens, static integrity and regression cases.');

@@ -8,6 +8,8 @@ const tabs=[
 ['cities','Cities','M2 21h20M4 21V8h6v13m0-16 9-2v18M7 12h.1M7 16h.1M14 8h1M14 12h1M14 16h1'],
 ['compare','Compare strategies','M4 5h16M4 5l5-3M4 5l5 3M20 18H4m16 0-5 4m5-4-5-4'],
 ['all','All 387 metros','M3 20h18M5 17V9h4v8m2 0V3h4v14m2 0v-6h3v6'],
+['rents','Local rents','M3 18h18M4 13l6-5 3 3 7-7m-5 0h5v5'],
+['move','Relocation','M12 21c5-5 8-9 8-12a8 8 0 1 0-16 0c0 3 3 7 8 12M9 9a3 3 0 1 0 6 0 3 3 0 1 0-6 0'],
 ['pricing','Local prices','M3 21V9l9-6 9 6v12H3M9 21v-8h6v8'],
 ['scenarios','Census scenarios','M3 3h18v18H3zM3 10h18M10 10v11'],
 ['map','Interactive Map','M2.5 5.5 9 3l6 3 6.5-2.5v15L15 21l-6-3-6.5 2.5zM9 3v15m6-12v15'],
@@ -18,6 +20,7 @@ const tabs=[
 ['replay','Time Machine','M2 12 11 5v14L2 12M12 12l9-7v14l-9-7'],
 ['partners','Partners & Portfolio','M10 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M20 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M2 20v-2a5 5 0 0 1 10 0v2M12 20v-2a5 5 0 0 1 10 0v2'],
 ['acquire','Acquisitions','M3 20h18M5 17V9h4v8m3 0V4h4v13m3 0v-5','Underwrite'],
+['diligence','Due diligence','M4 3h16v18H4zM7 8l2 2 5-5M8 15h8m-8 3h5'],
 ['deals','Deal Room','M3 5h7l2 3h9v12H3zM7 12h10m-10 4h6'],
 ['proof','Real duplexes','M3 3h18v18H3zM7 8h10M7 12h10M7 16h6'],
 ['landlord','Landlord','M3 11 12 3l9 8M5 10v11h14V10m-10 11v-7h6v7'],
@@ -41,7 +44,8 @@ const kpi=(k,v,n='')=>`<div class="kpi"><small>${k}</small><strong>${v}</strong>
 const badge=s=>`<span class="signal ${s}">${s}</span>`,cityButton=c=>`<button class="flat" data-city="${c.id}">${c.n}</button>`,jump=(t,label,cl='flat')=>`<button class="${cl}" data-go="${t}">${label}</button>`;
 const med=arr=>{let a=arr.filter(Number.isFinite).sort((a,b)=>a-b);return (a[(a.length-1)>>1]+a[a.length>>1])/2};
 const tier=(id)=>Coverage.metros.find(m=>m.rank===Number(id));
-const wide=tab=>['areas','all','districts','map','scenarios','pricing','score','ballot'].includes(tab);
+let pendingReview=null;
+const wide=tab=>['rents','diligence','move','areas','all','districts','map','scenarios','pricing','score','ballot'].includes(tab);
 const tenant=(c,inv)=>1200*c.r*(1+Number(inv))/c.p;
 const rows=inv=>Markets.map(c=>({...c,...c.cases[+inv],...Paths[c.id][+inv]})).sort((a,b)=>a.rank-b.rank);
 const current=id=>Markets.find(c=>c.id===Number(id)), root=$('content');
@@ -64,6 +68,9 @@ function overview(el,{city,inv}){
  <span>Explore in 3D ↗</span></a>
  </section>
  <div class="tour"><b>60-second tour</b><a href="#draft/14/rental/28">01 &nbsp; Pick a city</a><a href="#proof/14/rental">02 &nbsp; Test real rents</a><a href="#ballot/14/rental">03 &nbsp; Vote separately</a><a href="#score/14/rental">04 &nbsp; Check the model</a></div>
+ <section class="panel stack"><div class="between"><h2>Before you make an offer</h2><a href="https://github.com/Kejjeh/real-estate-intelligence/blob/main/docs/rents.md">Evidence guide</a></div>
+ <div class="rt-grid">${[['rents','Check rents','Survey margins and signed leases'],['areas','Compare sales','Nearby transfers and error checks'],['diligence','Test the building','Bids, carrying costs and financing'],['move','Compare daily life','Two independent priority lists']].map(([k,v,n],i)=>'<a href="'+hash(k)+'"><small>0'+(i+1)+'</small><b>'+v+'</b><small>'+n+'</small></a>').join('')}</div>
+ <small>Market screens rely on historical estimates. Verify each property with independent documents, a lender and an inspection. A positive model gap can coexist with a monthly cash shortfall.</small></section>
  <div class="quick-flow">${[['analyst','Ask a question','Compare 53 markets'],['deals','Review deals','Screen and vote'],['partners','Plan together','Test a partner exit'],['report','Write a report','Download a PDF']].map(([t,a,b])=>`<button data-go="${t}">${icon(tabs.find(q=>q[0]===t)[2])}<span>${a}<small>${b}</small></span></button>`).join('')}</div>
  <section class="spotlight"><div><div class="eyebrow">${mode(inv)} duplex · 10 years</div>
  <h2>${g.length} of ${a.length} markets earn a green signal</h2><p>${lead.n.split(',')[0]} has the largest cushion relative to price. ${lead.id===strong.id?'It also leads':strong.n.split(',')[0]+' leads'} in dollars, at <b>${money(strong.stress)}</b> per owner after stress.</p>
@@ -324,14 +331,20 @@ function loadRoute(profile=false){
    history.replaceState(null,'',hash());
    $('nav').querySelector('[data-tab="areas"]').href=hash();
  };
- const ctx={acq:state.acq,selectAcq:k=>{if(state.tab==='acquire'){state.acq=k==='areas'?null:k;history.replaceState(null,'',hash());$('nav').querySelector('[data-tab=acquire]').href=hash()}},zone:state.zone,locate,sample:state.sample,chooseCase,second:state.second,invite:state.invite,city:current(id)||{cbsa:tier(id).id,n:tier(id).n,id},cities:Markets,tab,inv,select:id=>navigate(tab,id),go:navigate,reflect,signal:lifetime.signal};
+ const ctx={review:seed=>{pendingReview=seed;navigate('diligence',id,inv)},seed:tab==='diligence'?pendingReview:null,acq:state.acq,selectAcq:k=>{if(state.tab==='acquire'){state.acq=k==='areas'?null:k;history.replaceState(null,'',hash());$('nav').querySelector('[data-tab=acquire]').href=hash()}},zone:state.zone,locate,sample:state.sample,chooseCase,second:state.second,invite:state.invite,city:current(id)||{cbsa:tier(id).id,n:tier(id).n,id},cities:Markets,tab,inv,select:id=>navigate(tab,id),go:navigate,reflect,signal:lifetime.signal};
  const target=document.createElement('div');root.replaceChildren(target);
- const views={pricing:Research.pricing,score:Research.score,proof:Research.proof,ballot:Ballot.render,overview,cities,compare:Compare.render,scenarios:AtlasStudy.compare,all:AtlasStudy.render,districts:DistrictView.render,analyst:window.Analyst?.render,draft:Draft.render,replay:window.Replay?.render,partners:window.Partners?.render,acquire:Acquire.render,areas:Parcels.render,deals:inventory,building:Building.render,report:Briefing.render,validation:window.Validation?.render,map:MapView.render,landlord:Finance.render,buy:Finance.render,property:Property.render,backtest:Backtest.render,risk:window.Risk?.render,lab:Lab.render,clusters:Lab.render,data:library,methods:methodology};
+ pendingReview=null;
+ const views={rents:Rents.render,move:Move.render,diligence:Diligence.render,pricing:Research.pricing,score:Research.score,proof:Research.proof,ballot:Ballot.render,overview,cities,compare:Compare.render,scenarios:AtlasStudy.compare,all:AtlasStudy.render,districts:DistrictView.render,analyst:window.Analyst?.render,draft:Draft.render,replay:window.Replay?.render,partners:window.Partners?.render,acquire:Acquire.render,areas:Parcels.render,deals:inventory,building:Building.render,report:Briefing.render,validation:window.Validation?.render,map:MapView.render,landlord:Finance.render,buy:Finance.render,property:Property.render,backtest:Backtest.render,risk:window.Risk?.render,lab:Lab.render,clusters:Lab.render,data:library,methods:methodology};
  if(tab==='lab'||tab==='validation'){
  const tools=document.createElement('div');tools.className='row bridge';tools.innerHTML=jump('lab','Model Lab',tab==='lab'?'primary':'btn')+jump('validation','External validation',tab==='validation'?'primary':'btn')+jump('score','Prediction record','btn')+'<small>Compare results in unseen markets.</small>';root.prepend(tools)}
- if(tab==='areas'||tab==='compare'||(wide(tab)&&!['ballot','score'].includes(tab))){const tools=document.createElement('div');tools.className='row bridge';tools.innerHTML=(current(id)?jump('compare','53 sale studies',tab==='compare'?'primary':'btn'):'')+jump('pricing','Local prices',tab==='pricing'?'primary':'btn')+jump('scenarios','387 scenarios',tab==='scenarios'?'primary':'btn')+jump('map','Metro map',tab==='map'?'primary':'btn')+jump('all','387 price ceilings',tab==='all'?'primary':'btn')+jump('districts','Counties & tracts',tab==='districts'?'primary':'btn')+jump('areas','Parcels',tab==='areas'?'primary':'btn');root.prepend(tools)}
+ if(tab==='areas'||tab==='compare'||(wide(tab)&&!['ballot','score','rents','move','diligence'].includes(tab))){const tools=document.createElement('div');tools.className='row bridge';tools.innerHTML=(current(id)?jump('compare','53 sale studies',tab==='compare'?'primary':'btn'):'')+jump('pricing','Local prices',tab==='pricing'?'primary':'btn')+jump('scenarios','387 scenarios',tab==='scenarios'?'primary':'btn')+jump('map','Metro map',tab==='map'?'primary':'btn')+jump('all','387 price ceilings',tab==='all'?'primary':'btn')+jump('districts','Counties & tracts',tab==='districts'?'primary':'btn')+jump('areas','Parcels',tab==='areas'?'primary':'btn');root.prepend(tools)}
+ if(['areas','acquire','rents','move','diligence','property','pricing'].includes(tab)){
+ const belt=document.createElement('div');belt.className='row rt-menu';
+ belt.innerHTML=[['rents','Local rents'],['areas','Comparable sales'],['diligence','Due diligence'],['move','Relocation'],...(current(id)?[['acquire','Acquisitions']]:[])].map(([k,v])=>'<a class="btn '+(tab===k?'primary':'')+'" href="'+hash(k,id,inv)+'">'+v+'</a>').join('');
+ root.insertBefore(belt,target)
+ }
  views[tab](target,ctx);
- if(!current(id)&&!['areas','score','pricing','ballot'].includes(tab)){
+ if(!current(id)&&!['areas','score','pricing','ballot','rents','move','diligence'].includes(tab)){
  const tip=document.createElement('div');tip.className='notice localScope';tip.textContent=ctx.city.n+' has a national price screen and Census coverage. Opening a view limited to the 53 investment studies returns to '+current(studyId).n+'.';root.insertBefore(tip,target)
  }
  if(profile&&$('profile')){ $('profile').style.scrollMarginTop='112px';$('profile').scrollIntoView({block:'start'}) }

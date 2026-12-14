@@ -2,7 +2,13 @@
 
 [Open the research platform](https://kejjeh.github.io/real-estate-intelligence/) · [Market findings](docs/results.md) · [Data register](DATA_SOURCES.md) · [Model cards](MODEL_CARDS.md) · [Phase status](ROADMAP.md)
 
-Compare buying with renting equivalent housing and investing the same cash. Choose a metro and financing mode, then move from a national comparison to a specific building. The public snapshot is dated **13 December 2026**. The observation periods vary by source.
+Compare buying with renting equivalent housing and investing the same cash. Choose a metro and financing mode, then move from a national comparison to a specific building. The public snapshot is dated **14 December 2026**. The observation periods vary by source.
+
+## Review a property with a co-owner
+
+[Check local rents](docs/rents.md) | [Match sales](docs/matches.md) | [Read tax and insurance guidance](docs/checks.md) | [Stress a building](docs/diligence.md) | [Compare relocation](docs/move.md) | [Watch exports and set reminders](docs/alerts.md)
+
+Look at the monthly cash needed by each owner first. Avoided rent contributes to the comparison but cannot pay the mortgage. Use the [independent checks](docs/independent.md) to review the model. Before acting, verify leases, title, legal unit count, post-sale tax, bindable insurance, loan terms, work estimates and your ownership agreement. Scenario results are conditional research, with no guarantee of financing or performance.
 
 ## New field tests and scorecards
 
