@@ -1,21 +1,28 @@
 """Public HMDA purchase valuations. Keep only grouped statistics."""
+from urllib.error import HTTPError
 import csv, io, json, statistics, sys, datetime, base64, zlib
 from urllib.request import urlopen
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parents[1]/'site'/'data'
-API = 'https://ffiec.cfpb.gov/v2/data-browser-api/view/nationwide/csv?years={}&actions_taken=1&loan_purposes=1&total_units=2,3,4'
+API = 'https://ffiec.cfpb.gov/v2/data-browser-api/view/nationwide/csv?years={}&total_units=2,3,4'
 
 def group(year):
     districts = json.loads((DATA/'districts.js').read_text().strip().split('=',1)[1][:-1])['rows']
     geo = {c['fips']:key for key,row in districts.items() for c in row['counties']}
     assert len(geo)==1186
     rows = {key:[[],[]] for key in districts}
-    with urlopen(API.format(year),timeout=210) as page:
+    try:
+        page=urlopen(API.format(year),timeout=210)
+    except HTTPError as exc:
+        print(exc.read(300))
+        raise
+    with page:
         reader=csv.DictReader(io.TextIOWrapper(page,encoding='utf-8-sig'))
         assert {'total_units','property_value','county_code','activity_year','lien_status'} <= set(reader.fieldnames)
         for r in reader:
-            assert r['activity_year']==str(year) and r['action_taken']=='1' and r['loan_purpose']=='1' and r['total_units'] in ('2','3','4')
+            assert r['activity_year']==str(year) and r['total_units'] in ('2','3','4')
+            if r['action_taken']!='1' or r['loan_purpose']!='1': continue
             metro=geo.get(r['county_code'].zfill(5))
             if not metro or r['lien_status']!='1' or r['construction_method']!='1': continue
             value=r['property_value']
