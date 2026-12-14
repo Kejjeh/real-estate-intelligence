@@ -99,13 +99,13 @@ function render(root,ctx){
   const {a,h,notes,x,delta,plan,flat,severe}=v,r=a.record;
   const floor=x?RochesterStudy.metrics({x},inv):null;
   q('detail').innerHTML=`<div class="between"><h3>${esc(a.address)} · ${money(a.ask)}</h3>${link(a.url,'Listing')}</div>
-   <div class="notice">${esc(names[a.market])} ${a.zip} · ${esc(a.status)} · ${esc(a.occupancy)} · ${a.beds?a.beds.join(' + ')+' bedrooms':'layout unconfirmed'}<br>Sale event ${a.event} · First seen ${a.first} · Last checked ${a.seen}
+   <div class="notice">${esc(names[a.market])} ${a.zip} · Reported · ${esc(a.status)} · ${esc(a.occupancy)} · ${a.beds?a.beds.join(' + ')+' bedrooms':'layout unconfirmed'}<br>Sale event ${a.event} · First seen ${a.first} · Last checked ${a.seen}
    ${delta?'<p>'+delta.label+' · '+money(delta.price)+' on '+delta.date+' → '+money(a.ask)+' ('+money(delta.delta)+')</p>':''}</div>
-   <p>${link(sources[a.market],'Public record source')} · Parcel ${esc(a.parcel)} · ${r?esc(r.address)+' · '+esc(r.kind):'not matched'}${r?.transfer?'<br>Transfer field · '+esc(r.transfer)+' · '+money(r.amount):''}</p>
+   <p>${r&&same(a,r)?'Verified parcel match · ':'Missing parcel confirmation · '}${link(sources[a.market],'Public record source')} · Parcel ${esc(a.parcel)} · ${r?esc(r.address)+' · '+esc(r.kind):'not matched'}${r?.transfer?'<br>Transfer field · '+esc(r.transfer)+' · '+money(r.amount):''}</p>
    ${h.length?'<div class="notice"><b>Financial screen withheld</b><ul>'+h.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></div>':''}
    ${notes.length?'<small>'+notes.map(esc).join(' · ')+'</small>':''}
    ${x?`<div class="grid3">${stat('Year 1 cash / mo',money(plan.cash),'Excludes avoided rent')+stat('Flat resale gap',money(flat.gap),'10 years vs fund')+stat('Severe gap',money(severe.gap),'10 years vs fund')}</div>
-   <p>Lower rent estimates · ${money(x.r1)} and ${money(x.r2)}. Annual tax scenario · ${money(x.tax)}. Year-one avoided housing cost · ${money(plan.saved)} per month. Planning gap · ${money(plan.gap)} per owner. Unverified inputs remain.</p>
+   <p>Estimated · Lower rent assumptions · ${money(x.r1)} and ${money(x.r2)}. Annual tax scenario · ${money(x.tax)}. Year-one avoided housing cost · ${money(plan.saved)} per month. Planning gap · ${money(plan.gap)} per owner. Unverified inputs remain.</p>
    <p class="notice">Minimum equal rent per leased unit · ${money(floor.cashRent)} for year-one cash break-even and ${money(floor.plan.rent)} for ten-year fund parity. Owner housing savings stay fixed. Verify leases, condition and financing.</p>
    <div id="watch-basis"></div><button class="primary" id="watch-review">Inspect inputs in Due diligence →</button><small>Replaces the ${names[a.market]} draft. Save your private log first. No evidence is confirmed.</small>`:''}
    <details><summary>Recorded status and asking price changes</summary>${a.events.slice().reverse().map(e=>'<p>'+esc(e[0])+' · '+esc(e[2])+' · '+money(e[1])+' · source event '+esc(e[3])+'</p>').join('')}<small>Up to eight changes. Historical prices are kept for closed listings. No automatic inference from missing observations.</small></details>`;

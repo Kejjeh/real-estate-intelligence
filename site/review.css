@@ -1,0 +1,13 @@
+#review-guide{padding:12px 16px;margin-bottom:18px;border:1px solid var(--line);border-radius:14px;background:var(--panel);min-width:0}
+#review-guide .row{display:flex;flex-wrap:wrap;gap:6px}
+#review-guide button{font-size:13px;padding:6px 11px;border-radius:18px}
+#review-guide button[aria-expanded=true]{background:var(--accent);color:var(--panel)}
+#review-guide>.small{margin:8px 0 0;color:var(--muted)}
+#rv-body{margin-top:12px;border-top:1px solid var(--line);padding-top:16px}
+#rv-body .grid3>div{padding:14px;background:var(--soft);border-radius:10px}
+#rv-body .grid3,#rv-body .row,#rv-body .table-wrap{margin-bottom:14px}
+#rv-body .table-wrap{max-height:360px;overflow:auto}
+#rv-body label,#rv-body select,#rv-body input{max-width:100%;min-width:0}
+#rv-body a{text-decoration:underline}
+#rv-body p:last-child{margin-bottom:0}
+@media print{#review-guide{display:none}}

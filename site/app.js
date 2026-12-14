@@ -315,7 +315,8 @@ function loadRoute(profile=false){
  }
  lifetime?.abort();lifetime=new AbortController();
  document.body.dataset.view=tab;
- const reflect=(id,inv,second)=>{state={...state,id,inv,second};history.replaceState(null,'',hash());$('city').value=id;
+ ResearchReview.mount(tab,id,inv);
+ const reflect=(id,inv,second)=>{state={...state,id,inv,second};ResearchReview.mount(tab,id,inv);history.replaceState(null,'',hash());$('city').value=id;
  $('rental').setAttribute('aria-pressed',String(inv));$('owner').setAttribute('aria-pressed',String(!inv));
  $('section').textContent='Play together / '+(inv?'Pure rental':'Owner-occupied');
  for(const a of $('nav').querySelectorAll('a'))a.href=hash(a.dataset.tab,id)};

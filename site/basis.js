@@ -75,13 +75,13 @@ function mount(root,a,x,inv,b,now,transfer){
  const shock={...x,[inv?'ipremium':'premium']:premium*1.25,other:x.other*1.5,delay:x.delay+2};
  const stress=Diligence.run(shock,inv),base=Diligence.run(x,inv);
  root.innerHTML=`<h4>What changes the numbers?</h4>
- <p><b>Annual property tax · ${usd(b.tax)}</b> · Highest available scenario, rounded up. A sale does not guarantee reassessment at the asking price.</p>
+ <p><b>Estimated annual property tax · ${usd(b.tax)}</b> · Highest available scenario, rounded up. A sale does not guarantee reassessment at the asking price.</p>
  <p>Market budget ${usd(b.metro)} · Reported high ${b.history?usd(b.history):'unknown'} · Assessment ${a.record.assessed?usd(a.record.assessed):'unknown'}${b.test?' · Roll tax '+usd(b.rollCase)+' · Purchase test '+usd(b.test):''}</p>
  <p>${b.rule}</p>
- <p><b>Unit rent</b> · ${p?p.rent+' '+link(p.url,'Rent source')+(p.second?' and '+link(p.second,'price history'):'')+' · Reviewed Dec 14, 2026. Recheck availability.':'No parcel rent evidence reviewed.'} The screen assumes lease-up after repairs.</p>
+ <p><b>Unit rent · ${p?'Reported':'Missing'}</b> · ${p?p.rent+' '+link(p.url,'Rent source')+(p.second?' and '+link(p.second,'price history'):'')+' · Reviewed Dec 14, 2026. Recheck availability.':'No parcel rent evidence reviewed.'} The screen assumes lease-up after repairs.</p>
  ${p?'<p><b>One-unit sensitivity</b> · If unit 2 earns the indicated net rent, year-one cash per owner changes from '+usd(base.cash)+'/mo to '+p.tests.map(n=>usd(Diligence.run({...x,r2:n},inv).cash)+'/mo at '+usd(n)).join(' or ')+'. Assumes no further offsets. Confirm unit assignment, utility costs and concessions first.</p>':''}
- <p><b>${mode} insurance · ${usd(premium)}/yr</b> · Market allowance. Request a two-unit replacement-cost quote for this use, including loss of rents, renovation vacancy and applicable flood or wind coverage. Keep deductibles in cash reserves.</p>
- <p><b>Work · ${usd(x.other)} before contingency</b>${s>0?' · '+s.toLocaleString('en-US')+' recorded ft², implying $'+(x.other/s).toFixed(2)+'/ft².':' · Area unavailable.'} This is an allowance. ${p?.work||'Check major systems, hazards and open orders.'}</p>
+ <p><b>${mode} insurance · ${usd(premium)}/yr</b> · Estimated allowance · Missing quote. Request a two-unit replacement-cost quote for this use, including loss of rents, renovation vacancy and applicable flood or wind coverage. Keep deductibles in cash reserves.</p>
+ <p><b>Work · ${usd(x.other)} before contingency</b>${s>0?' · '+s.toLocaleString('en-US')+' recorded ft², implying $'+(x.other/s).toFixed(2)+'/ft².':' · Area unavailable.'} Estimated allowance · Missing bids. ${p?.work||'Check major systems, hazards and open orders.'}</p>
  <p><b>Coverage and repair stress per owner</b> · With a 25% higher premium, 50% higher bids and two extra months offline, year-one cash becomes ${usd(stress.cash)}/mo and upfront cash rises by ${usd(stress.upfront-base.upfront)}. Includes the usual 15% contingency. This stress test is hypothetical.</p>
  <details><summary>Test replacement figures · ${mode}</summary>
  <p>Whole building, dollars. Check only the items you can replace. Entries clear on navigation unless transferred. No evidence is certified. ${link('https://github.com/Kejjeh/real-estate-intelligence/blob/main/docs/basis.md','Evidence checklist')}</p>
