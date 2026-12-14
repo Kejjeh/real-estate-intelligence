@@ -28,20 +28,27 @@ def parcels():
         if any(re.match('^0*'+str(n)+r'\b',label) and s in label for n,s in target.items()):
             yield a
 
-def check(i):
-    url=blocks+str(i)
-    meta=requests.get(url,params={'f':'json'},timeout=45).json()
-    fields={0:'SBLNumber,StreetNumber,StreetName,Milestone,Status,TotalOpenViolations,CaseOpenDate,CaseResolvedDate,ExtractDate',
-            1:'SBL,SiteAddress,CaseStatus,ViolationStatus,ViolationCategory,ViolationCitedDate,HealthAndSafety,ImportDate',
-            3:'ParcelID,BISSBL,HSE_NUM,STREET,IssuedDate,ExpirationDate,Status,Milestone,RESUNITS,ImportDate',
-            10:'SBL,FullAddress,IssuedDate,PermitStatus,LegalUse,PermitType,ExportDate'}[i]
-    street='STREET' if i==3 else 'StreetName'
-    where=' OR '.join("(UPPER("+street+") LIKE '%"+s+"%' AND "+('HSE_NUM' if i==3 else 'StreetNumber')+"='"+str(n)+"')" for n,s in target.items())
-    print('LAYER',i,[f['name'] for f in meta['fields']][:5])
-    data=list(query(url,where,fields))
-    print('RESULT',i,len(data),json.dumps(data[:3]))
+keys=["09163000020210000000","09173000040440000000","09179000030620000000","10528000010450000000","10621000010050000000"]
+columns = {
+ 0:'SBLNumber,CaseNumber,Status,Milestone,TotalOpenViolations,CaseOpenDate,ExtractDate',
+ 1:'SBL,CaseNumber,ViolationKey,ViolationStatus,ViolationCitedDate,ViolationAbatedDate,ViolationCategory,HealthAndSafety,CodeViolation,ImportDate',
+ 3:'ParcelID,BISSBL,HSE_NUM,STREET,IssuedDate,EffectiveDate,ExpirationDate,Status,Milestone,RESUNITS,ImportDate',
+ 8:'SBL20,CurrentTax,TrueTax,RunDate',
+ 10:'SBL,IssuedDate,PermitStatus,LegalUse,PermitType,ExportDate'}
+def records(i):
+    clause=" IN ("+",".join("'"+k+"'" for k in keys)+")"
+    field=columns[i].split(',')[0]
+    where=field+clause+(' OR BISSBL'+clause if i==3 else '')
+    rows=list(query(blocks+str(i),where,columns[i]))
+    return i,rows
 if __name__=='__main__':
-    print('PARCEL',json.dumps(list(parcels())))
+    properties=list(parcels())
+    assert sorted(a['PARCELID'] for a in properties)==keys
+    print('PARCEL',json.dumps(properties))
     with ThreadPoolExecutor(4) as pool:
-        for t in [pool.submit(check,i) for i in [0,1,3,10]]:
-            if t.exception():print('REVIEW',t.exception())
+        for i,rows in pool.map(records,columns):
+            for k in keys:
+                data=[d for d in rows if k in d.values()]
+                print('RESULT',i,k,len(data),json.dumps(data if i not in (1,10) else data[:1]))
+                if i==1:
+                    print('CODES',k,json.dumps([[d['ViolationKey'],d['HealthAndSafety'],d['CodeViolation'],d['ViolationAbatedDate']] for d in data][:80]))
