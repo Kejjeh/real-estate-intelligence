@@ -5,17 +5,18 @@ const usd=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFr
 const link=(url,label)=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`;
 const profiles={
  '35/01104061':{
- rent:'Listing reports $975 upstairs and a vacant lower unit. Confirm the lease, collections and separately metered utilities. Test $975 only for the occupied unit.',
+ tests:[975],rent:'Listing reports $975 upstairs and a vacant lower unit. Confirm the lease, collections and separately metered utilities. Test $975 only for the occupied unit.',
  work:'Verify the reported roof, panels, furnaces and waterproofing against closed permits, paid invoices and transferable warranties. Check sewer condition and water exclusions.',
  url:'https://www.redfin.com/OH/Cleveland/2700-Hood-Ave-44109/home/66580269'},
  '28/0047N00328000000':{
- rent:'Sale listing reports $1,200 for one unspecified unit. Unit 1 was advertised for $1,250. They may overlap. Count at most one until the rent roll identifies both.',
+ tests:[1200],rent:'Sale listing reports $1,200 for one unspecified unit. Unit 1 was advertised for $1,250. They may overlap. Count at most one until the rent roll identifies both.',
  work:'Check foundation movement, drainage, service lines and the age of wiring and heating. Ask the carrier about water backup and replacement-cost eligibility.',
  url:'https://hotpads.com/spring-hill-city-view-pittsburgh-pa/rentals-near-me'},
  '41/3070375000':{
- rent:'Nearby two-bedroom asks include $845 at 2555 N 45th and $1,300 at 2657 N 55th. Two ads cannot establish achieved rent. Match condition, area and utility terms.',
+ tests:[845,1200],rent:'Nearby two-bedroom asks include $845 at 2555 N 45th and $1,200 at 2657 N 55th (reduced from $1,300 on Nov 27). Two ads cannot establish achieved rent. Match condition, area and utility terms.',
  work:'Confirm both units’ wiring, plumbing and roof age. Obtain separate pricing for lead-safe work, winter vacancy coverage and any open orders.',
- url:'https://www.zillow.com/uptown-milwaukee-wi/rentals/',
+ url:'https://www.trulia.com/building/2555-n-45th-st-duplex-2555-n-45th-st-milwaukee-wi-53210-2101042625',
+ second:'https://www.zillow.com/homedetails/2657-N-55th-St-Milwaukee-WI-53210/40459825_zpid/',
  history:4803.18}
 };
 function estimate(a,x,now){
@@ -77,7 +78,8 @@ function mount(root,a,x,inv,b,now,transfer){
  <p><b>Annual property tax · ${usd(b.tax)}</b> · Highest available scenario, rounded up. A sale does not guarantee reassessment at the asking price.</p>
  <p>Market budget ${usd(b.metro)} · Reported high ${b.history?usd(b.history):'unknown'} · Assessment ${a.record.assessed?usd(a.record.assessed):'unknown'}${b.test?' · Roll tax '+usd(b.rollCase)+' · Purchase test '+usd(b.test):''}</p>
  <p>${b.rule}</p>
- <p><b>Unit rent</b> · ${p?p.rent+' '+link(p.url,'Rent source')+' · Reviewed Dec 14, 2026. Recheck availability.':'No parcel rent evidence reviewed.'} The screen assumes lease-up after repairs.</p>
+ <p><b>Unit rent</b> · ${p?p.rent+' '+link(p.url,'Rent source')+(p.second?' and '+link(p.second,'price history'):'')+' · Reviewed Dec 14, 2026. Recheck availability.':'No parcel rent evidence reviewed.'} The screen assumes lease-up after repairs.</p>
+ ${p?'<p><b>One-unit sensitivity</b> · If unit 2 earns the indicated net rent, year-one cash per owner changes from '+usd(base.cash)+'/mo to '+p.tests.map(n=>usd(Diligence.run({...x,r2:n},inv).cash)+'/mo at '+usd(n)).join(' or ')+'. Assumes no further offsets. Confirm unit assignment, utility costs and concessions first.</p>':''}
  <p><b>${mode} insurance · ${usd(premium)}/yr</b> · Market allowance. Request a two-unit replacement-cost quote for this use, including loss of rents, renovation vacancy and applicable flood or wind coverage. Keep deductibles in cash reserves.</p>
  <p><b>Work · ${usd(x.other)} before contingency</b>${s>0?' · '+s.toLocaleString('en-US')+' recorded ft², implying $'+(x.other/s).toFixed(2)+'/ft².':' · Area unavailable.'} This is an allowance. ${p?.work||'Check major systems, hazards and open orders.'}</p>
  <p><b>Coverage and repair stress per owner</b> · With a 25% higher premium, 50% higher bids and two extra months offline, year-one cash becomes ${usd(stress.cash)}/mo and upfront cash rises by ${usd(stress.upfront-base.upfront)}. Includes the usual 15% contingency. This stress test is hypothetical.</p>
