@@ -7,7 +7,7 @@ window.FieldCases=[
   "2026-08",
   600,
   900,
-  null,
+  1906,
   "Two leases reported. Confirm collection and utilities.",
   "https://www.redfin.com/MI/Detroit/14817-Forrer-St-48227/home/98529984"
  ],
@@ -91,8 +91,8 @@ window.FieldCases=[
   "2026-01",
   1320,
   1750,
-  null,
-  "The larger unit’s $1,750 was a prior rent. Current occupancy needs confirmation.",
+  4000,
+  "The larger unit’s $1,750 was a prior rent. Current occupancy needs confirmation. Tax from listing details.",
   "https://www.redfin.com/PA/Pittsburgh/1901-Termon-Ave-15212/home/206575592"
  ],
  [
@@ -103,8 +103,8 @@ window.FieldCases=[
   "2025-07",
   1500,
   1800,
-  null,
-  "Both rents are approximate. Tenants cover gas and electricity.",
+  1180,
+  "Both rents are approximate. Tenants cover gas and electricity. Tax history is from 2026.",
   "https://www.redfin.com/PA/Pittsburgh/51-Boundary-St-15213/home/74571671"
  ],
  [
@@ -139,8 +139,8 @@ window.FieldCases=[
   "Ask",
   875,
   875,
-  null,
-  "Pittsburgh metro, outside city limits. Landlord pays cooking gas.",
+  1418,
+  "Pittsburgh metro, outside city limits. Landlord pays cooking gas. Tax history is from 2026.",
   "https://www.redfin.com/PA/Carnegie/517-Carothers-Ave-15106/home/74453009"
  ]
 ];

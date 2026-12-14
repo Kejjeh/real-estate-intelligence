@@ -49,6 +49,20 @@ async function check(browser,width,height){
  assert.ok(!page.url().includes('310000'));
  await page.click('[data-op="reset"]');
  await page.click('#theme');
+ await open('pricing');
+ assert.equal(await page.locator('#locTable tbody tr').count(),387);
+ await open('score');
+ await page.locator('#exportBook').waitFor();
+ await open('proof');
+ assert.equal(await page.locator('[data-case]').count(),12);
+ await open('ballot');
+ await page.locator('#lockVotes').waitFor();
+ await open('draft');
+ await page.click('#owner');
+ await page.locator('#lineup button').filter({hasText:'Memphis'}).first().click();
+ assert.ok(page.url().endsWith('/45/owner/54'));
+ await page.reload();
+ assert.equal(await page.locator('#city1').inputValue(),'54');
  await open('overview');
  if(!mobile){
   const pdf=await page.pdf({landscape:true,format:'Letter',preferCSSPageSize:true});
@@ -56,7 +70,7 @@ async function check(browser,width,height){
   console.log('Print produced',pdf.length,'bytes');
  }
  await page.locator('.showcase a.cta').click();
- await page.waitForURL(url=>url.hash==='#draft/14/rental');
+ await page.waitForURL(url=>url.hash==='#draft/14/rental/28');
  const advance=page.locator('#content #next');
  const titles=['The opening numbers.', 'The rent was optimistic.', 'The bills come in.', 'The roof needs work.', 'You have to sell in year 3.'];
  for(const title of titles){
@@ -135,4 +149,5 @@ async function check(browser,width,height){
  const browser=await chromium.launch();
  try{await check(browser,1440,960);await check(browser,390,844)}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
+
 

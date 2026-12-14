@@ -175,6 +175,7 @@ async function checkStudio(page, tab, width) {
       break;
     case 'proof':
       await page.click('[data-case="6"]');
+      await page.waitForURL(url=>url.hash.startsWith('#proof/28/'));
       await page.locator('#caseprice').waitFor();
       assert.equal(await page.locator('#caseprice').inputValue(),'205000');
       break;
@@ -356,7 +357,7 @@ async function social(browser,origin,axe=false){
    if(!await a.evaluate(()=>!!window.axe))await a.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
    const issues=await a.evaluate(async()=> (await window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>[v.id,v.impact,v.nodes.length,v.nodes[0].target]));
    console.log('Accessibility',tab,JSON.stringify(issues));
-   assert.ok(!issues.some(v=>v[1]==='critical'),tab+' critical accessibility issues')
+   assert.ok(!issues.some(v=>['critical','serious'].includes(v[1])),tab+' serious or critical accessibility issues')
   }
  }
  assert.deepEqual(errors,[]);

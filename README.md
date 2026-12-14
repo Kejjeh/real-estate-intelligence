@@ -4,6 +4,12 @@
 
 Compare buying with renting equivalent housing and investing the same cash. Choose a metro and financing mode, then move from a national comparison to a specific building. The public snapshot is dated **13 December 2026**. The observation periods vary by source.
 
+## New field tests and scorecards
+
+[Local prices](https://kejjeh.github.io/real-estate-intelligence/#pricing/14/rental) · [Real duplexes](https://kejjeh.github.io/real-estate-intelligence/#proof/28/owner) · [Vote independently](https://kejjeh.github.io/real-estate-intelligence/#ballot/14/rental) · [Prediction record](https://kejjeh.github.io/real-estate-intelligence/#score/14/owner)
+
+The [field guide](docs/fieldwork.md) covers the new 387-metro price screen, 12 listing checks, loan valuations, model tests and live forecast ledger. For reproducibility the earlier 53-market benchmark and common-price scenarios remain separate. Each source carries its observation period.
+
 ## Choose your comparison
 
 - [Compare four strategies in 53 metros](https://kejjeh.github.io/real-estate-intelligence/#compare/14/owner) using pooled two- to four-unit sale data, market rent proxies, a common alternative and a choice of sale years. [Inspect confidence grades](docs/evidence.md) and [local government guidance](docs/checks.md).
@@ -50,7 +56,7 @@ Pick a city each before revealing the results. Follow the signed rents, operatin
 
 The government data layer covers 387 metros, including 196 with at least 250,000 residents. It has 386 broad price indexes and 75 HVS vacancy estimates. The separate [ACS layer](docs/context.md) includes rental vacancy, two-bedroom rent, housing stock and remote-work indicators for all 387. The sale-based underwriting layer covers the original 53. Its price is a smoothed estimate for pooled two- to four-unit transactions, modeled as a duplex. Single-family, three- and four-unit analysis requires updated deal inputs. A separate Detroit pilot counts 17,752 two-unit parcel records citywide, including 17,079 in 96 displayed neighborhoods. The Milwaukee list contains eight dated city offers. Neither source establishes current availability, unit legality or condition.
 
-The site has no application server, analytics library, tracking pixel, account requirement or paid dependency. GitHub serves it like other Pages sites. Input values and selected files are processed in the browser. Watchlists and saved scenarios use this browser's local storage, which is shared by pages on the same origin. Share links only encode the view, metro ID and financing mode. CSV, Excel, exchange files, PDF and print output can contain private values that you enter. Keep these files private.
+The site has no application server, analytics library, tracking pixel, account requirement or paid dependency. GitHub serves it like other Pages sites. Input values and selected files are processed in the browser. Watchlists and saved scenarios use this browser's local storage, which is shared by pages on the same origin. Draft links include both markets and strategy. Shortlist links also include a random round ID and selected metro codes. Plain-text reply codes contain votes. CSV, Excel, exchange files, PDF and print output can contain private values that you enter. Keep these files private.
 
 ## Run locally
 
@@ -63,12 +69,13 @@ python -m http.server 8000 --directory site --bind 127.0.0.1
 Use Node 24 and Python 3.13 for checks. The release tests use standard libraries. Browser installation commands below target a supported Linux runner.
 
 ```sh
+python tests/score.py
 node tests/release.cjs
 node models/paths.cjs --check
 python tests/lab.py
 python models/intent.py --check
-npm install --no-save --no-package-lock playwright@1.56.1
-npx playwright install --with-deps chromium
+npm install --no-save --no-package-lock playwright@1.56.1 axe-core@4.10.3
+npx playwright install --with-deps chromium webkit
 node tests/browser.cjs
 ```
 
@@ -77,6 +84,7 @@ Read the [public refresh instructions](docs/warehouse.md), [model training instr
 ## Operations
 
 - The [Pages workflow](.github/workflows/pages.yml) runs financial, historical, data, simulation and browser tests. Only the site directory is eligible for deployment and only after those tests pass.
+- The [weekly forecast job](.github/workflows/forecast.yml) checks the latest FHFA index, records forecasts and eligible outcomes, and triggers Pages verification. A separate [lending job](.github/workflows/lending.yml) stages HMDA summaries.
 - The [review workflow](.github/workflows/refresh.yml) has weekly, monthly, quarterly, annual and manual triggers. Government data and retrained candidate summaries go to a review artifact. Raw vendor sources never enter the artifact. The private 53-market inputs require a separate review before release. Failed checks leave the current site in place.
 - To restore a prior release, revert the affected commit on main and run the checked Pages workflow. Review data dates after rollback. See [change history](CHANGELOG.md).
 

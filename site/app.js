@@ -283,13 +283,13 @@ function loadRoute(profile=false){
  if(t==='content'){history.replaceState(null,'',hash());root.focus();return}
  const requested=t==='compare'&&tier(raw)&&!current(raw)?'scenarios':t;
  const def=tabs.find(row=>row[0]===requested)||tabs[0];
- const id=def[0]==='areas'?14:wide(def[0])?(tier(raw)?.rank??state.id):(current(raw)?.id??studyId);
+ const id=def[0]==='proof'?(Number(raw)===28?28:14):def[0]==='areas'?14:wide(def[0])?(tier(raw)?.rank??state.id):(current(raw)?.id??studyId);
  if(current(id))studyId=id;
  const inv=mode?mode==='rental':state.inv;
  const tab=def[0],comparing=tab==='compare'||tab==='scenarios';state={tab,id,inv};
  if(tab==='draft')state.second=current(extra)?.id!==id&&current(extra)?.id || (id===28?14:28);
  if(tab==='ballot')state.invite=Ballot.parse(extra);
- $('share').title=tab==='draft'?'Copy both cities and strategy from round one':tab==='ballot'?'Copy view only. Use the invitation below to share a list.':'Copy market and view link';
+ $('share').title=tab==='draft'?'Copy both cities and strategy from round one':tab==='ballot'?(state.invite?'Copy invitation without votes':'Copy view only. Lock votes to share a list.'):'Copy market and view link';
  $('share').setAttribute('aria-label',$('share').title);
  if(location.hash!==hash())history.replaceState(null,'',hash());
  closeMenu();setMarkets(tab,id);
@@ -312,7 +312,7 @@ function loadRoute(profile=false){
  const views={pricing:Research.pricing,score:Research.score,proof:Research.proof,ballot:Ballot.render,overview,cities,compare:Compare.render,scenarios:AtlasStudy.compare,all:AtlasStudy.render,districts:DistrictView.render,analyst:window.Analyst?.render,draft:Draft.render,replay:window.Replay?.render,partners:window.Partners?.render,areas:window.Areas?.render,deals:inventory,building:Building.render,report:Briefing.render,validation:window.Validation?.render,map:MapView.render,landlord:Finance.render,buy:Finance.render,property:Property.render,backtest:Backtest.render,risk:window.Risk?.render,lab:Lab.render,clusters:Lab.render,data:library,methods:methodology};
  if(tab==='lab'||tab==='validation'){
  const tools=document.createElement('div');tools.className='row bridge';tools.innerHTML=jump('lab','Model Lab',tab==='lab'?'primary':'btn')+jump('validation','External validation',tab==='validation'?'primary':'btn')+jump('score','Prediction record','btn')+'<small>Compare results in unseen markets.</small>';root.prepend(tools)}
- if(tab==='areas'||tab==='compare'||wide(tab)){const tools=document.createElement('div');tools.className='row bridge';tools.innerHTML=(current(id)?jump('compare','53 sale studies',tab==='compare'?'primary':'btn'):'')+jump('pricing','Local prices',tab==='pricing'?'primary':'btn')+jump('scenarios','387 scenarios',tab==='scenarios'?'primary':'btn')+jump('map','Metro map',tab==='map'?'primary':'btn')+jump('all','387 price ceilings',tab==='all'?'primary':'btn')+jump('districts','Counties & tracts',tab==='districts'?'primary':'btn')+((id===14||tab==='areas')?jump('areas','Detroit parcels',tab==='areas'?'primary':'btn'):'');root.prepend(tools)}
+ if(tab==='areas'||tab==='compare'||(wide(tab)&&!['ballot','score'].includes(tab))){const tools=document.createElement('div');tools.className='row bridge';tools.innerHTML=(current(id)?jump('compare','53 sale studies',tab==='compare'?'primary':'btn'):'')+jump('pricing','Local prices',tab==='pricing'?'primary':'btn')+jump('scenarios','387 scenarios',tab==='scenarios'?'primary':'btn')+jump('map','Metro map',tab==='map'?'primary':'btn')+jump('all','387 price ceilings',tab==='all'?'primary':'btn')+jump('districts','Counties & tracts',tab==='districts'?'primary':'btn')+((id===14||tab==='areas')?jump('areas','Detroit parcels',tab==='areas'?'primary':'btn'):'');root.prepend(tools)}
  views[tab](target,ctx);
  if(!current(id)&&!['score','pricing','ballot'].includes(tab)){
  const tip=document.createElement('div');tip.className='notice localScope';tip.textContent=ctx.city.n+' has a national price screen and Census coverage. Opening a view limited to the 53 investment studies returns to '+current(studyId).n+'.';root.insertBefore(tip,target)
@@ -322,12 +322,12 @@ function loadRoute(profile=false){
 }
 $('nav').innerHTML=tabs.map(([id,title,d,g])=>`${g?`<small>${g}</small>`:''}<a data-tab="${id}" href="#${id}">${icon(d)}${title}</a>`).join('');
 function setMarkets(tab,id){
- const full=wide(tab);
+ const full=wide(tab),listKey=tab==='proof'?'pilot':String(full);
  const selector=$('city'),title=full?'Metro area':'Study market';
  selector.previousElementSibling.textContent=title;selector.setAttribute('aria-label',title);
- if(selector.dataset.list!==String(full)){
- selector.innerHTML=full?Coverage.metros.slice().sort((a,b)=>a.n.localeCompare(b.n)).map(m=>`<option value="${m.rank}">${m.n}</option>`).join(''):Markets.map(c=>`<option value="${c.id}">${c.n}</option>`).join('');
- selector.dataset.list=String(full)
+ if(selector.dataset.list!==listKey){
+ selector.innerHTML=tab==='proof'?'<option value="14">Detroit, MI</option><option value="28">Pittsburgh, PA</option>':full?Coverage.metros.slice().sort((a,b)=>a.n.localeCompare(b.n)).map(m=>`<option value="${m.rank}">${m.n}</option>`).join(''):Markets.map(c=>`<option value="${c.id}">${c.n}</option>`).join('');
+ selector.dataset.list=listKey
  }
  selector.value=id;
 }

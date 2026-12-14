@@ -23,6 +23,16 @@ for(const m of Coverage.metros){
 assert.equal(Object.keys(Benchmarks).length,387);
 assert.equal(Object.keys(Calls.rows).length,53);
 assert.equal(FieldCases.length,12);
+assert.equal(FieldCases.filter(r=>r[7]).length,11);
+for(const [k,rec] of Object.entries(Calls.results)){
+ const [id,inv]=k.split('/');
+ assert.ok(Calls.rows[id]&&['0','1'].includes(inv)&&Number.isFinite(rec.gap)&&rec.asOf>=Calls.due&&rec.asOf<=new Date().toISOString().slice(0,10)&&rec.source?.startsWith('https://'))
+}
+for(const [inv,n] of [[false,5],[true,2]]){
+ const closed=FieldCases.map(c=>Research.testCase(c,inv)).filter(r=>r.sold);
+ assert.equal(closed.length,7);
+ assert.equal(closed.filter(r=>r.bad>0).length,n);
+}
 for(const c of FieldCases){
  assert.ok(new URL(c.at(-1)).hostname==='www.redfin.com');
  for(const inv of [false,true]){

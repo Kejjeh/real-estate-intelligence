@@ -14,6 +14,10 @@ The December 13, 2026 benchmark contains 53 metros and uses a different data vin
 - [Eight Census ACS tables](docs/context.md) provide the 11 housing and remote-work indicators, along with selected 90% margins. All 387 metropolitan codes match. The [county and tract guide](docs/districts.md) specifies boundaries, denominators, excluded observations and suppression. The wider [financial screen](docs/atlasstudy.md) uses these separate inputs without replacing the frozen sale-based history.
 - [Government guidance for 53 markets](docs/checks.md) identifies city, county or state sources and property-level verification questions. A metropolitan area can contain multiple legal jurisdictions. These links replace the original general landlord prompts in the active interface.
 
+## Local price and forecast extension
+
+See the [field guide](docs/fieldwork.md) for sources and assumptions. The [HMDA public API](https://ffiec.cfpb.gov/documentation/api/data-browser/) provides 2025 origination values. [Redfin](https://www.redfin.com/news/data-center/) provides input to pooled two-to-four-unit estimates. [Data Provided by Zillow Group.](https://www.zillow.com/research/data/) The [property register](site/data/properties.js) gives the listing links. Weekly [FHFA](https://www.fhfa.gov/data/hpi/datasets) checks update the independent growth record while the comparison studies retain their original vintages.
+
 ## National data
 
 Start with the [warehouse guide](docs/warehouse.md) for Census geography, public refreshes, gaps and optional private inputs. The [benchmark audit](docs/audit.md) covers reconciliation, sample sizes, checks and limitations. Public sources may be revised. Preserve vintage metadata before updating.
