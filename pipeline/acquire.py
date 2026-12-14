@@ -24,7 +24,7 @@ def num(x):
 def date(x):
     if not x:return ''
     if isinstance(x,(int,float)) and x>10000000000:return dt.datetime.fromtimestamp(x/1000,dt.timezone.utc).date().isoformat()
-    for f in ('%Y-%m-%d','%m-%d-%Y','%m/%d/%Y','%Y%m%d','%m/%d/%y'):
+    for f in ('%Y-%m-%d','%m-%d-%Y','%m/%d/%Y','%Y%m%d','%m%d%Y','%m/%d/%y'):
         try:return dt.datetime.strptime(str(x).split(' ')[0].split('T')[0],f).date().isoformat()
         except ValueError:pass
     return ''
@@ -63,7 +63,7 @@ def med(nums):
 def record(area,u,year=0,size=0,value=0,when='',price=0,xy=None):
     y=num(year);s=num(size)
     return [field(area) or 'Unassigned',num(u),y if 1700<=y<=int(TODAY[:4]) else 0,s if 300<=s<=30000 else 0,num(value),[(date(when),num(price))] if when else [],xy]
-def summary(records,scope,quality,sources,coords=False):
+def summary(records,scope,quality,sources,coords=False,sales=None):
     groups=collections.defaultdict(list)
     for r in records:
         if r[1] in [2,3,4]:groups[r[0]].append(r)
@@ -72,6 +72,7 @@ def summary(records,scope,quality,sources,coords=False):
         counts=[sum(r[1]==n for r in group) for n in [2,3,4]]
         two=[r for r in group if r[1]==2]
         hits=[]
+        if sales is not None:two=two+[record(label,2,when=d,price=p) for d,p in sales[label]]
         for r in two:
             for d,p in sorted(set(r[5])):
                 if START<=d<=TODAY and 10000<=p<=2000000:
@@ -80,7 +81,7 @@ def summary(records,scope,quality,sources,coords=False):
                         x,y=r[6][:2]
                         if -126<x<-65 and 25<y<50:samples.append([label,d,p,r[2],r[3],round(y,4),round(x,4)])
         years=[med([p for r in two for d,p in set(r[5]) if d[:4]==str(year) and d<=TODAY and 10000<=p<=2000000]) if sum(d[:4]==str(year) and d<=TODAY and 10000<=p<=2000000 for r in two for d,p in set(r[5]))>=5 else None for year in (2023,2025)]
-        areas.append([label,*counts,*[med([r[j] for r in two]) if len(two)>=5 else None for j in [2,3,4]],len(hits),med(hits) if len(hits)>=5 else None,*years])
+        areas.append([label,*counts,*[med([r[j] for r in group if r[1]==2]) if counts[0]>=5 else None for j in [2,3,4]],len(hits),med(hits) if len(hits)>=5 else None,*years])
     assert sum(a[1] for a in areas)>50
     print('RESULT',scope,len(areas),[sum(a[i] for a in areas) for i in [1,2,3,7]],trends,len(samples),flush=True)
     return dict(scope=scope,asof=TODAY,quality=quality,sources=sources,areas=areas,samples=samples)
@@ -111,11 +112,15 @@ def pittsburgh():
             key=(d.get('parid') or d.get('parcelid') or d.get('pin') or '').strip()
             if key in stock:
                 try:
-                    xy=[float(d.get('longitude') or d.get('lon') or d.get('x')),float(d.get('latitude') or d.get('lat') or d.get('y'))]
+                    xy=[float(d.get('longitude') or d.get('long') or d.get('lon') or d.get('x')),float(d.get('latitude') or d.get('lat') or d.get('y'))]
                     if -81<xy[0]<-79 and 39<xy[1]<41:stock[key][6]=xy
                 except (ValueError,TypeError):pass
     print('PIT locations',sum(bool(r[6]) for r in stock.values()))
-    return summary(stock.values(),'Allegheny County · ZIP','County VALID SALE only. Current family use and size are joined to transfers by parcel. County assessed value.',['https://data.wprdc.org/dataset/'+s for s in ['property-assessments','real-estate-sales',centroid]],True)
+    data=summary(stock.values(),'Allegheny County · ZIP','County VALID SALE only. Current family use and size are joined to transfers by parcel. County assessed value.',['https://data.wprdc.org/dataset/'+s for s in ['property-assessments','real-estate-sales',centroid]],True)
+
+    data['points']=[[round(r[6][1]*10000),round(r[6][0]*10000),r[1],r[2],r[3],r[4]] for r in stock.values() if r[6]]
+    assert len(data['points'])>15000
+    return data
 
 def milwaukee():
     stock={}
@@ -141,15 +146,16 @@ def louis():
         if num(a['NUMUNITS']) in (2,3,4) and a['LANDUSE1'].startswith('11'):
             stock[a['HANDLE']]=record('District '+a['NBRHD'],a['NUMUNITS'],a['BDG1YEAR'],a['BDG1AREA'],a['ASMTTOTAL'])
     z=zipfile.ZipFile(io.BytesIO(get(U['ss']).content))
+    sold=collections.defaultdict(list)
     for k in z.namelist():
         if not re.search('20[2-9][0-9].csv$',k) or k[-8:-4]<'2023':continue
         for a in rows(z.read(k)):
-            r=stock.get(a['ParcelNumber'])
+            r=a['Occupancy']=='Two Family Unit'
             if not r or a['SalesTransactionType'].strip() not in ('','As-Is Open Market','Bldg. Rehabbed prior to sale'):continue
             try:d=dt.datetime.strptime(a['SalesDate'][:15],'%a %b %d %Y').date().isoformat()
             except ValueError:d=date(a['SalesDate'])
-            r[5].append((d,num(a['SalesPrice'])))
-    return summary(stock.values(),'St. Louis city · neighborhood ID','Residential land use 11xx, '+filename[-8:-4]+' units and assessed values. Transfer screen includes unflagged sales, as-is open market and prior rehab. Confirm terms.',['https://www.stlouis-mo.gov/data/datasets/distribution.cfm?id=189','https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=31'])
+            sold['District '+a['CDANeighborhood']].append((d,num(a['SalesPrice'])))
+    return summary(stock.values(),'St. Louis city · neighborhood ID','Residential land use 11xx, '+filename[-8:-4]+' units and assessed values. Independent two-family transfers by CDA district include unflagged sales, as-is open market and prior rehab. Confirm terms.',['https://www.stlouis-mo.gov/data/datasets/distribution.cfm?id=189','https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=31'],sales=sold)
 def buffalo():
     def data(k,cols):
         for off in range(0,250000,40000):
@@ -197,7 +203,12 @@ def inventory():
     assert 0<len(leads)<2000 and len(set(d[0] for d in leads))==len(leads)
     print('LRA',len(leads),leads[:2])
     return dict(source=U['lra'],asof=TODAY,leads=leads)
-jobs={'28':pittsburgh,'41':milwaukee,'51':buffalo,'23':louis,'feed':inventory}
+def memphis():
+    from memphis import tracts
+    values=tracts()
+    assert len(values)>80
+    return dict(asof=TODAY,tracts=values)
+jobs={'45':memphis,'28':pittsburgh,'41':milwaukee,'51':buffalo,'23':louis,'feed':inventory}
 for i,k in [('14','det'),('22','bal'),('54','roc'),('35','cle'),('33','ind')]:jobs[i]=lambda k=k:city(k)
 def build(k):
     try:return k,jobs[k]()
@@ -215,7 +226,23 @@ if __name__=='__main__':
     subset=[k for k in sys.argv[1:] if k in jobs] or list(jobs)
     with ThreadPoolExecutor(5) as pool:
         for k,d in pool.map(build,subset):
-            if d:data[k]=d
+            if not d:
+                if k not in data or subset==['feed']:raise RuntimeError('Missing source '+k)
+                print('::warning::Retaining prior snapshot for '+k)
+                continue
+            if k=='feed':
+                prev=data.get(k,{})
+                history=prev.get('history',[])
+                if prev and prev['leads']!=d['leads']:
+                    history.append([prev['asof'],prev['leads']])
+                d['history']=history[-365:]
+                d['first']=prev.get('first',TODAY)
+            elif k!='45':
+                assert all(len(a)==11 and a[1]>=0 for a in d['areas'])
+                if k!='33':assert sum(a[7] for a in d['areas'])>20
+                if k in data:
+                    assert sum(a[1] for a in d['areas'])>=sum(a[1] for a in data[k]['areas'])*.75
+            data[k]=d
     print('BATCH',list(data))
     save(data)
 
