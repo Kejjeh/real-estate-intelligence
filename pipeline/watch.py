@@ -35,7 +35,7 @@ def validate(batch,today):
         check(type(a['ask'])==int and 1000<=a['ask']<=100000000)
         check(a['tax'] is None or type(a['tax'])==int and 0<a['tax']<=1000000)
         check(valid_day(a['event'])<=stamp and a['event']>='2000-01-01')
-        check(a['status'] in ('listed','pending','off','sold','conflict'))
+        check(a['status'] in ('listed','contingent','pending','off','sold','conflict'))
         check(a['occupancy'] in ('unknown','occupied','one vacant','vacant','conflict'))
         b=a['beds']
         check(b is None or type(b)==list and len(b)==2 and all(type(n)==int and 1<=n<=4 for n in b))
@@ -95,7 +95,7 @@ def rochester(keys):
 def refresh(i,keys):
     import duplex as d
     sources={28:d.pit,41:lambda keys:d.mke(keys,False),35:d.cle,51:d.buf,54:rochester}
-    keep=set('key address zip kind units transfer amount beds netTax reviewCases notices lead condemnations registry inspections unitField violations health caseDates certificate milestone expires certUnits'.split())
+    keep=set('key address zip kind units assessed sqft transfer amount beds netTax reviewCases notices lead condemnations registry inspections unitField violations health caseDates certificate milestone expires certUnits'.split())
     result={}
     for start in range(0,len(keys),12):
         for a in sources[i](keys[start:start+12]):
@@ -115,7 +115,7 @@ def build(today):
     with ThreadPoolExecutor(5) as pool:
         tasks={}
         for i in FORMATS:
-            keys=[v['parcel'] for v in out['rows'] if v['market']==i and (date.fromisoformat(today)-date.fromisoformat(v['seen'])).days<=30 and v['status'] not in ('off','sold')][:75]
+            keys=[v['parcel'] for v in out['rows'] if v['market']==i and (date.fromisoformat(today)-date.fromisoformat(v['seen'])).days<=30][:75]
             if keys:tasks[i]=pool.submit(refresh,i,keys)
         for i,f in tasks.items():
             try:found=f.result()
