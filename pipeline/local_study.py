@@ -63,7 +63,7 @@ def create():
     assert len(alltracts)==25
     print('RENT COVERAGE',len(ziprows),sum(map(len,alltracts.values())),{k:ziprows.get(k) for k in ['15210','14609','53210','44102','14216']})
     other=extra.result()
-    if hasattr(more,'probe'):more.probe()
+    assert {'10580','45060','46540','37980'}<=other.keys()
     print('ROLLS',list(other))
     out={'Mobility':dict(year=2024,rows=mobility),'LocalStudy':dict(year=2024,hashes=HASHES,more=other,zips=ziprows,tracts=alltracts)}
     txt=''.join('window.'+name+'='+json.dumps(data,ensure_ascii=True,separators=(',',':')).replace('<','\\u003c')+';\n' for name,data in out.items())

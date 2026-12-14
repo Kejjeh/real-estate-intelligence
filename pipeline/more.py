@@ -81,18 +81,19 @@ def ohio():
     lookup=counties('Ohio',OHIDS)
     stat=json.dumps([{'statisticType':'count','onStatisticField':'OBJECTID','outStatisticFieldName':'parcels'}])
     q=OH+'/query'
-    check=request(q,f='json',where='1=1',outFields='County,StateLUC,CurrentTo',returnGeometry='false',resultRecordCount=12)
-    print('OH sample',str([r['attributes'] for r in check.get('features',[])])[:500])
     # Separate core counties, count land-use features without sending site or mailing information.
     def load(name):
         try:
             choices=','.join("'"+s+"'" for s in [name,name.title(),name.lower(),name.title()+' County',name+' COUNTY'])
-            where=f"County in ({choices}) and StateLUC in ('520','530')"
+            where=f"County in ({choices}) and (StateLUC like '520:%' or StateLUC like '530:%')"
             d=request(q,f='json',where=where,groupByFieldsForStatistics='StateLUC',outStatistics=stat,returnGeometry='false')
             if d.get('exceededTransferLimit'):raise ValueError('Incomplete aggregation')
             values=[{k.lower():v for k,v in row['attributes'].items()} for row in d['features']]
             print('OH counts',name,values[:4],flush=True)
-            by={str(v['stateluc']):int(v['parcels']) for v in values}
+            by=defaultdict(int)
+            for v in values:
+                code=v['stateluc'].split(':')[0]
+                if code in ['520','530'] and 'custom' not in v['stateluc'].lower():by[code]+=int(v['parcels'])
             if by.get('520',0)<100:return {}
             return {lookup[name]:dict(scope=name.title()+' County, Ohio · core county only',source=OH,year=None,areas=[[name.title()+' County',by['520'],by.get('530'),None]])}
         except Exception as e:
@@ -123,31 +124,68 @@ def phila():
     areas=[['ZIP '+z,*v] for z,v in sorted(by.items()) if v[0]]
     return {'37980':dict(scope='Philadelphia · explicit residential labels, OPA market value',year=None,source='https://opendataphilly.org/datasets/philadelphia-properties-and-assessment-history/',areas=areas)}
 
-def probe():
-    import openpyxl,io
-    def check(url):
-        try:
-            if url.endswith('.xlsx'):
-                v=requests.get(url,timeout=60)
-                v.raise_for_status()
-                b=openpyxl.load_workbook(io.BytesIO(v.content),read_only=True,data_only=True)
-                print('RVA fields',str(next(b.active.values))[:2000])
-            else:
-                x=request(url,f='json')
-                print('OH metadata',url,[a['name'] for a in x.get('fields',[])][:100])
-        except Exception as err:print('OH unavailable',url,str(err)[:140])
-    with ThreadPoolExecutor(5) as p:
-        list(p.map(check,[
-            'https://www.rva.gov/sites/default/files/2026-09/Assessor_Public_Data_Set_2026-09-23.xlsx',
-            'https://gis.lehighcounty.org/arcgis/rest/services/ParcelSDE/FeatureServer/0',
-            'https://gis.lackawannacounty.org/arcgis/rest/services/GISViewer/Parcels/FeatureServer/0',
-            'https://gis.lackawannacounty.org/arcgis/rest/services/Tyler/LandRecords_Tyler/MapServer/0',
-            'https://jcgis.jacksongov.org/arcgis/rest/services/Cadastral/LotsAndDimensions/MapServer/8',
-            'https://jccgis.jccal.org/server/rest/services/BOE/JCParcelsWMS/MapServer/0']))
+def jackson():
+    url='https://jcgis.jacksongov.org/arcgis/rest/services/ParcelViewer/ParcelsAscendRelate/FeatureServer/2'
+    where='num_families in (2,3) and Assessed_Val_Res>0 and Assessed_Val_Comm=0'
+    config=dict(f='json',where=where,returnGeometry='false')
+    n=request(url+'/query',**config,returnCountOnly='true')['count']
+    if not 100<=n<150000:raise ValueError('Unexpected Jackson County record total '+str(n))
+    entries=defaultdict(lambda:[0,0,[]])
+    seen=set()
+    years=set()
+    while len(seen)<n:
+        d=request(url+'/query',**config,outFields='OBJECTID,num_families,situs_zip,Assessed_Value_Total,tax_year',
+                  orderByFields='OBJECTID',resultRecordCount=1000,resultOffset=len(seen))
+        if not d.get('features'):raise ValueError('Missing Jackson County page')
+        for row in d['features']:
+            r={k.lower():v for k,v in row['attributes'].items()}
+            oid=r['objectid']
+            if oid in seen:raise ValueError('Duplicate Jackson County page')
+            seen.add(oid)
+            z=str(r.get('situs_zip') or '').strip()[:5]
+            if not re.fullmatch(r'64[0-9]{3}',z):continue
+            v=entries[z]
+            if r.get('tax_year'):years.add(value(r['tax_year']))
+            v[r['num_families']-2]+=1
+            if r['num_families']==2 and (a:=value(r.get('assessed_value_total'))):v[2].append(a)
+    if n!=len(seen):raise ValueError('Jackson County total changed')
+    return {'28140':dict(scope='Jackson County, MO · residential family count by ZIP',year=next(iter(years)) if len(years)==1 else None,source=url,areas=[['ZIP '+k,x,y,median(v,x)] for k,(x,y,v) in sorted(entries.items()) if x])}
+
+
+def richmond():
+    import openpyxl,io,collections
+    source='https://www.rva.gov/sites/default/files/2026-09/Assessor_Public_Data_Set_2026-09-23.xlsx'
+    response=requests.get(source,timeout=75)
+    response.raise_for_status()
+    wb=openpyxl.load_workbook(io.BytesIO(response.content),read_only=True,data_only=True)
+    rows=iter(wb.active.values)
+    h=next(rows)
+    cols=['PRIMARY_USE','PROP_TYPE','PROP_TYPE_2','STYLE','PARCEL_LOCATION_ZIP','ASSSESS_TOTAL_VALUE_1']
+    indices=[h.index(k) for k in cols]
+    by=defaultdict(lambda:[0,0,[]])
+    counts=[collections.Counter() for _ in range(4)]
+    for row in rows:
+        selected=[row[i] for i in indices]
+        labels=[safe_name(v).upper() for v in selected[:4]]
+        for j,d in enumerate(labels):counts[j][d]+=1
+        z=str(selected[4] or '')[:5]
+        if not re.fullmatch('232[0-9]{2}',z):continue
+        typ=set()
+        for d in labels:
+            if re.search(r'\b(DUPLEX|(?:2|TWO)[ -]?(?:FAM(?:ILY)?|UNITS?))\b',d):typ.add(2)
+            if re.search(r'\b(TRIPLEX|(?:3|THREE)[ -]?(?:FAM(?:ILY)?|UNITS?))\b',d):typ.add(3)
+        if len(typ)!=1 or re.search('COMM|MIX|CONDO|VACANT|STORE|OFFICE|[0-9]-[0-9]',' '.join(labels)):continue
+        u=typ.pop()
+        by[z][u-2]+=1
+        if u==2 and (v:=value(selected[5])):by[z][2].append(v)
+    wb.close()
+    for name,c in zip(cols,counts):print('RVA',name,c.most_common(14))
+    return {'40060':dict(scope='Richmond city · explicit use or style labels',year=2026,source='https://www.rva.gov/assessor-real-estate/data-request',areas=[['ZIP '+k,x,y,median(v,x)] for k,(x,y,v) in sorted(by.items()) if x])}
+
 def build():
     result={}
     with ThreadPoolExecutor(3) as executor:
-        jobs=[(f.__name__,executor.submit(f)) for f in (ny,ohio,phila)]
+        jobs=[(f.__name__,executor.submit(f)) for f in (ny,ohio,phila,jackson,richmond)]
         for label,job in jobs:
             try:
                 for k,data in job.result().items():
@@ -160,5 +198,4 @@ def build():
     return result
 
 if __name__=='__main__':
-    probe()
     build()
