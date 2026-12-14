@@ -1,10 +1,19 @@
 """Reconcile the five advertised duplexes in the Dec 14 ZIP snapshot. No owner or occupant fields."""
-import requests, json, datetime, re
+import requests, json, datetime, re, time, sys
+from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 root = 'https://maps.cityofrochester.gov/server/rest/services/Open_Data/Tax_Parcels_Open_Data/FeatureServer/0'
 blocks = 'https://maps.cityofrochester.gov/arcgis/rest/services/NBD/Building_Blocks_Code_Enforcement/FeatureServer/'
 target = {16:'CARTHAGE',82:'AVENUE C',544:'REMINGTON',597:'AVENUE D',88:'FAIRBANKS'}
 def query(url,where,fields,geo=False):
+    for attempt in range(3):
+        try:
+            return list(fetch(url,where,fields,geo))
+        except requests.RequestException:
+            if attempt==2: raise
+            time.sleep(2**attempt)
+
+def fetch(url,where,fields,geo):
     r=requests.get(url+'/query',params=dict(f='json',where=where,outFields=fields,returnGeometry=str(geo).lower(),geometryPrecision=6,outSR=4326),timeout=55)
     r.raise_for_status()
     d=r.json()
@@ -41,14 +50,49 @@ def records(i):
     where=field+clause+(' OR BISSBL'+clause if i==3 else '')
     rows=list(query(blocks+str(i),where,columns[i]))
     return i,rows
-if __name__=='__main__':
+
+def snapshot():
     properties=list(parcels())
     assert sorted(a['PARCELID'] for a in properties)==keys
-    print('PARCEL',json.dumps(properties))
     with ThreadPoolExecutor(4) as pool:
-        for i,rows in pool.map(records,columns):
-            for k in keys:
-                data=[d for d in rows if k in d.values()]
-                print('RESULT',i,k,len(data),json.dumps(data if i not in (1,10) else data[:1]))
-                if i==1:
-                    print('CODES',k,json.dumps([[d['ViolationKey'],d['HealthAndSafety'],d['CodeViolation'],d['ViolationAbatedDate']] for d in data][:80]))
+        data=dict(pool.map(records,columns))
+    result=[]
+    for a in sorted(properties,key=lambda a:a['PARCELID']):
+        k=a['PARCELID']
+        assert a['CLASSCD']=='220' and a['NORESUNITS']==2 and a['ZIP5']=='14621'
+        assert a['CURRENT_TOTAL_VALUE']>0 and a['CURRENT_TAXABLE_VALUE']>0
+        def select(i):
+            return [r for r in data[i] if r[columns[i].split(',')[0]]==k]
+        [cert]=select(3)
+        [bill]=select(8)
+        assert cert['BISSBL']==k and cert['RESUNITS']==2 and bill['CurrentTax']>0
+        cases=select(0)
+        active={c['CaseNumber']:int(c['TotalOpenViolations']) for c in cases if c['Status'].strip().lower().startswith('open')}
+        assert len(set(c['CaseNumber'] for c in cases))==len(cases)
+        assert all(c['CaseNumber'] in active or int(c['TotalOpenViolations'])==0 for c in cases)
+        cited=[v for v in select(1) if v['CaseNumber'] in active and not v['ViolationAbatedDate']]
+        assert len({v['ViolationKey'] for v in cited})==len(cited)
+        assert all(sum(v['CaseNumber']==c for v in cited)==n for c,n in active.items())
+        assert all(v['ViolationKey'] and str(v['ViolationStatus'] or '').strip().lower()!='abated' for v in cited)
+        permits=select(10)
+        dates=[p['IssuedDate'] for p in permits if p['IssuedDate']]
+        result.append(dict(address=a['SITEADDRESS'],key=a['PRINTKEY'],center=a['center'],
+            assessed=a['CURRENT_TOTAL_VALUE'],taxable=a['CURRENT_TAXABLE_VALUE'],front=a['LOT_FRONTAGE'],
+            transfer=a['SALE_DATE'],amount=a['SALE_PRICE'],multi=a['MultiSale'],valid=a['VALID'],
+            certificate=cert['Status'],milestone=cert['Milestone'],expires=cert['ExpirationDate'],
+            certDate=cert['ImportDate'].strip(),caseDates=sorted(set(c['ExtractDate'] for c in cases)),
+            openCases=sorted(active),violations=sum(active.values()),health=sum(v['HealthAndSafety']=='Yes' for v in cited),
+            categories=sorted(set(v['ViolationCategory'] for v in cited if v['ViolationCategory'])),
+            city=bill['CurrentTax'],base=bill['TrueTax'],billDate=bill['RunDate'],
+            permitRows=len(permits),lastIssued=max(dates,default=None)))
+    return result
+
+if __name__=='__main__':
+    rows=snapshot()
+    for r in rows: print('STUDY',json.dumps(r,separators=(',',':')))
+    path=Path(__file__).resolve().parents[1]/'site/data/rochester.js'
+    js='window.RochesterRecords='+json.dumps(rows,separators=(',',':')).replace('<','\\u003c')+';'
+    if '--write' in sys.argv:
+        path.write_text(js+'\n',encoding='utf8')
+    elif path.exists() and path.read_text(encoding='utf8').strip()!=js:
+        print('::warning::Source snapshot changed. Review before replacing the dated study.')
