@@ -35,7 +35,7 @@
       "parcel": "0023B00202000000",
       "ask": 265000,
       "event": "2026-09-29",
-      "status": "conflict",
+      "status": "contingent",
       "beds": [
         2,
         2
@@ -66,8 +66,8 @@
       "zip": "53210",
       "parcel": "3070408000",
       "ask": 199000,
-      "event": "2026-11-07",
-      "status": "listed",
+      "event": "2026-11-17",
+      "status": "off",
       "beds": [
         2,
         2
@@ -137,7 +137,7 @@
       "parcel": "0996800002008000",
       "ask": 210000,
       "event": "2026-11-25",
-      "status": "conflict",
+      "status": "pending",
       "beds": null,
       "occupancy": "unknown",
       "tax": 812,
@@ -149,8 +149,8 @@
       "zip": "14609",
       "parcel": "10636000030160000000",
       "ask": 75000,
-      "event": "2026-11-14",
-      "status": "listed",
+      "event": "2026-12-03",
+      "status": "pending",
       "beds": [
         2,
         2

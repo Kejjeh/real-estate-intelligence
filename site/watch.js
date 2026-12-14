@@ -75,6 +75,7 @@ function render(root,ctx){
  const recent=rows.filter(v=>age(now,v.a.seen)>=0&&age(now,v.a.seen)<=7);
  const cuts=recent.filter(v=>v.delta?.delta<0&&v.a.status==='listed');
  const held=recent.filter(v=>v.h.length);
+ const listed=recent.filter(v=>v.a.status==='listed');
  const fresh=recent.filter(v=>v.a.first===data.date);
  const stat=(label,n,sub)=>`<div class="kpi"><small>${label}</small><strong>${n}</strong><small>${sub}</small></div>`;
  const missed=Object.keys(names).filter(i=>data.coverage[i]!==data.date);
@@ -86,7 +87,7 @@ function render(root,ctx){
  ${issues.length?'<div class="notice">'+issues.map(esc).join('<br>')+'</div>':''}
  <div class="grid3">${stat('First seen',fresh.length,'In the latest scan')+stat('Lower asks',cuts.length,'Includes listing history')+stat('Held for evidence',held.length,'Of '+recent.length+' seen in 7 days')}</div>
  <div class="dg-fields"><label>Market<select id="watch-city"><option value="all">All five</option>${Object.entries(names).map(([id,n])=>'<option value="'+id+'">'+n+'</option>').join('')}</select></label>
- <label>Show<select id="watch-filter"><option value="current">Seen within 7 days</option><option value="cuts">Lower asks</option><option value="fresh">First seen this scan</option><option value="modeled">Financial screens</option><option value="held">Evidence holds</option><option value="all">All observations</option></select></label></div>
+ <label>Show<select id="watch-filter"><option value="current">Seen within 7 days</option><option value="listed">Advertised for sale</option><option value="cuts">Lower asks</option><option value="fresh">First seen this scan</option><option value="modeled">Financial screens</option><option value="held">Evidence holds</option><option value="all">All observations</option></select></label></div>
  <div id="watch-list" class="stack"></div>
  <div id="watch-detail" class="stack" tabindex="-1" style="scroll-margin-top:110px"></div>
  <details><summary>Market coverage and screening assumptions</summary>
@@ -111,10 +112,10 @@ function render(root,ctx){
   if(x)q('review').onclick=()=>ctx.review({field:x,area:a.address,source:'Listing watch · '+a.seen+' · '+a.parcel+' · verify occupancy and all inputs'},a.market)
  }
  function show(){
-  const group={current:recent,all:rows,held,cuts,fresh,modeled:recent.filter(v=>v.x)}[q('filter').value];
+  const group={current:recent,all:rows,held,listed,cuts,fresh,modeled:recent.filter(v=>v.x)}[q('filter').value];
   const visible=group.filter(v=>q('city').value==='all'||v.a.market===+q('city').value);
   q('detail').replaceChildren();
-  q('list').innerHTML=visible.length?`<small>${visible.length} properties · Select an address for checks and source links. Cash and ten-year gaps are per owner.</small><div class="table-wrap" tabindex="0" role="region" aria-label="Listing results"><table><thead><tr><th>Address</th><th>Ask</th><th>Change</th><th>Check</th><th>Cash / mo</th><th>10-year gap</th></tr></thead><tbody>${visible.map(({a,h,plan,delta},i)=>`<tr><td><button class="flat" data-watch="${i}">${esc(a.address)}</button><br><small>${names[a.market]} · ${a.seen}</small></td><td>${money(a.ask)}</td><td>${delta?money(delta.delta)+'<br><small>'+delta.label+'</small>':'—'}</td><td>${h.length?'Held · '+h.length:'Estimate'}</td><td>${money(plan?.cash)}</td><td>${money(plan?.gap)}</td></tr>`).join('')}</tbody></table></div>`:'<p>No matching observations. Try all observations or check coverage below.</p>';
+  q('list').innerHTML=visible.length?`<small>${visible.length} properties · Select an address for checks and source links. Cash and ten-year gaps are per owner.</small><div class="table-wrap" tabindex="0" role="region" aria-label="Listing results"><table><thead><tr><th>Address</th><th>Last ask</th><th>Change</th><th>Status</th><th>Cash / mo</th><th>10-year gap</th></tr></thead><tbody>${visible.map(({a,h,plan,delta},i)=>`<tr><td><button class="flat" data-watch="${i}">${esc(a.address)}</button><br><small>${names[a.market]} · ${a.seen}</small></td><td>${money(a.ask)}</td><td>${delta?money(delta.delta)+'<br><small>'+delta.label+'</small>':'—'}</td><td>${a.status!=='listed'?esc(a.status):h.length?'Held · '+h.length:'Estimate'}</td><td>${money(plan?.cash)}</td><td>${money(plan?.gap)}</td></tr>`).join('')}</tbody></table></div>`:'<p>No matching observations. Try all observations or check coverage below.</p>';
   const buttons=q('list').querySelectorAll('[data-watch]');
   function choose(i){buttons.forEach(b=>b.setAttribute('aria-pressed',+b.dataset.watch===i));detail(visible[i])}
   for(const b of buttons)b.onclick=()=>{choose(+b.dataset.watch);q('detail').focus({preventScroll:true});q('detail').scrollIntoView({block:'start'})};

@@ -305,6 +305,8 @@ async function checkStudio(page, tab, width) {
       assert.ok((await page.locator('#ac-table tbody tr').count())>=1);
       await page.click('[data-ac="watch"]');
       assert.ok(page.url().endsWith('/watch'));
+      await page.selectOption('#watch-filter','listed');
+      assert.ok(await page.evaluate(()=>[...document.querySelectorAll('[data-watch]')].every(el=>!/(pending|off|contingent|sold|conflict)/i.test(el.closest('tr').cells[3].textContent))));
       await page.selectOption('#watch-filter','all');
       for(const market of ['28','35','41','51','54']){
         await page.selectOption('#watch-city',market);

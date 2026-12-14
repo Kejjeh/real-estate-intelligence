@@ -15,7 +15,7 @@ for(const a of d.rows)for(const inv of [false,true]){
 const a={market:35,parcel:'00123123',address:'121 W 43rd St',zip:'44109',ask:139000,event:'2026-12-08',first:'2026-12-10',seen:'2026-12-14',status:'listed',tax:3200,occupancy:'one vacant',beds:[2,2],events:[['2026-12-10',149000,'listed','2026-12-08'],['2026-12-14',139000,'listed','2026-12-12']],record:{key:'00123123',address:'121 W 43 ST',zip:'44109',kind:'2-FAMILY PLATTED LOT',lead:[['Certified','1','2027-02-11']],notices:[],transfer:'2024-01-01'}};
 const ev=(data,inv=false,day='2026-12-14')=>L.evaluate(data,inv,day);
 assert.equal(ev(a).delta.delta,-10000);assert.ok(ev(a).x);
-for(const change of [{record:null},{status:'pending'},{status:'sold'},{status:'conflict'},{beds:null},{occupancy:'occupied'},{seen:'2026-12-06'},{parcel:'00123124'},{address:'121 W 44th St'}])assert.ok(!ev({...a,...change}).x);
+for(const change of [{record:null},{status:'pending'},{status:'contingent'},{status:'off'},{status:'sold'},{status:'conflict'},{beds:null},{occupancy:'occupied'},{seen:'2026-12-06'},{parcel:'00123124'},{address:'121 W 44th St'}])assert.ok(!ev({...a,...change}).x);
 for(const change of [{transfer:'2026-12-10'},{lead:[]},{notices:[['A','Yes']]},{kind:'1-FAMILY'}])assert.ok(!ev({...a,record:{...a.record,...change}}).x);
 assert.ok(ev({...a,occupancy:'occupied'},true).x);
 console.log('Watch gates and dated changes passed.');
