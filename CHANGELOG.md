@@ -1,5 +1,14 @@
 # Release history
 
+## December 13, 2026 · Property evidence and forecast tracking
+
+- Added four views to bring the total to 29. See the [field guide](docs/fieldwork.md) for methodology, evidence and caveats.
+- Restored both markets on Draft links. Added a home-page tour, a social preview and independent ballots for 2–10 markets using separate browsers. Each public case can be linked without including private edits.
+- Tested 12 advertised properties, seven with sale prices. Added a sensitivity test for 11 historical or listed tax amounts. Unverified vacancy, occupancy, insurance, work and lease inputs remain explicit.
+- Added 365 pooled sale estimates, 18 financed duplex valuation fallbacks and four survey scenarios. The screening rules withhold colors for 76 metros. Kept all previous sales studies and equivalent-budget screens separate.
+- Replayed 8,106 annual growth forecasts and opened a forward record of 386 index forecasts and 106 long-term investment calls. Added a weekly FHFA ledger update, a quarterly HMDA review and on-page freshness checks.
+- Added mobile WebKit and Chromium replay tests and six automated accessibility checks. Physical devices, assistive technology and real-world property documents still need separate verification.
+
 ## December 13, 2026 · Occupancy and coverage
 
 - Expanded to 25 views. [Compare four strategies](docs/compare.md) in 53 investment markets and in 387 [Census scenarios](docs/atlasstudy.md). Changed tenant yield to count only units offered for rent. Kept the full-potential figure separately. The cash-on-cash measure excludes owner housing savings. The underlying 106 two-strategy wealth estimates reconcile to the earlier release.

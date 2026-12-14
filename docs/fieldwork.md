@@ -29,7 +29,7 @@ Historical bills or listed annual taxes are provided separately for 11 of the 12
 
 ## Independent ballots
 
-Lock picks on 2–10 metros, then send the invitation to a different browser profile. The guest returns a plain-text reply code. Paste it to reveal consensus and send the return code back. The browser checks the random round identifier, ordered metro codes, strategy, vote count and allowed values. Anyone with a code can read or modify it. This is an informal voting aid without authentication or live sync. Saved choices use same-origin local storage. Clearing storage loses access to a locked vote. Draft links include two city IDs and the financing mode, always restarting before the first reveal.
+Lock picks on 2–10 metros, then send the invitation to a different browser profile. The guest returns a plain-text reply code. Paste it to reveal consensus and send the return code back. The browser checks the random round identifier, ordered metro codes, strategy, vote count and allowed values. Anyone with a code can read or modify it. This is an informal voting aid without authentication or live sync. Saved choices use same-origin local storage. Clearing storage loses access to a locked vote. Real duplex links include a public property index. A reload discards all private edits. Draft links include two city IDs and the financing mode, always restarting before the first reveal.
 
 ## Forecast protocol
 
