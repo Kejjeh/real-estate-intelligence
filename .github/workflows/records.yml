@@ -40,6 +40,9 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
       - uses: actions/download-artifact@v5
         with:
           name: public-records
@@ -48,4 +51,6 @@ jobs:
           git add -- site/data/acquired.js
           git diff --cached --quiet && exit 0
           git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Refresh public property summaries and municipal inventory"
+          git fetch origin main
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com rebase origin/main
           git push origin HEAD:main
