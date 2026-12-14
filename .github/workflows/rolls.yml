@@ -2,7 +2,7 @@ name: Reconcile county roll counts
 on:
   workflow_dispatch:
   push:
-    paths: ['pipeline/ny_counts.py', 'site/data/nyCounts.js', '.github/workflows/rolls.yml']
+    paths: ['pipeline/ny_counts.py', 'pipeline/buffalo_check.py', 'site/data/nyCounts.js', '.github/workflows/rolls.yml']
 permissions:
   contents: read
 jobs:
@@ -15,3 +15,4 @@ jobs:
           persist-credentials: false
       - run: python -m pip install requests
       - run: python pipeline/ny_counts.py
+      - run: python pipeline/buffalo_check.py
