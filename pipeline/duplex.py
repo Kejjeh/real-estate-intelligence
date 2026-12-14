@@ -71,18 +71,27 @@ def clechecks():
     results={k:{} for k in CLE}
     for service,cols in [('Complaint_Violation_Notices','DW_Parcel,PARCEL_NUMBER,V_PERMIT_ID,ACTIVE_VIOLATION,RECORD_STATUS,ISSUE_DATE'),
                          ('Current_Condemnations','DW_Parcel,Parcel_Number,Active_Condemnation,Condemnation_Date'),
-                         ('Lead_Safe_Certificates','')]:
+                         ('Lead_Safe_Certificates','DW_Parcel,PARCEL_NUMBER,STATUS,IS_ACTIVE,EXPIRATION_DATE')]:
         root=base+service+'/FeatureServer/0'
-        if not cols:
-            print('LEAD',[v['name'] for v in get(root,f='json').json()['fields']])
-            continue
         ids=','.join("'"+v+"'" for v in CLE+[v[:3]+'-'+v[3:5]+'-'+v[5:] for v in CLE])
         a=get(root+'/query',f='json',where=f"DW_Parcel IN ({ids}) OR PARCEL_NUMBER IN ({ids})",outFields=cols,returnGeometry='false').json()
-        print('CHECKCITY',a if 'features' not in a else len(a['features']))
+        assert 'features' in a, str(a)[:280]
         assert not a.get('exceededTransferLimit')
         for item in a['features']:
             row={k.lower():v for k,v in item['attributes'].items()}
-            print('CLEVELAND',row)
+            keys={str(row.get(f) or '').replace('-','') for f in ['parcel_number','dw_parcel']}-{''}
+            assert len(keys)==1
+            d=results[keys.pop()]
+            if 'v_permit_id' in row:
+                event=[row['v_permit_id'],row['active_violation'],row['record_status'],date(row['issue_date'])]
+                d.setdefault('notices',[]).append(event)
+            elif 'is_active' in row:
+                d.setdefault('lead',[]).append([row['status'],str(row['is_active']),date(row['expiration_date'])])
+            else:
+                d.setdefault('condemnations',[]).append([row['active_condemnation'],date(row['condemnation_date'])])
+    for obj in results.values():
+        for k in ('notices','lead','condemnations'):
+            obj.setdefault(k,[]).sort(key=str)
     return results
 
 def cle():
@@ -91,7 +100,7 @@ def cle():
     for a in arc('cle',"parcel_id IN ('13514048','13426002','13420012')",cols,True):
         yield record(a['parcel_id'],a['par_addr_all'].split(',')[0],a['parcel_zip'],a['tax_luc_description'],
                      a['tax_assessed_total'],a['total_res_liv_area'],None,a['last_transfer_date'],a['last_sales_amount'],
-                     a['xy'],year=str(a['cur_tax_year']),netTax=a['net_tax_total'])
+                     a['xy'],year=str(a['cur_tax_year']),netTax=a['net_tax_total'],**checks[a['parcel_id']])
 
 def buf():
     where="sbl in ('0906700002022000','0903900003022000','0797900007010000')"
@@ -100,8 +109,8 @@ def buf():
     events=get('https://data.buffalony.gov/resource/ivrf-k9vm.json',**{'$select':'sbl,case_number,status,date,uniquekey','$where':where,'$limit':5000}).json()
     assert len(events)<5000
     reg=get('https://data.buffalony.gov/resource/hpqg-ihzt.json',**{'$where':where,'$select':'sbl,licstatus,expdttm,statusdttm,milestone'}).json()
-    print('REG',reg)
-    print('INSP',[col['fieldName'] for col in get('https://data.buffalony.gov/api/views/92f7-79yg.json').json()['columns']][:24])
+    inspections=get('https://data.buffalony.gov/resource/92f7-79yg.json',**{'$where':where,'$select':'sbl,resultdttm,result,compdttm'}).json()
+    assert len(inspections)<1000 and len(reg)<1000
     for a in data:
         k=a['sbl']
         batch=[e for e in events if e['sbl']==k]
@@ -109,7 +118,10 @@ def buf():
         cases=set((e['case_number'],e['status']) for e in batch)
         yield record(k,a['address'],a['zip_code_5_digit'],a['property_class_code'],a['total_value'],a['total_living_area'],
                      a['of_beds'],a.get('deed_date'),a.get('sale_price'),[a['longitude'],a['latitude']],printKey=a['print_key'],
-                     unitField=a.get('number_of_units'),reviewCases=sorted({n for n,s in cases if s=='ACTIVE'}),
+                     unitField=a.get('number_of_units'),
+                     registry=sorted([[e.get('licstatus'),date(e.get('expdttm')),e.get('milestone')] for e in reg if e['sbl']==k],key=str),
+                     inspections=sorted([[date(e.get('resultdttm') or e.get('compdttm')),e.get('result') or 'No result'] for e in inspections if e['sbl']==k],key=str),
+                     reviewCases=sorted({n for n,s in cases if s=='ACTIVE'}),
                      caseStatus=dict(Counter(s for _,s in cases)),
                      activeYears=sorted(set(e['date'][:4] for e in batch if e['status']=='ACTIVE')))
 
