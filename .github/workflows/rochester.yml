@@ -1,0 +1,17 @@
+name: Rochester public record checks
+on:
+  workflow_dispatch:
+  push:
+    paths: ['pipeline/rochester.py', '.github/workflows/rochester.yml']
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python -m pip install requests
+      - run: python -u pipeline/rochester.py
