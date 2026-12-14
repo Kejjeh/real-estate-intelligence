@@ -2,6 +2,8 @@
 
 [Open the Pittsburgh example](https://kejjeh.github.io/real-estate-intelligence/#diligence/28/owner) · [Engine](../site/diligence.js) · [Checks](../tests/diligence.cjs)
 
+[Updated cash tests, bill reconciliation and early exits](window-audit.md) · Management and scheduled replacement default to zero. Enter them separately from other costs. The alternate sale occurs after month 24. The cases below describe the default ten-year hold.
+
 ## Before interpreting any result
 
 Start with a whole 2–4 unit building. The example values are screening inputs. The 53-study sample uses Finance defaults. Other metros use Parcel defaults, including broad proxies where local evidence is thin. A selected area can supply an indicative price and rent. A new imported area replaces that metro’s draft. Reloading clears manual edits. A share link omits those edits.

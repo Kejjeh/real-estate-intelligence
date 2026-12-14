@@ -24,11 +24,11 @@ const today=()=>{const a=new Date();return new Date(a.getTime()-a.getTimezoneOff
 function defaults(c,seed={}){
  const a=Number.isFinite(c.p)?Finance.defaults(c,false):Parcels.defaults(c.cbsa,false);
  const b=Number.isFinite(c.p)?Finance.defaults(c,true):Parcels.defaults(c.cbsa,true);
- const p=Math.round(positive(seed?.price,a.p)),r=Math.round(positive(seed?.rent,a.r));
+ const p=positive(seed?.price,Math.round(a.p)),r=positive(seed?.rent,Math.round(a.r));
  return {p,units:2,r1:r,r2:r,r3:r,r4:r,equiv:r,v:a.v,rate:a.rate,invest:b.rate,stock:8,
   itax:Math.round(p*b.t/100),tax:Math.round(p*a.t/100),premium:Math.round(a.ins),ipremium:Math.round(b.ins),
   common:Math.round(p*.003/12),maint:Math.round(Math.max(p*.015,3000)),delay:1,shock:15000,
-  buy:3,sell:6,limit:0,appraiser:0,allowance:25,
+  management:0,replacement:0,replaceMonth:60,buy:3,sell:6,limit:0,appraiser:0,allowance:25,
   ...Object.fromEntries(roofKeys.map(k=>[k,0])),other:Math.min(2000000,positive(seed?.work,0))};
 }
 const scope=x=>roofKeys.reduce((s,k)=>s+x[k],0);
@@ -45,24 +45,36 @@ function run(x,inv,name='plan',price=x.p,bids=scope(x)){
  const gross=Array.from({length:x.units},(_,i)=>x['r'+(i+1)]).slice(inv?0:1).reduce((a,b)=>a+b,0);
  const rent=gross*(1-v.cut)*(1-Math.min(100,x.v+v.empty)/100);
  const avoided=inv?0:x.equiv*(1-v.cut);
+ let worst=0,worstMonth=0,peakMonth=0,early=0,earlyGap=0,exitNeed=0,fees=0;
  let balance=debt,fund=upfront,ownerFund=0,cash=0,saved=0,draw=0,peak=0,carry=0;
  for(let m=0;m<120;m++){
   const year=Math.floor(m/12),start=m>=months,up=1.03**year,growth=(1+v.rise/100)**year;
   const tax=propertyTax*up,ins=premium*1.04**year,maintenance=x.maint*v.maint*up;
   const costs=(tax+ins+maintenance)/12+x.common*up;
   const mortgageIns=inv?0:balance/1.0175*mi/12;
-  const expenses=costs+payment+mortgageIns+(m===23?v.shock*x.shock:0);
-  const flow=(start?rent*growth:0)-expenses,benefit=start?avoided*growth:0;
+  const collected=start?rent*growth:0,fee=collected*(x.management??0)/100;
+  const replacement=m+1===x.replaceMonth?x.replacement:0;
+  const expenses=costs+payment+mortgageIns+(m===23?v.shock*x.shock:0)+replacement+fee;
+  const flow=collected-expenses,benefit=start?avoided*growth:0;
+  if(-flow>worst){worst=-flow;worstMonth=m+1}
+  if(!year)fees+=fee;
   balance=balance*(1+rate)-payment;
   if(!start)carry+=expenses;
   if(!year){cash+=flow;saved+=benefit}
-  draw+=flow;peak=Math.max(peak,-draw);
+  draw+=flow;
+  if(-draw>peak){peak=-draw;peakMonth=m+1}
   const edge=flow+benefit;
-  fund=fund*ret+Math.max(0,-edge);ownerFund=ownerFund*ret+Math.max(0,edge)
+  fund=fund*ret+Math.max(0,-edge);ownerFund=ownerFund*ret+Math.max(0,edge);
+  if(m===23){
+   early=price*(1+v.app/100)**2*(1-x.sell/100)-balance;
+   earlyGap=early+ownerFund-fund;
+   exitNeed=Math.max(peak,-draw-early)
+  }
  }
  const sale=price*(1+v.app/100)**10*(1-x.sell/100)-balance,gap=(sale+ownerFund-fund)/2;
  return {gap,cash:cash/24,saved:saved/24,edge:(cash+saved)/24,upfront:upfront/2,peak:peak/2,
-  months,carry:carry/2,base,piti,hurdle,sale:sale/2,ownerFund:ownerFund/2,fund:fund/2,balance,rehab,
+  peakMonth,worst:worst/2,worstMonth,fees:fees/2,early:early/2,earlyGap:earlyGap/2,exitNeed:exitNeed/2,
+  totalNeed:(upfront+Math.max(peak,-draw-sale))/2,months,carry:carry/2,base,piti,hurdle,sale:sale/2,ownerFund:ownerFund/2,fund:fund/2,balance,rehab,
   taxable:propertyTax,premium,tenantYield:1200*gross/price};
 }
 function analyze(x,inv,name='plan'){
@@ -87,6 +99,7 @@ function gates(x,inv,checks={},asof=today()){
  if(!Number.isFinite(elapsed)||elapsed<0||elapsed>90)issues.push('evidence date within 90 days');
  for(const [k,t] of Object.entries({rent:'unit rents and use',bids:'inspection and repair bids',fin:'loan and occupancy terms',contract:'co-ownership agreement and exit plan'}))if(!checks[k])issues.push(t);
  if(!checks[inv?'investor':'resident'])issues.push('tax and insurance documents for this use');
+ if(!x.maint)issues.push('recurring maintenance allowance');
  if(!(inv?x.itax&&x.ipremium:x.tax&&x.premium))issues.push('positive tax and premium figures');
  if(!inv){
   if(!x.limit)issues.push('county FHA limit');
@@ -97,6 +110,13 @@ function gates(x,inv,checks={},asof=today()){
   }
  }
  return issues
+}
+function bills(parts){
+ if(parts.length!==7||!parts.every(v=>Number.isFinite(v)&&v>=0&&v<=1e7))return null;
+ const [local,county,school,other,credits,policy,riders]=parts;
+ const tax=Math.round((local+county+school+other-credits)*100)/100;
+ const premium=Math.round((policy+riders)*100)/100;
+ return tax>0&&tax<=1e7&&policy>0&&premium<=1e7?{tax,premium}:null
 }
 const drafts=new Map();
 function render(root,ctx){
@@ -112,7 +132,7 @@ function render(root,ctx){
   root.innerHTML=`<div class="dg stack">
     <section class="panel dg-hero">
      <div class="between"><div><div class="eyebrow">${esc(c.n)} · Ten years · Two equal owners</div><h2>What could change the decision?</h2></div><div class="row"><button id="dg-skip">See both strategies</button><button id="dg-clear">Reset to market</button></div></div>
-     <p>Start with a building, then test the cash needed and the downside against renting and investing. Figures are illustrative. No calculation establishes market value, approval or affordability.</p>
+     <p>Start with a building, then test cash needs and a forced sale against renting and investing. Figures are illustrative. No calculation establishes market value, approval or affordability.</p>
      <p class="small">${draft.seed?'Imported screen · '+esc(draft.seed.area)+' · '+esc(draft.seed.source)+'. Check each rent and the asking price independently.':'Starting point · '+(Number.isFinite(c.p)?'53-market study':'Local prices model')+'. Metro proxies can differ sharply from a building.'} Edits stay in this tab until reload. A new imported screen replaces this market’s draft.</p>
     </section>
     <div class="dg-layout">
@@ -128,8 +148,15 @@ function render(root,ctx){
      </details>
      <details open><summary>Operating costs</summary>
       <p class="small">Replace estimates with post-transfer annual bills and quotes for each use. Include all local levies, landlord coverage and flood or wind premiums where applicable. Check deductibles and exclusions. ${ref?`<a href="${ref[1]}">${ref[0]}</a> · check the exact jurisdiction.`:''}</p>
-      <div class="dg-fields">${field('tax','Live-in tax / yr')+field('premium','Live-in insurance / yr')+field('itax','Rental tax / yr')+field('ipremium','Rental insurance / yr')+field('maint','Recurring upkeep / yr')+field('common','Shared bills / mo')}</div>
-      <small>Costs stay fixed in dollars as you edit price and scope. Re-enter property estimates for each ask. Upkeep is modeled as spending, including recurring replacements. Exclude items already in the work budget.</small>
+      <div class="dg-fields">${field('tax','Live-in tax / yr')+field('premium','Live-in insurance / yr')+field('itax','Rental tax / yr')+field('ipremium','Rental insurance / yr')+field('maint','Recurring upkeep / yr')+field('common','Shared bills / mo')+field('management','Management (% of collected rent)',0,50)+field('replacement','Scheduled replacement ($)')+field('replaceMonth','Month due (1–120)',1,120,1)}</div>
+      <small>Costs stay fixed in dollars as you edit price and scope. Re-enter property estimates for each ask. Upkeep is spending. Enter a separate future bill in nominal dollars for the month due. Keep it out of recurring upkeep, initial work and the severe shock. Management applies only to rent collected. Zero assumes self-management.</small>
+     </details>
+     <details id="dg-bills"><summary>Reconcile annual tax bills and insurance</summary>
+      <p class="small">Use annual, post-transfer dollar estimates for one occupancy at a time. Include a combined bill only once. Enter zero for amounts included elsewhere or confirmed inapplicable. Leave unknowns blank. Keep deductibles and one-time charges separate.</p>
+      <label>Apply to<select id="dg-for"><option value="owner">Live in one</option><option value="rental" ${inv?'selected':''}>Rent all</option></select></label>
+      <div class="dg-fields">${['City or town','County','School','Other annual levies','Credits to subtract','Primary policy','Extra policies and riders'].map((label,i)=>`<label>${label}<input data-bill="${i}" type="number" min="0" max="10000000" step="0.01" autocomplete="off" placeholder="Unknown"></label>`).join('')}</div>
+      <p id="dg-totals" role="status"></p><button id="dg-apply" type="button" disabled>Apply these annual totals</button>
+      <p class="small">Applying replaces this strategy’s two amounts and clears prior confirmations. The worksheet clears when switching uses. The evidence checklist is separate.</p>
      </details>
      ${w.BuildingCostGuide?.html(c.id)||''}
      <details><summary>Financing & benchmark</summary>
@@ -146,7 +173,7 @@ function render(root,ctx){
     <div class="stack">
      <div id="dg-results" tabindex="-1" class="stack"></div>
      <details class="panel"><summary>Model assumptions and omissions</summary>
-     <p>Ten years, two equal owners, nominal pre-income-tax dollars, self-management, 30-year fixed debt, no refinance. FHA assumes 3.5% down and finances a 1.75% premium. Monthly mortgage insurance approximates 0.55% annually on remaining base principal, or 0.75% above a $726,200 starting base loan. Rental assumes 25% down without mortgage insurance.</p>
+     <p>Ten years, two equal owners, nominal pre-income-tax dollars, 30-year fixed debt, no refinance. FHA assumes 3.5% down and finances a 1.75% premium. Monthly mortgage insurance approximates 0.55% annually on remaining base principal, or 0.75% above a $726,200 starting base loan. Rental assumes 25% down without mortgage insurance.</p>
      <p>Tax, maintenance and shared costs rise 3% yearly. Insurance rises 4%. Rent, housing savings and resale prices grow 3% except where specified. Fund returns include distributions. Both sides start with identical cash, then invest monthly savings. Sale proceeds repay debt. No added resale credit for repairs.</p>
      <p>All units are unavailable during work. No tenant income or saved housing cost accrues then. Displacement premiums, loan qualification, tax effects on investment returns, legal disputes, special assessments, extra escrow deposits and owner labor are omitted. Check reserve needs separately. Real losses can exceed these cases. Severe rent thresholds use the required pre-shock average per leased unit with equivalent housing held fixed. A dash indicates no solution. The work limit holds downtime fixed.</p>
      <p><a href="https://www.hud.gov/sites/default/files/Housing/documents/40001-hsgh-Update-18.pdf">HUD Handbook 4000.1</a> · <a href="https://www.hud.gov/sites/dfiles/OCHCO/documents/2023-05hsgml.pdf">Premium schedule</a> · <a href="https://github.com/Kejjeh/real-estate-intelligence/blob/main/docs/diligence.md">Calculation guide</a></p></details>
@@ -156,6 +183,23 @@ function render(root,ctx){
    q('date').value='';draft.checks={};refresh()
   };
   for(const el of root.querySelectorAll('[data-check],#dg-date'))el.onchange=()=>refresh();
+  const parts=[...root.querySelectorAll('[data-bill]')];
+  function recalc(){
+   const out=bills(parts.map(el=>el.validity.valid?el.valueAsNumber:NaN));
+   q('apply').disabled=!out;
+   q('totals').textContent=out?'Annual tax '+money(out.tax)+' · insurance '+money(out.premium)+' (display rounded)':'Fill in all seven amounts. Net tax and the primary premium must be positive.';
+   return out
+  }
+  for(const el of parts)el.oninput=recalc;
+  q('for').onchange=()=>{for(const el of parts)el.value='';recalc()};
+  q('apply').onclick=()=>{
+   const out=recalc();if(!out)return;
+   const prefix=q('for').value==='rental'?'i':'';
+   for(const k of ['tax','premium'])root.querySelector('[data-dg="'+prefix+k+'"]').value=out[k];
+   root.querySelector('[data-dg="tax"]').oninput();
+   q('totals').textContent+=' · Applied to '+(prefix?'rental':'live-in')+' inputs.'
+  };
+  recalc();
   q('skip').onclick=()=>{q('results').focus();q('results').scrollIntoView({block:'start'})};
   q('clear').onclick=()=>{draft={x:defaults(c),checks:{}};drafts.set(key,draft);mount()};
   refresh()
@@ -192,13 +236,20 @@ function render(root,ctx){
     <div class="dg-pair"><div><small>Planning gap / owner</small><strong class="${p.gap<0?'neg':''}">${money(p.gap)}</strong></div><div><small>Severe gap / owner</small><strong class="${s.gap<0?'neg':''}">${money(s.gap)}</strong></div></div>
     <div class="notice"><b>${flags.length?'Review incomplete':'Checks recorded by you'}</b><br>${flags.length?'Review '+flags.join(' · ')+'.':'Still subject to independent inspection and lender approval.'} ${s.gap<0?'The severe case trails the fund.':''}</div>
     ${!k&&x.units>2?`<p>Indicative FHA rent test · first-month payment with insurance and tax ${money(p.piti)} vs adjusted rent ${x.appraiser?money(p.hurdle):'unavailable'}. Lender review is required.</p>`:''}
+    <details open class="dg-cash"><summary>Severe cash needs per owner</summary>
+     <div>${line('Purchase and initial work',money(s.upfront))+line('Largest monthly deficit'+(s.worstMonth?' · month '+s.worstMonth:''),money(s.worst))+line('Peak operating shortfall¹'+(s.peakMonth?' · month '+s.peakMonth:''),money(s.peak))+line('Net sale at year 10',money(s.sale))+line('Total funding through sale¹',money(s.totalNeed))}</div>
+     <p class="small">Total funding includes purchase, work and the largest cumulative cash deficit, including any shortfall at sale. The monthly deficit is already reflected in that path. Keep personal emergency savings separate. <a href="https://www.consumerfinance.gov/owning-a-home/prepare/figure-out-how-much-you-want-to-spend/">Budget guide ↗</a></p>
+     <div class="eyebrow">If forced to sell after 24 months</div>
+     <div>${line('Net proceeds after payoff',money(s.early))+line('Total funding through early sale¹',money(s.upfront+s.exitNeed))+line('Year 2 difference vs fund',money(s.earlyGap))}</div>
+     <p class="small">${s.early<0?'Negative proceeds mean a cash shortfall at closing. ':''}This alternate exit includes the month 24 shock. Do not add the two exit paths or add a wealth gap to cash needs. Each assumes both partners contribute equally.</p>
+    </details>
     <div class="table-wrap" role="region" aria-label="${title(k)} scenario comparison" tabindex="0"><table>
     <thead><tr><th>Case</th><th>Work</th><th>Gap each</th><th>Price at parity</th></tr></thead>
     <tbody>${results.map((r,i)=>`<tr><td>${Object.values(scenarios)[i].label}</td><td>${money(r.rehab)}</td><td class="${r.gap<0?'neg':''}">${money(r.gap)}</td><td>${money(r.ceiling)}</td></tr>`).join('')}</tbody></table></div>
     <div><b>${delta}.</b> <span class="small">${s.maxWork==null?'Even zero initial work falls short in the severe case.':'Severe repair bid limit at this ask · '+money(s.maxWork)+' before overrun.'}</span></div>
-    <div>${line('Severe rent threshold per unit',money(s.rent))+line('Planning cash at purchase each',money(p.upfront))+line('Year 1 monthly cash each',money(p.cash))+line('Year 1 monthly housing savings each',money(p.saved))+line('Year 1 monthly edge each',money(p.edge))+line('Severe extra cash per owner¹',money(s.peak))}</div>
+    <div>${line('Severe rent threshold per unit',money(s.rent))+line('Planning cash at purchase each',money(p.upfront))+line('Year 1 monthly cash each',money(p.cash))+line('Year 1 monthly housing savings each',money(p.saved))+line('Year 1 monthly edge each',money(p.edge))}</div>
     <details><summary>Reconcile the planning case</summary>
-     <div>${line('Tax / year',money(p.taxable))+line('Insurance / year',money(p.premium))+line('Time offline',p.months+' months')+line('Carrying costs while offline each',money(p.carry))+line('Payoff at sale · whole loan',money(p.balance))+line('Net sale proceeds each',money(p.sale))+line('Plus invested owner savings each',money(p.ownerFund))+line('Less renter portfolio each',money(p.fund))+line('Ending difference each',money(p.gap))}</div>
+     <div>${line('Tax / year',money(p.taxable))+line('Insurance / year',money(p.premium))+line('First-year management each',money(p.fees))+line('Time offline',p.months+' months')+line('Carrying costs while offline each',money(p.carry))+line('Payoff at sale · whole loan',money(p.balance))+line('Net sale proceeds each',money(p.sale))+line('Plus invested owner savings each',money(p.ownerFund))+line('Less renter portfolio each',money(p.fund))+line('Ending difference each',money(p.gap))}</div>
     </details></section>`
   }).join('');
   q('results').innerHTML=`<section class="panel stack"><div class="eyebrow">Illustrations · assumption sensitivity</div>
@@ -208,10 +259,10 @@ function render(root,ctx){
     <p>Judgment scenarios without assigned odds. Favorable uses 90% of bids with one fewer offline month, minimum zero. Planning adds 15% to bids. Flat prices keeps planning terms and sets appreciation to zero.</p>
     <p>Severe adds 50% to bids, three extra offline months and the entered shock at month 24. It cuts rents and housing savings by 10%, assumes zero rent growth, adds three vacancy points, increases upkeep and insurance 25% and tax 15%, and assumes annual property losses of 1%.</p></details></section>
    ${limits}
-   <small>¹ Peak cumulative property cash shortfall over 120 months, above purchase cash and initial work. Excludes avoided rent. It assumes interim positive cash is available and does not measure your personal budget or lender reserves.</small>`;
+   <small>¹ Model assumes interim property surpluses stay available. Housing savings cannot pay the mortgage. Personal living costs, extra reserves and a partner missing payments are outside this cash test. These are scenarios, not maximum possible losses.</small>`;
  }
  mount()
 }
-w.Diligence={render,defaults,run,analyze,gates,scenarios};
+w.Diligence={bills,render,defaults,run,analyze,gates,scenarios};
 })(typeof window==='undefined'?globalThis:window);
 

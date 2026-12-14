@@ -70,6 +70,12 @@ function find(db,o){
  const q=p=>ok?quantile(prices,p):null;
  return {used,count:eligible.length,dropped,low:q(.25),median:q(.5),high:q(.75),min:q(0),max:q(1)}
 }
+function influence(match){
+ const prices=match.used.map(a=>a.s.price);
+ if(prices.length<=minimum)return null;
+ const estimates=prices.map((_,i)=>median(prices.filter((p,j)=>i!==j)));
+ return {min:Math.min(...estimates),max:Math.max(...estimates)}
+}
 function audit(db,o,match){
  // A within-snapshot replay only. A revised roll can include later corrections.
  const tests=match.used.length?db.sales.filter(s=>s.t<=o.asof&&o.asof-s.t<=o.days&&Math.abs(s.y-o.y)*69<=o.radius):[];
@@ -189,7 +195,10 @@ function render(root,ctx){
   if(m.median&&m.used.every(a=>a.age>180))cautions.push('Every selected sale is older than 180 days.');
   if(m.median==null)cautions.push('Fewer than five matches. Summary prices withheld. Inspect the records or broaden one filter at a time.');
   brief.innerHTML=`<div class="mt-summary"><div><small>${o.size?'Size-filtered':'Local'} matches</small><b>${m.used.length} of ${m.count}</b></div><div><small>Observed median</small><b>${money(m.median)}</b></div><div><small>Middle 50%</small><b>${m.median==null?'—':money(m.low)+' – '+money(m.high)}</b></div></div>`;
-  const v=audit(db,o,m);
+  const v=audit(db,o,m),sensitivity=influence(m);
+  if(m.median!=null)brief.insertAdjacentHTML('beforeend',sensitivity?
+   `<p><b>Remove one sale at a time</b> · Median ranges from ${money(sensitivity.min)} to ${money(sensitivity.max)}. This checks dependence on individual records. Shared biases can persist.</p>`:
+   '<p>Removing one sale would leave fewer than five. Treat this median as fragile.</p>');
   const replay=v.abs==null?`Error estimate withheld. ${v.n} of ${v.tried} recent tests had five qualifying earlier transfers. At least ten scored tests and half of those attempted are required.`:
    `${v.n} of ${v.tried} recent tests scored · median absolute error <b>${money(v.abs)}</b> (${v.pct.toFixed(1)}% median absolute percentage error) · median signed error ${v.bias<0?'−':'+'}${money(Math.abs(v.bias))}.`;
   body.innerHTML=`<small>${esc(basis)}</small>
@@ -227,6 +236,6 @@ function render(root,ctx){
   last=k;center={y,x};if(!imported?.subject)paint()
  }
 }
-w.Matches=Object.freeze({prepare,find,audit,parse,render});
+w.Matches=Object.freeze({prepare,find,audit,influence,parse,render});
 })(typeof window==='undefined'?globalThis:window);
 

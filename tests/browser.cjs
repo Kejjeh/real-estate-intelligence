@@ -286,6 +286,28 @@ async function checkStudio(page, tab, width) {
     }
     case 'rents': {
       await page.selectOption('#city','28');
+      await page.selectOption('#city','54');
+      await page.fill('#rt-zip','14621');
+      await page.click('#rt-coverage summary');
+      assert.ok(await page.locator('#rt-coverage tbody tr').count()>=25);
+      await page.click('#rt-latest');
+      assert.ok(Number(await page.inputValue('[data-dg="p"]'))>=10000);
+      assert.equal(await page.inputValue('[data-dg="r2"]'),'899');
+      await page.click('#dg-bills summary');
+      await page.selectOption('#dg-for','rental');
+      const parts=['100','200','300','45.12','20','1234','85'];
+      for(const [i,v] of parts.entries())await page.fill('[data-bill="'+i+'"]',v);
+      await page.click('#dg-apply');
+      assert.equal(await page.inputValue('[data-dg="itax"]'),'625.12');
+      assert.equal(await page.inputValue('[data-dg="ipremium"]'),'1319');
+      await page.fill('[data-dg="management"]','8');
+      await page.fill('[data-dg="replacement"]','12345');
+      await page.fill('[data-dg="replaceMonth"]','24');
+      assert.match(await page.innerText('#dg-results'),/Total funding through early sale/);
+      assert.ok(!page.url().includes('12345'));
+      await page.goBack();
+      await page.locator('#rt-zip').waitFor();
+      await page.selectOption('#city','28');
       await page.fill('#rt-zip','15210');
       assert.match(await page.locator('#rt-local').innerText(),/933/);
       await page.click('#rt-review');

@@ -6,6 +6,10 @@ Compare buying with renting equivalent housing and investing the same cash. Choo
 
 ## Review a property with a co-owner
 
+[Read the five-city price-window audit](docs/window-audit.md) · [Compare recent and pooled prices](https://kejjeh.github.io/real-estate-intelligence/#rents/54/owner) · [Model a forced sale](https://kejjeh.github.io/real-estate-intelligence/#diligence/54/owner)
+
+Of 134 usable ZIP screens, 49 had at least ten recent mapped locations and passed the sample and building-mix filters. One met both live-in thresholds by a margin as small as $2 per unit. No pure rental cleared both in that group. These results identify questions for verification, not properties to buy.
+
 [Check local rents](docs/rents.md) | [Match sales](docs/matches.md) | [Read tax and insurance guidance](docs/checks.md) | [Stress a building](docs/diligence.md) | [Compare relocation](docs/move.md) | [Watch exports and set reminders](docs/alerts.md)
 
 Look at the monthly cash needed by each owner first. Avoided rent contributes to the comparison but cannot pay the mortgage. Use the [independent checks](docs/independent.md) to review the model. Before acting, verify leases, title, legal unit count, post-sale tax, bindable insurance, loan terms, work estimates and your ownership agreement. Scenario results are conditional research, with no guarantee of financing or performance.

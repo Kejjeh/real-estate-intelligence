@@ -65,6 +65,20 @@ function measure(weights,ratings){
  const low=total?credit*20/total:null,high=total?(credit+5*unrated)*20/total:null;
  return {low,high,total,veto,count,score:total&&!unrated&&!veto.length?low:null}
 }
+function stability(weights,a,b){
+ const left=measure(weights,a),right=measure(weights,b);
+ if(left.score==null||right.score==null)return null;
+ const sign=(x,y)=>Math.sign(Math.round(x)-Math.round(y)),base=sign(left.score,right.score);
+ if(!base)return null;
+ const changes=[];
+ for(let i=0;i<weights.length;i++){
+  if(!weights[i])continue;
+  const copy=weights.slice();copy[i]=0;
+  const x=measure(copy,a),y=measure(copy,b);
+  if(!x.total||sign(x.score,y.score)!==base)changes.push(i)
+ }
+ return changes
+}
 function compare(inputs,key,desc){
  return inputs.slice().sort((a,b)=>{
   let x=a[key],y=b[key];
@@ -178,7 +192,9 @@ function render(root,ctx){
   else if(!all.flat().every(s=>s.score!=null))q('summary').textContent='Comparison pending. Both owners need ratings for every weighted factor in both metros. Unknown ratings stay visible.';
   else q('summary').textContent=all.map(([a,b],i)=>{
    const diff=Math.round(a.score)-Math.round(b.score);
-   return 'Owner '+(i+1)+(diff?' favors '+current[diff>0?0:1].m.n+' by '+Math.abs(diff)+(Math.abs(diff)===1?' point.':' points.'):' has a tie.')
+   const changed=stability(people[i].weights,ratings(i,current[0]),ratings(i,current[1]));
+   const note=changed?.length?' Removing any one of these priorities erases or reverses the lead: '+changed.map(j=>factors[j][0]).join(', ')+'.':changed?' The lead survives removing any single priority.':'';
+   return 'Owner '+(i+1)+(diff?' favors '+current[diff>0?0:1].m.n+' by '+Math.abs(diff)+(Math.abs(diff)===1?' point.':' points.'):' has a tie.')+note
   }).join(' ');
   const counts=all[person].map(s=>s.count).reduce((a,b)=>a+b,0);
   q('progress').textContent=all[person][0].total?'Owner '+(person+1)+' · '+counts+' ratings remaining':'Pick at least one weighted factor'
@@ -234,6 +250,6 @@ function render(root,ctx){
  q('all').onclick=e=>{const el=e.target.closest('[data-mv-select]');if(!el)return;chosen=el.dataset.mvSelect;redraw();q('other').focus({preventScroll:true});root.scrollIntoView({block:'start'})};
  redraw();browse()
 }
-w.Move={render,profile,measure,compare,miles,totalCost};
+w.Move={render,stability,profile,measure,compare,miles,totalCost};
 })(typeof window==='undefined'?globalThis:window);
 

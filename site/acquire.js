@@ -119,10 +119,15 @@ function render(root,ctx){
  try{raw=localStorage.getItem(KEY);items=JSON.parse(raw||'[]');check(Array.isArray(items)&&items.every(t=>city(t.cityId)&&t.events?.length),'Check local data.')}catch{items=[];unavailable=true}
  const ids=[28,35,51,54,41,14,22,23,33,45];
  const options=ids.map(i=>`<a href="${jump(i,inv)}" class="btn ${c.id===i?'primary':''}">${esc(city(i).n.split(',')[0])}</a>`).join('');
- const data=Acquired[c.id];
+ const data=Acquired[c.id],roll=w.Rents?.rollFor(c.cbsa);
  root.innerHTML=`<div class="ac stack">
  <section class="panel ac-top"><div class="eyebrow">Acquisition desk · ${modes[+inv]}</div><div class="between"><h2>${esc(c.n)}</h2><a href="${guide}">Data and rules ↗</a></div>
- <p>${data?.areas?esc(data.scope)+' · '+fmt(data.areas.reduce((s,a)=>s+a[1],0))+' two-unit records.':'Census estimates only. No local assessment roll loaded.'} Switch strategies with the page controls. Saved deals stay in this browser.</p><div class="row">${options}</div></section>
+ <p>${data?.areas?esc(data.scope)+' · '+fmt(data.areas.reduce((s,a)=>s+a[1],0))+' two-unit records.':roll?`<a href="#rents/${c.id}/${path}">See additional assessor counts</a> · ${esc(roll.scope)}.`:'Census estimates only. No local assessment roll loaded.'} Switch strategies with the page controls. Saved deals stay in this browser.</p><div class="row">${options}</div></section>
+ <details class="panel" id="ac-discover"><summary>Find current listings and set shared search alerts</summary>
+ <p>Open a city search on Zillow. Confirm the map and filters on the provider’s site. These categories include other multifamily properties. Verify active status, legal units, the rent roll and sale terms independently.</p>
+ <div class="row" style="flex-wrap:wrap">${[[28,'pittsburgh-pa'],[41,'milwaukee-wi'],[54,'rochester-ny'],[35,'cleveland-oh'],[51,'buffalo-ny']].map(([id,slug])=>`<a class="btn ${id===c.id?'primary':''}" href="https://www.zillow.com/${slug}/duplex/" target="_blank" rel="noreferrer noopener">${esc(city(id).n)} ↗</a>`).join('')}</div>
+ <p>For both owners to receive updates, share the same filtered search URL privately. Each owner can <a href="https://zillow.zendesk.com/hc/en-us/articles/213395508-Saved-Searches-and-Saved-Homes" target="_blank" rel="noreferrer noopener">save the search and set notifications</a> on their own account. Recheck the filters after opening the link.</p>
+ <small>External searches do not change the selected metro or send any private inputs. Add a verified listing in Tracked deals under the correct city. This site does not subscribe you or synchronize accounts.</small></details>
  <div class="row ac-tabs">${[['areas','Area rankings'],['feed','City leads · St. Louis'],['board','Tracked deals'],['results','Outcomes']].map(([k,v])=>`<button type="button" data-ac="${k}">${v}</button>`).join('')}</div>
  <div id="ac-msg" role="status"></div>
  <section class="panel stack" id="ac-view"></section>
@@ -147,8 +152,10 @@ function render(root,ctx){
  };
  for(const b of root.querySelectorAll('[data-ac]'))b.onclick=()=>show(b.dataset.ac);
  function inventory(){
+  const days=(Date.parse(today())-Date.parse(feed.asof))/86400000;
   const prev=feed.history.at(-1),old=new Map((prev?.[1]||[]).map(r=>[r[0],r])),remaining=prev?.[1].filter(p=>!feed.leads.some(r=>r[0]===p[0]))||[];
   view.innerHTML=`<div class="between"><div><div class="eyebrow">Municipal inventory · ${feed.asof}</div><h2>${feed.leads.length} St. Louis buildings</h2></div><a href="https://www.stlouis-mo.gov/government/property/city-owned-property-search.cfm" target="_blank" rel="noopener">Check with the city ↗</a></div>
+  ${days>=0&&days<=2?'':'<div class="notice"><b>Refresh overdue or date unavailable.</b> Do not assume these leads are still available. Confirm with the city.</div>'}
   <p>St. Louis LRA marks these buildings as 2–4 units. The file includes option and lease statuses and omits prices. Confirm current availability, purchase terms, habitability and unit count before screening. ${c.id!==23?'Opening a lead switches the metro to St. Louis.':''}</p>
   <div class="notice">${prev?'Compared with '+prev[0]+' · '+remaining.length+' no longer shown. Removal does not establish a sale.':'First snapshot '+feed.first+'. Changes appear after the next distinct inventory.'} <a href="${feed.source}">Source CSV</a></div>
   ${table('St. Louis inventory',['Address','Neighborhood','Units','Change','Review'],feed.leads.map(([id,address,n,u],i)=>[esc(address),esc(n),u,prev?!old.has(id)?'Added':JSON.stringify(old.get(id))!==JSON.stringify(feed.leads[i])?'Changed':'Listed':'Baseline',`<button data-lead="${i}">Screen</button>`]))}
@@ -170,7 +177,7 @@ function render(root,ctx){
   ${active.length?table('Tracked properties',['Property','Last seen','Asking','Since first','Stress limit','Room','Status'],active.map(t=>{
     const r=t.last.result,cut=t.last.x.p-t.first.x.p;
     const prior=t.events.at(-2);
-    const crossed=prior&&prior.result.edge!=null&&prior.result.edge<0&&r.edge!=null&&r.edge>=0;
+    const crossed=prior&&Alerts.eligible(prior,inv)&&prior.result.edge!=null&&prior.result.edge<0&&r.edge!=null&&r.edge>=0;
     const tag=prior&&t.last.x.p<prior.x.p?'Price cut':prior&&t.last.x.p>prior.x.p?'Price up':'';
     return [`<button class="flat" data-record="${t.i}">${esc(t.label)}</button><br><small>${esc(city(t.cityId).n)}</small>`,esc(t.last.date),usd(t.last.x.p),usd(cut)+(tag?'<br><small>'+tag+'</small>':''),usd(r.floor),usd(r.edge),!checked(t)?'Further review':r.edge==null?'No crossing':crossed?'New match':r.edge>=0?'Investigate':'Watch']
   })):'<p>Save a first observation or import an authorized inventory. Use the same metro, ID and strategy each time to build price history.</p>'}

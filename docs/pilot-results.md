@@ -2,7 +2,7 @@
 
 [Open the Rochester rent screen](https://kejjeh.github.io/real-estate-intelligence/#rents/54/owner) · [Inspect sales](https://kejjeh.github.io/real-estate-intelligence/#areas/54/owner) · [Rent methodology](rents.md) · [Building assumptions](diligence.md)
 
-**No property is cleared for an offer.** The research question is where to collect better evidence. Two-bedroom apartments, $150 in tenant utilities and $25,000 in initial work are uniform assumptions. Survey rents describe occupied housing in 2020–24. Transfer prices pool distinct years and buildings. None of these combinations identifies a particular listing. Reproduce the snapshot at [319c9cb](https://github.com/Kejjeh/real-estate-intelligence/tree/319c9cbcc820dd7a604fef8426e4bcf47dd7776b).
+**No property is cleared for an offer.** See the [recent-price and forced-sale audit](window-audit.md) before using these pooled estimates. The research question is where to collect better evidence. Two-bedroom apartments, $150 in tenant utilities and $25,000 in initial work are uniform assumptions. Survey rents describe occupied housing in 2020–24. Transfer prices pool distinct years and buildings. None of these combinations identifies a particular listing. Reproduce the snapshot at [319c9cb](https://github.com/Kejjeh/real-estate-intelligence/tree/319c9cbcc820dd7a604fef8426e4bcf47dd7776b).
 
 ## How much of the apparent upside survives?
 

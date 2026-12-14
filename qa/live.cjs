@@ -191,12 +191,21 @@ async function check(browser,width,height){
  await open('rents');
  await page.click('#owner');
  const population=await page.evaluate(()=>({
-  ids:Rents.study.map(String),zips:Object.keys(LocalStudy.zips).length,
+  ids:Rents.study.map(String),assessors:Rents.coverage().filter(a=>a.roll).length,zips:Object.keys(LocalStudy.zips).length,
   mix:Object.keys(LocalStudy.mix).length,rolls:Object.keys(LocalStudy.more).length,
   tracts:Object.values(LocalStudy.tracts).flat().length,
   local:Object.values(Acquired).filter(d=>d.samples?.length).length
  }));
  assert.equal(population.ids.length,25);
+ assert.ok(population.assessors>=25);
+ await page.selectOption('#city','199');
+ assert.match(await page.innerText('#rt-stock'),/Broome County/);
+ await page.selectOption('#city','54');
+ await page.fill('#rt-zip','14621');
+ assert.match(await page.innerText('#rt-recent'),/Monthly cash/);
+ await page.click('#rt-latest');
+ assert.match(await page.innerText('#dg-results'),/Total funding through early sale/);
+ await open('rents');
  assert.equal(population.zips,23611);
  assert.equal(population.mix,23611);
  assert.equal(population.tracts,9901);

@@ -61,7 +61,12 @@ function calendar(numbers,date,alarm=false,stamp=new Date()){
 }
 function render(root,items,inv){
  const rows=queue(items,inv);
- root.innerHTML='<details class="panel"><summary>Review reminders ('+rows.length+')</summary><div class="stack"><p>Open records for this strategy. Compare the last two observations and follow up after seven days. A change can come from edited assumptions. Review alerts never establish a buy signal.</p></div></details>';
+ const triggered=rows.length;
+ const ids=new Set(rows.map(a=>a.id));
+ items.forEach((t,id)=>{
+  if(t.inv===inv&&!t.outcome&&t.events?.length&&!ids.has(id))rows.push({id,label:t.label,messages:['Schedule a check-in']})
+ });
+ root.innerHTML='<details class="panel"><summary>Review reminders ('+triggered+' alerts, '+rows.length+' open)</summary><div class="stack"><p>Select any open record to schedule a private joint review. Compare the last two observations and follow up after seven days. A change can come from edited assumptions. Review alerts never establish a buy signal.</p></div></details>';
  const body=root.querySelector('.stack');
  if(!rows.length){body.insertAdjacentHTML('beforeend','<small>No price cuts, threshold reviews or overdue follow-ups right now.</small>');return}
  const choices=document.createElement('div');choices.className='stack';

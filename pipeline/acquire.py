@@ -187,7 +187,9 @@ def buffalo():
         if r and str(a.get('class_code'))=='220':r[5].append((date(a.get('sale_date')),num(a.get('sale_price'))))
     result=summary(stock.values(),'Buffalo city · neighborhood','2026 roll, classes 220/230 and four-unit 411. Class 220 sales by print key. Check terms.',['https://data.buffalony.gov/d/'+k for k in ['4t8s-9yih','tndx-c4xz']],True)
 
-    byzip=summary([['ZIP '+v,*stock[k][1:]] for k,v in zipcodes.items()],'Buffalo city by ZIP','Same class 220, grouped by situs ZIP.',[])
+    byzip=summary([['ZIP '+v,*stock[k][1:]] for k,v in zipcodes.items()],'Buffalo city by ZIP','Same class 220, grouped by situs ZIP.',[],True)
+    from buffalo_check import aggregate
+    result['zipWindow']=aggregate(byzip)
     result['zips']=byzip['areas']
     return result
 
