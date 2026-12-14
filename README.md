@@ -6,6 +6,10 @@ Compare buying with renting equivalent housing and investing the same cash. Choo
 
 ## Review a property with a co-owner
 
+[Five-market property audit](docs/shortlist.md) · [Replace estimates with transaction evidence](docs/transaction-evidence.md) · [Open Real duplexes](https://kejjeh.github.io/real-estate-intelligence/#proof/28/owner)
+
+Twelve additional listings were matched to public parcels. Three imports are withheld. All nine remaining examples fall behind the fund at the lower survey rents for both strategies. Use the private review log to record evidence separately for each use and download changes before reloading.
+
 [Five Rochester duplexes](https://kejjeh.github.io/real-estate-intelligence/#proof/54/owner) · [Municipal record audit and cash outcomes](docs/rochester.md). Three properties had open cases and a fourth showed an exemption requiring review. None has verified lease collections.
 
 [Read the five-city price-window audit](docs/window-audit.md) · [Compare recent and pooled prices](https://kejjeh.github.io/real-estate-intelligence/#rents/54/owner) · [Model a forced sale](https://kejjeh.github.io/real-estate-intelligence/#diligence/54/owner)

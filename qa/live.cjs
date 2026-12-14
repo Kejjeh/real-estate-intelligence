@@ -54,6 +54,18 @@ async function check(browser,width,height){
  await open('score');
  await page.locator('#exportBook').waitFor();
  await open('proof');
+ await page.selectOption('#city','41');
+ await page.click('[data-duplex="1"]');
+ await page.selectOption('#dp-scenario','claim');
+ await page.click('#dp-review');
+ assert.equal(await page.inputValue('[data-dg="r2"]'),'825');
+ await page.click('#dg-transaction summary');
+ await page.selectOption('[data-tx="k"]','r2');
+ await page.selectOption('[data-tx="status"]','Conflict');
+ await page.click('[data-tx="add"]');
+ assert.match(await page.innerText('[data-tx="rows"]'),/Conflict/);
+ console.log('Four-market study and private transaction review passed',width);
+ await open('proof');
  await page.selectOption('#city','54');
  await page.locator('#roc-detail').waitFor();
  assert.equal(await page.locator('[data-roc]').count(),5);

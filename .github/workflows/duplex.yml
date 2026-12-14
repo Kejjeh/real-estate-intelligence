@@ -1,0 +1,17 @@
+name: Four-market parcel checks
+on:
+  workflow_dispatch:
+  push:
+    paths: ['pipeline/duplex.py', '.github/workflows/duplex.yml']
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python -m pip install requests
+      - run: python -u pipeline/duplex.py

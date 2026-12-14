@@ -111,6 +111,7 @@ function render(root,ctx){
  <section class="panel stack">
  <div class="between"><div><div class="eyebrow">Rent evidence · ${inv?'Rent both':'Share one unit'}</div><h2>${esc(c.n)}</h2></div><a href="https://github.com/Kejjeh/real-estate-intelligence/blob/main/docs/rents.md">Methods and data ↗</a></div>
  ${c.id===54?'<div class="notice"><a href="#proof/54/'+mode+'"><b>Check five advertised duplexes in 14621 →</b></a> Compare city records, asking rents and cash requirements before using area averages.</div>':''}
+ ${[28,35,41,51].includes(c.id)?'<div class="notice"><a href="#proof/'+c.id+'/'+mode+'">Check three local listings against public records →</a> Review advertised rents, transfers, tax estimates and unresolved conflicts.</div>':''}
  <div class="row">${cities.slice(0,5).join('')}</div>
  <details><summary>Explore the other 20 research markets</summary><div class="row">${cities.slice(5).join('')}</div></details>
  <details id="rt-coverage"><summary>See all markets with local studies · ${rolls.length} assessor studies · ${mapped.length} with mapped transfers</summary>

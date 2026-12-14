@@ -121,8 +121,8 @@ function bills(parts){
 const drafts=new Map();
 function render(root,ctx){
  const {city:c,inv}=ctx,market=c.cbsa,key=String(market);
- if(ctx.seed||!drafts.has(key))drafts.set(key,{x:c.id===54&&ctx.seed?.field?{...ctx.seed.field}:defaults(c,ctx.seed),checks:{},seed:ctx.seed});
- let draft=drafts.get(key);
+ if(ctx.seed||!drafts.has(key))drafts.set(key,{x:[28,35,41,51,54].includes(c.id)&&ctx.seed?.field?{...ctx.seed.field}:defaults(c,ctx.seed),checks:{},seed:ctx.seed});
+ let draft=drafts.get(key),tx;
  const field=(k,label,min=0,max=1e7,step='any')=>`<label>${label}<input type="number" data-dg="${k}" required min="${min}" max="${max}" step="${step}" value="${draft.x[k]}"></label>`;
  const check=(k,label)=>`<label><input type="checkbox" data-check="${k}" ${draft.checks[k]?'checked':''}> ${label}</label>`;
  const line=(a,b)=>`<div class="dg-line"><span>${a}</span><strong>${b}</strong></div>`;
@@ -135,6 +135,7 @@ function render(root,ctx){
      <p>Start with a building, then test cash needs and a forced sale against renting and investing. Figures are illustrative. No calculation establishes market value, approval or affordability.</p>
      <p class="small">${draft.seed?'Imported screen · '+esc(draft.seed.area)+' · '+esc(draft.seed.source)+'. Check each rent and the asking price independently.':'Starting point · '+(Number.isFinite(c.p)?'53-market study':'Local prices model')+'. Metro proxies can differ sharply from a building.'} Edits stay in this tab until reload. A new imported screen replaces this market’s draft.</p>
     </section>
+    <details class="panel" id="dg-transaction"></details>
     <div class="dg-layout">
     <section class="panel stack">
      <div class="between"><h3>Building inputs</h3><small>Whole property · USD</small></div>
@@ -178,7 +179,10 @@ function render(root,ctx){
      <p>All units are unavailable during work. No tenant income or saved housing cost accrues then. Displacement premiums, loan qualification, tax effects on investment returns, legal disputes, special assessments, extra escrow deposits and owner labor are omitted. Check reserve needs separately. Real losses can exceed these cases. Severe rent thresholds use the required pre-shock average per leased unit with equivalent housing held fixed. A dash indicates no solution. The work limit holds downtime fixed.</p>
      <p><a href="https://www.hud.gov/sites/default/files/Housing/documents/40001-hsgh-Update-18.pdf">HUD Handbook 4000.1</a> · <a href="https://www.hud.gov/sites/dfiles/OCHCO/documents/2023-05hsgml.pdf">Premium schedule</a> · <a href="https://github.com/Kejjeh/real-estate-intelligence/blob/main/docs/diligence.md">Calculation guide</a></p></details>
     </div></div></div>`;
+  draft.market=c.n;
+  tx=Transaction.attach(q('transaction'),draft,inv,today,refresh);
   for(const el of root.querySelectorAll('[data-dg]'))el.oninput=()=>{
+   Transaction.invalidate(draft,el.dataset.dg);tx.clear();
    for(const ck of root.querySelectorAll('[data-check]'))ck.checked=false;
    q('date').value='';draft.checks={};refresh()
   };
@@ -195,8 +199,11 @@ function render(root,ctx){
   q('apply').onclick=()=>{
    const out=recalc();if(!out)return;
    const prefix=q('for').value==='rental'?'i':'';
-   for(const k of ['tax','premium'])root.querySelector('[data-dg="'+prefix+k+'"]').value=out[k];
-   root.querySelector('[data-dg="tax"]').oninput();
+   for(const k of ['tax','premium']){
+    Transaction.invalidate(draft,prefix+k);
+    root.querySelector('[data-dg="'+prefix+k+'"]').value=out[k]
+   }
+   root.querySelector('[data-dg="'+prefix+'tax"]').oninput();
    q('totals').textContent+=' · Applied to '+(prefix?'rental':'live-in')+' inputs.'
   };
   recalc();
@@ -219,13 +226,15 @@ function render(root,ctx){
    }
   }
   q('bid').textContent=valid?money(scope(x)):'Incomplete';
-  if(!valid){q('results').innerHTML='<p class="notice" role="status">Results withheld. Complete every visible number and correct any highlighted fields.</p>';return}
-  draft.x=x;
+  if(!valid){tx.update(false);q('results').innerHTML='<p class="notice" role="status">Results withheld. Complete every visible number and correct any highlighted fields.</p>';return}
+  draft.x=x;tx.update(true);
   for(const ck of root.querySelectorAll('[data-check]'))draft.checks[ck.dataset.check]=ck.checked;
   draft.checks.date=q('date').value;
   const overview=[!!inv,!inv].map(k=>{
    const results=Object.keys(scenarios).map(t=>analyze(x,k,t));
    const [,p,,s]=results,flags=gates(x,k,draft.checks);
+   const pending=Transaction.missing(draft,k,today());
+   if(pending.length)flags.push(pending.length+' input reviews outstanding in Transaction evidence');
    return {k,p,s,flags,results}
   });
   const limits=overview.map(({k,p,s,flags,results})=>{
