@@ -136,7 +136,17 @@ def milwaukee():
             b={k.lower().replace('_',''):v for k,v in a.items() if k}
             r=stock.get(b['taxkey'].strip().zfill(10))
             if r and num(b['units'])==r[1]:r[5].append((date(b['saledate']),num(b['saleprice'])))
-    return summary(stock.values(),'Milwaukee city · ZIP','MPROP class 1, 2–4 units. City arm’s-length sales matched by tax key and unit count. Current assessment.',['https://data.milwaukee.gov/dataset/'+k for k in ['mprop','property-sales-data']])
+    U['geom']='https://milwaukeemaps.milwaukee.gov/arcgis/rest/services/property/parcels_mprop/MapServer/2'
+    try:
+        coords={}
+        for pt in arc('geom',"NR_UNITS in (2,3,4) AND C_A_CLASS='1'",'TAXKEY',True):
+            if pt.get('xy'):coords[pt['taxkey'].strip().zfill(10)]=pt['xy']
+        assert len(coords)>20000
+        for code,r in stock.items():r[6]=coords.get(code)
+    except Exception as e:
+        print('::warning::Milwaukee geometry unavailable',repr(e)[:240])
+    data=summary(stock.values(),'Milwaukee city · ZIP','MPROP class 1, 2–4 units. City arm’s-length sales matched by tax key and unit count. Current assessment.',['https://data.milwaukee.gov/dataset/'+k for k in ['mprop','property-sales-data']]+[U['geom']],True)
+    return data
 
 def louis():
     z=zipfile.ZipFile(io.BytesIO(get(U['st']).content))
@@ -164,16 +174,22 @@ def buffalo():
             if len(a)<40000:return
         raise ValueError('Review page limit')
     stock={}
-    for a in data('buf','print_key,neighborhood,property_class_code,number_of_units,year_built,total_living_area,total_value,longitude,latitude'):
+    zipcodes={}
+    for a in data('buf','print_key,zip_code_5_digit,neighborhood,property_class_code,number_of_units,year_built,total_living_area,total_value,longitude,latitude'):
         u={'220':2,'230':3}.get(str(a.get('property_class_code')))
         if not u and num(a.get('number_of_units'))==4 and num(a.get('property_class_code'))==411:u=4
         if u:
             xy=[float(a.get(k) or 0) for k in ('longitude','latitude')]
+            if u==2 and re.fullmatch('142[0-9]{2}',str(a.get('zip_code_5_digit'))):zipcodes[a['print_key']]=str(a['zip_code_5_digit'])
             stock[a['print_key']]=record(a.get('neighborhood'),u,a.get('year_built'),a.get('total_living_area'),a.get('total_value'),xy=xy)
     for a in data('bs','print_key,sale_date,sale_price,class_code'):
         r=stock.get(a.get('print_key'))
         if r and str(a.get('class_code'))=='220':r[5].append((date(a.get('sale_date')),num(a.get('sale_price'))))
-    return summary(stock.values(),'Buffalo city · neighborhood','2026 roll, classes 220/230 and four-unit 411. Class 220 sales by print key. Check terms.',['https://data.buffalony.gov/d/'+k for k in ['4t8s-9yih','tndx-c4xz']],True)
+    result=summary(stock.values(),'Buffalo city · neighborhood','2026 roll, classes 220/230 and four-unit 411. Class 220 sales by print key. Check terms.',['https://data.buffalony.gov/d/'+k for k in ['4t8s-9yih','tndx-c4xz']],True)
+
+    byzip=summary([['ZIP '+v,*stock[k][1:]] for k,v in zipcodes.items()],'Buffalo city by ZIP','Same class 220, grouped by situs ZIP.',[])
+    result['zips']=byzip['areas']
+    return result
 
 def city(k):
     specs={

@@ -14,4 +14,4 @@ jobs:
         with:
           persist-credentials: false
       - run: pip install requests openpyxl
-      - run: python -u pipeline/lab_sources.py
+      - run: python -u pipeline/more.py
