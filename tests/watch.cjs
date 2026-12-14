@@ -1,7 +1,7 @@
 'use strict';
 global.window=global;
 const assert=require('node:assert/strict');
-for(const k of ['data/markets','data/localStudy','data/listingWatch','rents','finance','diligence','watch'])require('../site/'+k);
+for(const k of ['data/markets','data/localStudy','data/listingWatch','rents','finance','diligence','basis','watch'])require('../site/'+k);
 const L=ListingWatch,d=ListingSnapshot;
 for(const a of d.rows)for(const inv of [false,true]){
  const v=L.evaluate(a,inv,d.run);
@@ -19,3 +19,25 @@ for(const change of [{record:null},{status:'pending'},{status:'contingent'},{sta
 for(const change of [{transfer:'2026-12-10'},{lead:[]},{notices:[['A','Yes']]},{kind:'1-FAMILY'}])assert.ok(!ev({...a,record:{...a.record,...change}}).x);
 assert.ok(ev({...a,occupancy:'occupied'},true).x);
 console.log('Watch gates and dated changes passed.');
+
+{
+ const {estimate,revise}=PropertyBasis,now='2026-12-14',base=ev(a).x;
+ const calc=(market,parcel,ask,assessed,netTax)=>estimate({market,parcel,ask,record:{assessed,netTax}},{tax:1000,itax:1100},now);
+ assert.equal(calc(35,'01104061',179900,48650,3254.36).tax,4212);
+ assert.equal(calc(41,'3070375000',160000,164200).tax,4804);
+ assert.equal(calc(28,'0047N00328000000',220000,51100).tax,2858);
+ assert.equal(calc(28,'other',220000,51100).tax,1100);
+ const data={r2:975,r2Offsets:300,policy:1700,extras:200,until:now,tax:5010,replace:true,roof:1000,water:0,wire:0,structure:0,lead:0,asbestos:0,hvac:0,other:200,delay:2};
+ for(const inv of [false,true]){
+  const y=revise(base,inv,data,now);
+  assert.equal(y.r2,950);assert.equal(y.equiv,base.equiv);
+  assert.equal(y[inv?'ipremium':'premium'],1900);
+  assert.equal(y[inv?'premium':'ipremium'],base[inv?'premium':'ipremium']);
+  assert.equal(y[inv?'itax':'tax'],5010);
+  assert.equal(Diligence.run(y,inv).rehab,1380);
+  assert.equal(Diligence.run(y,inv,'severe').months,5);
+  assert.ok(Diligence.run(revise(base,inv,{r2:base.r2+100,r2Offsets:0},now),inv).cash>Diligence.run(base,inv).cash);
+ }
+ for(const patch of [{until:'2026-12-13'},{roof:NaN},{delay:1.2},{extras:-1},{r2Offsets:12000},{tax:0}])assert.throws(()=>revise(base,false,{...data,...patch},now));
+ assert.equal(base.other,25000)
+}

@@ -63,10 +63,10 @@ function evaluate(a,inv,now=today()){
  const rents=local&&a.beds.map(b=>Rents.localRate(local,b,150)?.low);
  if(!rents?.every(v=>Number.isFinite(v)&&v>0)){h.push('No usable local rent data');return result}
  const x=Diligence.defaults(city,{price:a.ask,rent:rents[0],work:25000});
- const tax=Math.ceil(Math.max(x.tax,x.itax,a.tax||0,r.netTax||0));
+ const basis=PropertyBasis.estimate(a,x,now),tax=basis.tax;
  Object.assign(x,{tax,itax:tax,common:150,management:8,r1:rents[0],r2:rents[1],equiv:rents[0]});
  const plan=Diligence.run(x,inv),flat=Diligence.run(x,inv,'flat'),severe=Diligence.run(x,inv,'severe');
- return Object.assign(result,{x,plan,flat,severe})
+ return Object.assign(result,{x,plan,flat,severe,basis})
 }
 
 function render(root,ctx){
@@ -93,7 +93,7 @@ function render(root,ctx){
  <details><summary>Market coverage and screening assumptions</summary>
  ${Object.entries(names).map(([i,n])=>`<p><b>${n}</b> · last searched ${data.coverage[i]||'unknown'} · ${data.rows.filter(v=>v.market==i&&v.seen===data.coverage[i]).length} addresses logged then · <a href="#proof/${i}/${inv?'rental':'owner'}">Dated audit</a></p>`).join('')}
  <p>Public records queried ${data.run}. A missing result does not establish a sale, compliance or absence of problems. Status, tax, condition, unit delivery and lease terms need independent confirmation. Listings are held after seven days without a new observation. Open cases require current disposition.</p>
- <p>For two equal owners we subtract the survey margin and $150 of utilities from 2020–24 ZIP gross rents. No advertised rent is counted as documented. The larger of available tax fields and metro estimates is used. Planning assumes $25,000 of repairs plus 15%, one month offline, 8% management, $150 shared monthly bills, at least $3,000 annual maintenance and 3% annual price growth. Compare ten years against renting and investing at 8%. Results are pre-tax scenarios per person.</p></details></div>`;
+ <p>For two equal owners we subtract the survey margin and $150 of utilities from 2020–24 ZIP gross rents. No advertised rent is counted as documented. The highest available tax figure across reported amounts, market budgets and parcel scenarios is used. Planning assumes $25,000 of repairs plus 15%, one month offline, 8% management, $150 shared monthly bills, at least $3,000 annual maintenance and 3% annual price growth. Compare ten years against renting and investing at 8%. Results are pre-tax scenarios per person.</p></details></div>`;
  const q=k=>root.querySelector('#watch-'+k);
  function detail(v){
   const {a,h,notes,x,delta,plan,flat,severe}=v,r=a.record;
@@ -107,8 +107,9 @@ function render(root,ctx){
    ${x?`<div class="grid3">${stat('Year 1 cash / mo',money(plan.cash),'Excludes avoided rent')+stat('Flat resale gap',money(flat.gap),'10 years vs fund')+stat('Severe gap',money(severe.gap),'10 years vs fund')}</div>
    <p>Lower rent estimates · ${money(x.r1)} and ${money(x.r2)}. Annual tax scenario · ${money(x.tax)}. Year-one avoided housing cost · ${money(plan.saved)} per month. Planning gap · ${money(plan.gap)} per owner. Unverified inputs remain.</p>
    <p class="notice">Minimum equal rent per leased unit · ${money(floor.cashRent)} for year-one cash break-even and ${money(floor.plan.rent)} for ten-year fund parity. Owner housing savings stay fixed. Verify leases, condition and financing.</p>
-   <button class="primary" id="watch-review">Inspect inputs in Due diligence →</button><small>Replaces the ${names[a.market]} draft. Save your private log first. No evidence is confirmed.</small>`:''}
+   <div id="watch-basis"></div><button class="primary" id="watch-review">Inspect inputs in Due diligence →</button><small>Replaces the ${names[a.market]} draft. Save your private log first. No evidence is confirmed.</small>`:''}
    <details><summary>Recorded status and asking price changes</summary>${a.events.slice().reverse().map(e=>'<p>'+esc(e[0])+' · '+esc(e[2])+' · '+money(e[1])+' · source event '+esc(e[3])+'</p>').join('')}<small>Up to eight changes. Historical prices are kept for closed listings. No automatic inference from missing observations.</small></details>`;
+  if(x)PropertyBasis.mount(q('basis'),a,x,inv,v.basis,now,y=>ctx.review({field:y,area:a.address,source:'Private scenario · '+a.parcel+' · recheck dates and all inputs'},a.market));
   if(x)q('review').onclick=()=>ctx.review({field:x,area:a.address,source:'Listing watch · '+a.seen+' · '+a.parcel+' · verify occupancy and all inputs'},a.market)
  }
  function show(){

@@ -95,7 +95,7 @@ def rochester(keys):
 def refresh(i,keys):
     import duplex as d
     sources={28:d.pit,41:lambda keys:d.mke(keys,False),35:d.cle,51:d.buf,54:rochester}
-    keep=set('key address zip kind units transfer amount beds netTax reviewCases notices lead condemnations registry inspections unitField violations health caseDates certificate milestone expires certUnits'.split())
+    keep=set('key address zip kind units assessed sqft transfer amount beds netTax reviewCases notices lead condemnations registry inspections unitField violations health caseDates certificate milestone expires certUnits'.split())
     result={}
     for start in range(0,len(keys),12):
         for a in sources[i](keys[start:start+12]):
