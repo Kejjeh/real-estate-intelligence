@@ -1,0 +1,23 @@
+name: Check metro purchase values
+on:
+  push:
+    branches: [main]
+    paths: ['pipeline/lending.py', '.github/workflows/lending.yml']
+  workflow_dispatch:
+  schedule:
+    - cron: '44 14 20 4,7,10 *'
+permissions:
+  contents: read
+jobs:
+  aggregate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python pipeline/lending.py 2025 --log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: public-valuation-summary
+          path: site/data/lending.js
