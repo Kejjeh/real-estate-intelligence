@@ -179,7 +179,7 @@ function render(root,ctx){
      <p>All units are unavailable during work. No tenant income or saved housing cost accrues then. Displacement premiums, loan qualification, tax effects on investment returns, legal disputes, special assessments, extra escrow deposits and owner labor are omitted. Check reserve needs separately. Real losses can exceed these cases. Severe rent thresholds use the required pre-shock average per leased unit with equivalent housing held fixed. A dash indicates no solution. The work limit holds downtime fixed.</p>
      <p><a href="https://www.hud.gov/sites/default/files/Housing/documents/40001-hsgh-Update-18.pdf">HUD Handbook 4000.1</a> · <a href="https://www.hud.gov/sites/dfiles/OCHCO/documents/2023-05hsgml.pdf">Premium schedule</a> · <a href="https://github.com/Kejjeh/real-estate-intelligence/blob/main/docs/diligence.md">Calculation guide</a></p></details>
     </div></div></div>`;
-  draft.market=c.n;
+  draft.market=c.n;draft.marketId=c.id;
   tx=Transaction.attach(q('transaction'),draft,inv,today,refresh);
   for(const el of root.querySelectorAll('[data-dg]'))el.oninput=()=>{
    Transaction.invalidate(draft,el.dataset.dg);tx.clear();

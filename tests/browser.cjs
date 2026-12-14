@@ -198,6 +198,9 @@ async function checkStudio(page, tab, width) {
       const stamp=await page.locator('#dg-date').getAttribute('max');
       for(const f of ['review','asof'])await page.fill('[data-tx="'+f+'"]',stamp);
       await page.fill('[data-tx="ref"]','TEST_602');
+      await page.fill('[data-tx="until"]',stamp);
+      for(const [f,n] of Object.entries({rent:850,months:2,concession:28,paid:1672,utilities:0}))await page.fill('[data-cost="'+f+'"]',String(n));
+      for(const box of await page.locator('[data-proof]').all())await box.check();
       await page.check('[data-tx="pair"]');
       await page.click('[data-tx="add"]');
       assert.match(await page.innerText('[data-tx="rows"]'),/Recorded/);

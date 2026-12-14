@@ -102,6 +102,13 @@ function render(root,ctx){
    <div class="notice">${esc(names[a.market])} ${a.zip} · Reported · ${esc(a.status)} · ${esc(a.occupancy)} · ${a.beds?a.beds.join(' + ')+' bedrooms':'layout unconfirmed'}<br>Sale event ${a.event} · First seen ${a.first} · Last checked ${a.seen}
    ${delta?'<p>'+delta.label+' · '+money(delta.price)+' on '+delta.date+' → '+money(a.ask)+' ('+money(delta.delta)+')</p>':''}</div>
    <p>${r&&same(a,r)?'Verified parcel match · ':'Missing parcel confirmation · '}${link(sources[a.market],'Public record source')} · Parcel ${esc(a.parcel)} · ${r?esc(r.address)+' · '+esc(r.kind):'not matched'}${r?.transfer?'<br>Transfer field · '+esc(r.transfer)+' · '+money(r.amount):''}</p>
+   <details><summary>Request documents · four outstanding checks</summary>
+   <p>Public records do not confirm private due diligence. Use these drafts separately, with the correct recipient. No requests have been sent.</p>
+   <p><b>Inspector</b> · Please quote an independent inspection of ${esc(a.address)}, ${esc(names[a.market])}, including both units, shared areas, roof, water intrusion, utilities and major systems. Identify inaccessible areas, urgent hazards, specialist referrals and expected downtime. Please provide a written report with photos.</p>
+   <p><b>Listing agent</b> · Please confirm possession and authorized unit count for ${esc(a.address)} and provide redacted executed leases, amendments, concessions, deposits, arrears and a 12-month collections ledger by unit. Please include permit finals, inspection reports, repair invoices and unresolved orders.</p>
+   <p><b>Insurance agent</b> · Please quote ${esc(a.address)} for ${inv?'full rental use':'owner occupancy with the second unit rented'}. Confirm replacement valuation, deductibles, exclusions, rental loss, water backup, flood and wind options, renovation vacancy rules, total annual cost, binding conditions and expiration.</p>
+   <p><b>Lender and settlement agent</b> · Please provide itemized acquisition charges, buyer tax allocation, recording, title, points, credits, deposits, prepaids, escrow and cash due for ${esc(a.address)} at ${money(a.ask)}. Please identify estimates and provide a final reconciliation when available.</p>
+   <p>${Transaction.schedule(a.market)}</p></details>
    ${h.length?'<div class="notice"><b>Financial screen withheld</b><ul>'+h.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></div>':''}
    ${notes.length?'<small>'+notes.map(esc).join(' · ')+'</small>':''}
    ${x?`<div class="grid3">${stat('Year 1 cash / mo',money(plan.cash),'Excludes avoided rent')+stat('Flat resale gap',money(flat.gap),'10 years vs fund')+stat('Severe gap',money(severe.gap),'10 years vs fund')}</div>
