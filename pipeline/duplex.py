@@ -16,11 +16,11 @@ def record(key,address,z,kind,value,area,beds,day,price,xy=None,**extra):
                 transfer=date(day) if not str(day).startswith('9999') else '',
                 amount=num(price) or None,xy=[round(float(v),5) for v in xy] if xy else None,**extra)
 
-def pit():
+def pit(keys=PIT):
     found={}
     for a in rows(get(U['pit']).content):
         k=a['PARID'].strip()
-        if k in PIT:
+        if k in keys:
             assert k not in found
             found[k]=record(k,a['PROPERTYHOUSENUM']+' '+a['PROPERTYADDRESS'],a['PROPERTYZIP'],
                 a['USEDESC'].strip(),a['COUNTYTOTAL'],a['FINISHEDLIVINGAREA'],a['BEDROOMS'],a['SALEDATE'],
@@ -33,23 +33,23 @@ def pit():
         k=(d.get('parid') or d.get('parcelid') or d.get('pin') or '').strip()
         if k in found:
             found[k]['xy']=[round(float(v),5) for v in (d.get('longitude') or d.get('long') or d.get('lon') or d.get('x'),d.get('latitude') or d.get('lat') or d.get('y'))]
-    cases={k:set() for k in PIT}
+    cases={k:set() for k in found}
     for a in rows(get('https://data.wprdc.org/datastore/dump/70c06278-92c5-4040-ab28-17671866f81c').content):
         k=a['parcel_id'].strip()
         if k in found:
             cases[k].add((a['casefile_number'],a['status']))
             if a['status']!='Closed':print('CHECK',k,a['casefile_number'],a['status'],a['investigation_date'])
         elif any(a['address'].upper().startswith(s) for s in ['2112 ABEL','1511 SAINT PATRICK','1511 ST PATRICK','53 CARRICK AVE']):print('ALIAS',k,a['status'])
-    for k in PIT:
+    for k in found:
         found[k]['reviewCases']=sorted({n for n,s in cases[k] if s!='Closed'})
         found[k]['caseStatus']=dict(Counter(s for _,s in cases[k]))
         yield found[k]
 
-def mke():
+def mke(keys=MKE,geo=True):
     found={}
     for a in rows(get(U['mke']).content):
         k=a['TAXKEY'].strip().zfill(10)
-        if k in MKE:
+        if k in keys:
             assert k not in found
             address=' '.join(a[s].strip() for s in ['HOUSE_NR_LO','SDIR','STREET','STTYPE'])
             found[k]=record(k,address,a['GEO_ZIP_CODE'],a['NR_UNITS'].strip()+' units',a['C_A_TOTAL'],
@@ -61,19 +61,22 @@ def mke():
             k=b['taxkey'].strip().zfill(10)
             if k in found and num(b['units'])==2 and date(b['saledate'])==found[k]['transfer']:
                 found[k]['amount']=num(b['saleprice']) or None
+    if not geo:
+        yield from found.values()
+        return
     U['geom']='https://milwaukeemaps.milwaukee.gov/arcgis/rest/services/property/parcels_mprop/MapServer/2'
     for a in arc('geom',"TAXKEY IN ('3102602000','2840522000','2830655000')",'TAXKEY',True):
         found[a['taxkey'].strip().zfill(10)]['xy']=a['xy']
     yield from found.values()
 
-def clechecks():
+def clechecks(ids_in=CLE):
     base='https://services3.arcgis.com/dty2kHktVXHrqO8i/arcgis/rest/services/'
-    results={k:{} for k in CLE}
+    results={k:{} for k in ids_in}
     for service,cols in [('Complaint_Violation_Notices','DW_Parcel,PARCEL_NUMBER,V_PERMIT_ID,ACTIVE_VIOLATION,RECORD_STATUS,ISSUE_DATE'),
                          ('Current_Condemnations','DW_Parcel,Parcel_Number,Active_Condemnation,Condemnation_Date'),
                          ('Lead_Safe_Certificates','DW_Parcel,PARCEL_NUMBER,STATUS,IS_ACTIVE,EXPIRATION_DATE')]:
         root=base+service+'/FeatureServer/0'
-        ids=','.join("'"+v+"'" for v in CLE+[v[:3]+'-'+v[3:5]+'-'+v[5:] for v in CLE])
+        ids=','.join("'"+v+"'" for v in ids_in+[v[:3]+'-'+v[3:5]+'-'+v[5:] for v in ids_in])
         a=get(root+'/query',f='json',where=f"DW_Parcel IN ({ids}) OR PARCEL_NUMBER IN ({ids})",outFields=cols,returnGeometry='false').json()
         assert 'features' in a, str(a)[:280]
         assert not a.get('exceededTransferLimit')
@@ -94,22 +97,30 @@ def clechecks():
             obj.setdefault(k,[]).sort(key=str)
     return results
 
-def cle():
-    checks=clechecks()
+def in_list(keys):
+    if not keys or not all(k.isascii() and k.isdigit() for k in keys):
+        raise ValueError('Invalid parcel list')
+    return " IN ("+','.join("'"+k+"'" for k in keys)+")"
+
+def cle(keys=CLE):
+    where="parcel_id"+in_list(keys)
+    checks=clechecks(keys)
     cols='parcel_id,par_addr_all,parcel_zip,tax_luc_description,tax_assessed_total,cur_tax_year,net_tax_total,last_transfer_date,last_sales_amount,total_res_liv_area'
-    for a in arc('cle',"parcel_id IN ('13514048','13426002','13420012')",cols,True):
+    for a in arc('cle',where,cols,True):
         yield record(a['parcel_id'],a['par_addr_all'].split(',')[0],a['parcel_zip'],a['tax_luc_description'],
                      a['tax_assessed_total'],a['total_res_liv_area'],None,a['last_transfer_date'],a['last_sales_amount'],
                      a['xy'],year=str(a['cur_tax_year']),netTax=a['net_tax_total'],**checks[a['parcel_id']])
 
-def buf():
-    where="sbl in ('0906700002022000','0903900003022000','0797900007010000')"
+def buf(keys=BUF):
+    where="sbl"+in_list(keys)
     cols='sbl,print_key,address,zip_code_5_digit,property_class_code,number_of_units,of_beds,total_living_area,total_value,latitude,longitude,deed_date,sale_price'
     data=get(U['buf'],**{'$select':cols,'$where':where}).json()
     events=get('https://data.buffalony.gov/resource/ivrf-k9vm.json',**{'$select':'sbl,case_number,status,date,uniquekey','$where':where,'$limit':5000}).json()
     assert len(events)<5000
     reg=get('https://data.buffalony.gov/resource/hpqg-ihzt.json',**{'$where':where,'$select':'sbl,licstatus,expdttm,statusdttm,milestone'}).json()
-    inspections=get('https://data.buffalony.gov/resource/92f7-79yg.json',**{'$where':"upper(address) like '41 DUNLOP%' OR upper(address) like '129 ROMA%' OR upper(address) like '77 CLARENCE%'",'$select':'address,sbl,resultdttm,result,compdttm'}).json()
+    terms=["upper(address) like '"+a['address'].upper().replace("'","''")+"%'" for a in data]
+    if not terms:return
+    inspections=get('https://data.buffalony.gov/resource/92f7-79yg.json',**{'$where':" OR ".join(terms),'$select':'address,sbl,resultdttm,result,compdttm'}).json()
     assert len(inspections)<1000 and len(reg)<1000
     for a in data:
         k=a['sbl']

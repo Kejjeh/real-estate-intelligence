@@ -1,0 +1,211 @@
+{
+  "date": "2026-12-14",
+  "checked": [
+    28,
+    35,
+    41,
+    51,
+    54
+  ],
+  "rows": [
+    {
+      "market": 28,
+      "address": "104 Solar St",
+      "zip": "15212",
+      "parcel": "0047N00328000000",
+      "ask": 220000,
+      "event": "2026-10-09",
+      "status": "listed",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "unknown",
+      "tax": 1346,
+      "url": "https://www.redfin.com/PA/Pittsburgh/104-Solar-St-15212/home/74650648",
+      "prior": [
+        "2026-08-26",
+        225000
+      ]
+    },
+    {
+      "market": 28,
+      "address": "1685 Perrysville Ave",
+      "zip": "15212",
+      "parcel": "0023B00202000000",
+      "ask": 265000,
+      "event": "2026-09-29",
+      "status": "conflict",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "unknown",
+      "tax": 1971,
+      "url": "https://www.redfin.com/PA/Pittsburgh/1685-Perrysville-Ave-15212/home/74551403"
+    },
+    {
+      "market": 41,
+      "address": "2854 N 51st St",
+      "zip": "53210",
+      "parcel": "3070375000",
+      "ask": 160000,
+      "event": "2026-12-08",
+      "status": "listed",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "unknown",
+      "tax": null,
+      "url": "https://www.redfin.com/WI/Milwaukee/2854-N-51st-St-53210/unit-2856/home/207296274"
+    },
+    {
+      "market": 41,
+      "address": "2972 N 51st St",
+      "zip": "53210",
+      "parcel": "3070408000",
+      "ask": 199000,
+      "event": "2026-11-07",
+      "status": "listed",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "one vacant",
+      "tax": null,
+      "url": "https://www.redfin.com/WI/Milwaukee/2972-N-51st-St-53210/unit-2972A/home/206274308"
+    },
+    {
+      "market": 35,
+      "address": "2700 Hood Ave",
+      "zip": "44109",
+      "parcel": "01104061",
+      "ask": 179900,
+      "event": "2026-11-12",
+      "status": "listed",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "one vacant",
+      "tax": 3254,
+      "url": "https://www.redfin.com/OH/Cleveland/2700-Hood-Ave-44109/home/66580269",
+      "prior": [
+        "2026-09-07",
+        189900
+      ]
+    },
+    {
+      "market": 35,
+      "address": "3224 W 43rd St",
+      "zip": "44109",
+      "parcel": "00728179",
+      "ask": 159000,
+      "event": "2026-12-03",
+      "status": "listed",
+      "beds": null,
+      "occupancy": "unknown",
+      "tax": 1959,
+      "url": "https://www.redfin.com/OH/Cleveland/3224-W-43rd-St-44109/home/66591359",
+      "prior": [
+        "2026-11-01",
+        169900
+      ]
+    },
+    {
+      "market": 51,
+      "address": "315 Grant St",
+      "zip": "14213",
+      "parcel": "0887500005024000",
+      "ask": 209000,
+      "event": "2026-10-29",
+      "status": "listed",
+      "beds": null,
+      "occupancy": "one vacant",
+      "tax": 664,
+      "url": "https://www.redfin.com/NY/Buffalo/315-Grant-St-14213/home/79407849",
+      "prior": [
+        "2026-10-01",
+        229000
+      ]
+    },
+    {
+      "market": 51,
+      "address": "162 14th St",
+      "zip": "14213",
+      "parcel": "0996800002008000",
+      "ask": 210000,
+      "event": "2026-11-25",
+      "status": "conflict",
+      "beds": null,
+      "occupancy": "unknown",
+      "tax": 812,
+      "url": "https://www.redfin.com/NY/Buffalo/162-14th-St-14213/home/92530512"
+    },
+    {
+      "market": 54,
+      "address": "1525-1527 Clifford Ave",
+      "zip": "14609",
+      "parcel": "10636000030160000000",
+      "ask": 75000,
+      "event": "2026-11-14",
+      "status": "listed",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "occupied",
+      "tax": 978,
+      "url": "https://www.redfin.com/NY/Rochester/1527-Clifford-Ave-14609/home/79421388"
+    },
+    {
+      "market": 54,
+      "address": "340 Champlain St",
+      "zip": "14611",
+      "parcel": "12059000020330000000",
+      "ask": 180000,
+      "event": "2026-11-07",
+      "status": "listed",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "unknown",
+      "tax": null,
+      "url": "https://www.redfin.com/NY/Rochester/340-Champlain-St-14611/home/201410945"
+    },
+    {
+      "market": 54,
+      "address": "597 Avenue D",
+      "zip": "14621",
+      "parcel": "09179000030620000000",
+      "ask": 95000,
+      "event": "2026-07-20",
+      "status": "listed",
+      "beds": [
+        3,
+        3
+      ],
+      "occupancy": "unknown",
+      "tax": 2472,
+      "url": "https://www.redfin.com/NY/Rochester/597-Avenue-D-14621/home/79420191"
+    },
+    {
+      "market": 51,
+      "address": "1967 Niagara St",
+      "zip": "14207",
+      "parcel": "0883300001037000",
+      "ask": 145000,
+      "event": "2026-08-26",
+      "status": "listed",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "unknown",
+      "tax": 314,
+      "url": "https://www.redfin.com/NY/Buffalo/1967-Niagara-St-14207/home/73018075"
+    }
+  ]
+}

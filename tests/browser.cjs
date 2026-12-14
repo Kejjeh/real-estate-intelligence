@@ -303,6 +303,16 @@ async function checkStudio(page, tab, width) {
       await page.selectOption('#city','28');
       await page.fill('#ac-find','15212');
       assert.ok((await page.locator('#ac-table tbody tr').count())>=1);
+      await page.click('[data-ac="watch"]');
+      assert.ok(page.url().endsWith('/watch'));
+      await page.selectOption('#watch-filter','all');
+      for(const market of ['28','35','41','51','54']){
+        await page.selectOption('#watch-city',market);
+        assert.ok(await page.locator('[data-watch]').count()>=2);
+        await page.locator('[data-watch]').first().click();
+        assert.doesNotMatch(await page.innerText('#watch-detail'),/NaN|undefined/);
+      }
+      await checkLayout(page,'duplex watch',width);
       await page.click('[data-ac="feed"]');
       assert.ok(page.url().endsWith('/feed'));
       await page.click('[data-lead="0"]');
@@ -534,6 +544,7 @@ async function social(browser,origin,axe=false){
  for(const tab of ['overview','pricing','proof','score','ballot','draft','areas','acquire','rents','diligence','move']){
   await go(tab);
   if(tab==='proof')await a.selectOption('#city','54');
+  if(tab==='acquire')await a.click('[data-ac="watch"]');
   await checkLayout(a,tab,390);
   if(axe){
    if(!await a.evaluate(()=>!!window.axe))await a.addScriptTag({path:require.resolve('axe-core/axe.min.js')});

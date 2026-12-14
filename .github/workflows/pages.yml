@@ -2,7 +2,7 @@ name: Verify and publish
 on:
   push:
     branches: [main]
-    paths: ['site/**', 'tests/**', '.github/workflows/pages.yml']
+    paths: ['site/**', 'tests/**', 'observations/*.json', 'pipeline/watch.py', '.github/workflows/pages.yml']
   workflow_run:
     workflows: ['Refresh forecast ledger', 'Refresh public property records']
     types: [completed]
@@ -24,6 +24,11 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
+      - name: Validate dated discoveries and match public records
+        run: |
+          python tests/watch.py
+          python -m pip install requests
+          python -u pipeline/watch.py
       - run: |
           node tests/release.cjs
           python tests/score.py

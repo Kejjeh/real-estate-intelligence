@@ -69,7 +69,7 @@ function overview(el,{city,inv}){
  </section>
  <div class="tour"><b>60-second tour</b><a href="#draft/14/rental/28">01 &nbsp; Pick a city</a><a href="#proof/14/rental">02 &nbsp; Test real rents</a><a href="#ballot/14/rental">03 &nbsp; Vote separately</a><a href="#score/14/rental">04 &nbsp; Check the model</a></div>
  <section class="panel stack"><div class="between"><h2>Before you make an offer</h2><a href="https://github.com/Kejjeh/real-estate-intelligence/blob/main/docs/rents.md">Evidence guide</a></div>
- <div class="notice"><b>Research only.</b> A favorable metro result can still require monthly cash from both owners. Check the recent price window, the stress case and a forced early sale before treating any screen as a lead. <a href="#proof/28/owner">Check individual properties across five markets →</a></div>
+ <div class="notice"><b>Research only.</b> A favorable metro result can still require monthly cash from both owners. Check the recent price window, the stress case and a forced early sale before treating any screen as a lead. <a href="#proof/28/owner">See the five-market audit →</a> · <a href="#acquire/54/owner/watch">Open Duplex watch →</a></div>
  <div class="rt-grid">${[['rents','Check rents','Survey margins and signed leases'],['areas','Compare sales','Nearby transfers and error checks'],['diligence','Test the building','Bids, carrying costs and financing'],['move','Compare daily life','Two independent priority lists']].map(([k,v,n],i)=>'<a href="'+hash(k)+'"><small>0'+(i+1)+'</small><b>'+v+'</b><small>'+n+'</small></a>').join('')}</div>
  <small>Market screens rely on historical estimates. Verify each property with independent documents, a lender and an inspection. A positive model gap can coexist with a monthly cash shortfall.</small></section>
  <div class="quick-flow">${[['analyst','Ask a question','Compare 53 markets'],['deals','Review deals','Screen and vote'],['partners','Plan together','Test a partner exit'],['report','Write a report','Download a PDF']].map(([t,a,b])=>`<button data-go="${t}">${icon(tabs.find(q=>q[0]===t)[2])}<span>${a}<small>${b}</small></span></button>`).join('')}</div>
@@ -297,7 +297,7 @@ function loadRoute(profile=false){
  const inv=mode?mode==='rental':state.inv;
  const tab=def[0],comparing=tab==='compare'||tab==='scenarios';state={tab,id,inv};
  if(tab==='draft')state.second=current(extra)?.id!==id&&current(extra)?.id || (id===28?14:28);
- if(tab==='acquire'&&['board','results','feed'].includes(extra))state.acq=extra;
+ if(tab==='acquire'&&['board','results','feed','watch'].includes(extra))state.acq=extra;
  if(tab==='areas')state.zone=Parcels.zone(tier(id).id,extra);
  if(tab==='proof')state.sample=FieldCases[Number(extra)]?.[0]===id?Number(extra):id===14?FieldCases.findIndex(c=>c[0]===id):-1;
  if(tab==='ballot')state.invite=Ballot.parse(extra);
@@ -332,7 +332,7 @@ function loadRoute(profile=false){
    history.replaceState(null,'',hash());
    $('nav').querySelector('[data-tab="areas"]').href=hash();
  };
- const ctx={review:seed=>{pendingReview=seed;navigate('diligence',id,inv)},seed:tab==='diligence'?pendingReview:null,acq:state.acq,selectAcq:k=>{if(state.tab==='acquire'){state.acq=k==='areas'?null:k;history.replaceState(null,'',hash());$('nav').querySelector('[data-tab=acquire]').href=hash()}},zone:state.zone,locate,sample:state.sample,chooseCase,second:state.second,invite:state.invite,city:current(id)||{cbsa:tier(id).id,n:tier(id).n,id},cities:Markets,tab,inv,select:id=>navigate(tab,id),go:navigate,reflect,signal:lifetime.signal};
+ const ctx={review:(seed,market=id)=>{pendingReview=seed;navigate('diligence',market,inv)},seed:tab==='diligence'?pendingReview:null,acq:state.acq,selectAcq:k=>{if(state.tab==='acquire'){state.acq=k==='areas'?null:k;history.replaceState(null,'',hash());$('nav').querySelector('[data-tab=acquire]').href=hash()}},zone:state.zone,locate,sample:state.sample,chooseCase,second:state.second,invite:state.invite,city:current(id)||{cbsa:tier(id).id,n:tier(id).n,id},cities:Markets,tab,inv,select:id=>navigate(tab,id),go:navigate,reflect,signal:lifetime.signal};
  const target=document.createElement('div');root.replaceChildren(target);
  pendingReview=null;
  const views={rents:Rents.render,move:Move.render,diligence:Diligence.render,pricing:Research.pricing,score:Research.score,proof:id===54?RochesterStudy.render:state.sample>=0?Research.proof:Shortlist.render,ballot:Ballot.render,overview,cities,compare:Compare.render,scenarios:AtlasStudy.compare,all:AtlasStudy.render,districts:DistrictView.render,analyst:window.Analyst?.render,draft:Draft.render,replay:window.Replay?.render,partners:window.Partners?.render,acquire:Acquire.render,areas:Parcels.render,deals:inventory,building:Building.render,report:Briefing.render,validation:window.Validation?.render,map:MapView.render,landlord:Finance.render,buy:Finance.render,property:Property.render,backtest:Backtest.render,risk:window.Risk?.render,lab:Lab.render,clusters:Lab.render,data:library,methods:methodology};
@@ -346,7 +346,7 @@ function loadRoute(profile=false){
  }
  if(tab==='proof'){
   const jump=document.createElement('div');jump.className='notice rt-menu';
-  jump.innerHTML='<b>Property checks</b> · '+[[28,'Pittsburgh'],[41,'Milwaukee'],[35,'Cleveland'],[51,'Buffalo'],[54,'Rochester']].map(([i,n])=>'<a href="#proof/'+i+'/'+(inv?'rental':'owner')+'">'+n+'</a>').join(' · ');root.insertBefore(jump,target)
+  jump.innerHTML='<a href="#acquire/'+id+'/'+(inv?'rental':'owner')+'/watch">Duplex watch →</a> · <b>Property checks</b> · '+[[28,'Pittsburgh'],[41,'Milwaukee'],[35,'Cleveland'],[51,'Buffalo'],[54,'Rochester']].map(([i,n])=>'<a href="#proof/'+i+'/'+(inv?'rental':'owner')+'">'+n+'</a>').join(' · ');root.insertBefore(jump,target)
  }
  views[tab](target,ctx);
  if(!current(id)&&!['areas','score','pricing','ballot','rents','move','diligence'].includes(tab)){

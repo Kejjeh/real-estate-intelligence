@@ -128,7 +128,7 @@ function render(root,ctx){
  <div class="row" style="flex-wrap:wrap">${[[28,'pittsburgh-pa'],[41,'milwaukee-wi'],[54,'rochester-ny'],[35,'cleveland-oh'],[51,'buffalo-ny']].map(([id,slug])=>`<a class="btn ${id===c.id?'primary':''}" href="https://www.zillow.com/${slug}/duplex/" target="_blank" rel="noreferrer noopener">${esc(city(id).n)} ↗</a>`).join('')}</div>
  <p>For both owners to receive updates, share the same filtered search URL privately. Each owner can <a href="https://zillow.zendesk.com/hc/en-us/articles/213395508-Saved-Searches-and-Saved-Homes" target="_blank" rel="noreferrer noopener">save the search and set notifications</a> on their own account. Recheck the filters after opening the link.</p>
  <small>External searches do not change the selected metro or send any private inputs. Add a verified listing in Tracked deals under the correct city. This site does not subscribe you or synchronize accounts.</small></details>
- <div class="row ac-tabs">${[['areas','Area rankings'],['feed','City leads · St. Louis'],['board','Tracked deals'],['results','Outcomes']].map(([k,v])=>`<button type="button" data-ac="${k}">${v}</button>`).join('')}</div>
+ <div class="row ac-tabs">${[['areas','Area rankings'],['watch','Duplex watch'],['feed','City leads · St. Louis'],['board','Tracked deals'],['results','Outcomes']].map(([k,v])=>`<button type="button" data-ac="${k}">${v}</button>`).join('')}</div>
  <div id="ac-msg" role="status"></div>
  <section class="panel stack" id="ac-view"></section>
  <details class="panel"><summary>How to read these results</summary><p>The estimate compares two equal owners over ten years with renting and investing. It uses the Deal Room stress test. Rent and equivalent housing fall 10%, vacancy rises three points, insurance and upfront work rise 25%, and annual appreciation drops two points. The model holds utilities fixed while solving for the highest building price that reaches parity. This test differs from the operating stress in Parcels.</p>
@@ -144,8 +144,12 @@ function render(root,ctx){
  const field=(k,label,v='',min=0,max=1e8,required=true)=>`<label>${label}<input id="ac-${k}" type="number" step="any" min="${min}" max="${max}" ${required?'required':''} value="${v}"></label>`;
  const show=k=>{
   section=k;ctx.selectAcq(k);msg('');
+  q('discover').hidden=k==='watch';
+  root.querySelector('.ac-top').hidden=k==='watch';
+  view.nextElementSibling.hidden=k==='watch';
   for(const b of root.querySelectorAll('[data-ac]')){b.classList.toggle('primary',b.dataset.ac===k);b.setAttribute('aria-pressed',String(b.dataset.ac===k))}
   if(k==='areas')local(view,c,inv);
+  if(k==='watch')ListingWatch.render(view,ctx);
   if(k==='feed')inventory();
   if(k==='board')board();
   if(k==='results')outcomes()

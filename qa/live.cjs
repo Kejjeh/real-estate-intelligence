@@ -198,6 +198,13 @@ async function check(browser,width,height){
   await page.selectOption('#city',id);
   assert.ok(await page.locator('#ac-view tbody tr').count()>0);
  }
+ await page.click('[data-ac="watch"]');
+ assert.ok(page.url().endsWith('/watch'));
+ await page.selectOption('#watch-filter','all');
+ assert.ok(await page.locator('[data-watch]').count()>=12);
+ await page.selectOption('#watch-city','54');
+ assert.ok(await page.locator('[data-watch]').count()>=3);
+ console.log('Live duplex watch passed',width,await page.evaluate(()=>ListingSnapshot.date));
  await page.click('[data-ac="feed"]');
  assert.ok(page.url().endsWith('/feed'));
  await page.reload();

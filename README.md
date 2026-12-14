@@ -4,6 +4,12 @@
 
 Compare buying with renting equivalent housing and investing the same cash. Choose a metro and financing mode, then move from a national comparison to a specific building. The public snapshot is dated **14 December 2026**. The observation periods vary by source.
 
+## Follow new listings and price changes
+
+[Open Duplex watch](https://kejjeh.github.io/real-estate-intelligence/#acquire/54/owner/watch) · [Coverage and update rules](docs/listing-watch.md) · [Dated public observations](observations)
+
+The watch checks public sale leads in Pittsburgh, Milwaukee, Cleveland, Buffalo and Rochester against local property records. It distinguishes first observations from prior asking prices, blocks unresolved records and carries eligible estimates into the private review worksheet. The scheduled search is a sample. Verify status and obtain original documents before relying on any result.
+
 ## Review a property with a co-owner
 
 [Five-market property audit](docs/shortlist.md) · [Replace estimates with transaction evidence](docs/transaction-evidence.md) · [Open Real duplexes](https://kejjeh.github.io/real-estate-intelligence/#proof/28/owner)

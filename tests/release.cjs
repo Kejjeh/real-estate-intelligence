@@ -52,5 +52,5 @@ for(let i=0;i<2;i++){
 require('../site/checks.js');
 assert.equal(typeof BuildingCostGuide.html,'function');
 assert.equal(Markets.filter(m=>Array.isArray(LocalChecks[m.id])).length,53,'building cost guide must preserve city law sources');
-for(const test of ['parcels','research','audit','finance','property','export','lab','risk','studio','replay','analyst','areas','building','partners','deals','validation','draft','compare','evidence','context','districts','atlasstudy','expanded','acquire','independent','diligence','alerts','matches','move','rents','decision','rochester','shortlist'])cp.execFileSync(process.execPath,['tests/'+test+'.cjs'],{stdio:'inherit'});
+for(const test of ['parcels','research','audit','finance','property','export','lab','risk','studio','replay','analyst','areas','building','partners','deals','validation','draft','compare','evidence','context','districts','atlasstudy','expanded','acquire','independent','diligence','alerts','matches','move','rents','decision','rochester','shortlist','watch'])cp.execFileSync(process.execPath,['tests/'+test+'.cjs'],{stdio:'inherit'});
 console.log('Release passed for 387 metros, 106 underwriting screens, static integrity and regression cases.');
