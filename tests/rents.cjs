@@ -9,6 +9,10 @@ assert.deepEqual(Rents.localRate(LocalStudy.zips['15210'],2,150),{base:783,low:6
 assert.equal(Rents.localRate([500,190],1,50).low,null);
 assert.equal(Rents.localRate([500,null],1,0).base,null);
 assert.equal(Rents.localRate(undefined,1,50).low,null);
+assert.equal(Object.keys(LocalStudy.mix).length,23611);
+assert.equal(Rents.represent('44114').weak,true);
+assert.equal(Rents.represent('14621').weak,false);
+assert.equal(Rents.represent('00000').weak,true);
 let tested=0;
 for(const id of Rents.focus){
  const c=Markets.find(m=>m.id===id),d=Acquired[id];

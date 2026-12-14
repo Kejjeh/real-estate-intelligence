@@ -106,7 +106,7 @@ function render(root,ctx){
  const field=(k,label,min=0,max=1e7,step='any')=>`<label>${label}<input type="number" data-dg="${k}" required min="${min}" max="${max}" step="${step}" value="${draft.x[k]}"></label>`;
  const check=(k,label)=>`<label><input type="checkbox" data-check="${k}" ${draft.checks[k]?'checked':''}> ${label}</label>`;
  const line=(a,b)=>`<div class="dg-line"><span>${a}</span><strong>${b}</strong></div>`;
- const ref=w.LocalChecks?null:refs[c.id];
+ const ref=w.BuildingCostGuide?null:refs[c.id];
  const q=k=>root.querySelector('#dg-'+k);
  function mount(){
   root.innerHTML=`<div class="dg stack">
@@ -131,7 +131,7 @@ function render(root,ctx){
       <div class="dg-fields">${field('tax','Live-in tax / yr')+field('premium','Live-in insurance / yr')+field('itax','Rental tax / yr')+field('ipremium','Rental insurance / yr')+field('maint','Recurring upkeep / yr')+field('common','Shared bills / mo')}</div>
       <small>Costs stay fixed in dollars as you edit price and scope. Re-enter property estimates for each ask. Upkeep is modeled as spending, including recurring replacements. Exclude items already in the work budget.</small>
      </details>
-     ${w.LocalChecks?.html(c.id)||''}
+     ${w.BuildingCostGuide?.html(c.id)||''}
      <details><summary>Financing & benchmark</summary>
       <p class="small">Use current written <a href="https://www.consumerfinance.gov/ask-cfpb/what-is-a-loan-estimate-en-1995/">loan estimates</a>. Include points and lender fees in buying costs. Confirm co-borrower occupancy, condition, reserve requirements and unit count with the lender.</p>
       <div class="dg-fields">${field('rate','FHA note rate (%)',0,30)+field('invest','Investor rate (%)',0,30)+field('buy','Buying costs (%)',0,20)+field('sell','Selling costs (%)',0,20)+field('stock','Fund return (%)',4,20)+field('limit','FHA base loan cap',0,1e8)+field('appraiser','Appraised all-unit rent / mo',0,2e6)+field('allowance','Appraiser loss allowance (%)',0,100)}</div>

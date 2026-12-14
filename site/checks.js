@@ -59,5 +59,5 @@
         link(['NAIC table 4 (PDF)', 'https://content.naic.org/sites/default/files/publication-hmr-zu-homeowners-report.pdf#page=' + local.pdf]) + '</p>' : '') +
       '<small>Sources reviewed December 14, 2026. External lookups open separately. No address is sent by these links.</small></details>';
   }
-  scope.LocalChecks = Object.freeze({html});
+  scope.BuildingCostGuide = Object.freeze({html});
 })(typeof window === 'undefined' ? globalThis : window);

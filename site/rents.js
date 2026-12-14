@@ -20,11 +20,17 @@ function threshold(c,price,inv,work){
  const cutoff=Math.max(0,Math.ceil(-g/m));
  return gap(cutoff)>=-.0001&&(!cutoff||gap(cutoff-1)<.0001)?cutoff:null
 }
+function represent(zip){
+ const [pct,margin]=LocalStudy.mix?.[zip]||[];
+ const known=Number.isFinite(pct)&&Number.isFinite(margin);
+ return {known,pct,margin,weak:!known||pct<10||margin>=pct,label:known?pct.toFixed(1)+'% \u00b1 '+margin.toFixed(1)+' pp':'Unavailable'}
+}
 function screen(c,area,beds=2,utility=150,work=25000){
  const zip=area[0].match(/^ZIP (\d{5})$/)?.[1],rate=localRate(LocalStudy.zips[zip],beds,utility);
  const p=area[8],enough=p>0&&area[7]>=5;
  const required=[false,true].map(inv=>enough?threshold(c,p,inv,work):null);
- return {area,zip,rate,p,required,room:required.map(n=>n!=null&&rate.low!=null?rate.low-n:null)}
+ const mix=represent(zip);
+ return {area,zip,rate,p,required,mix,flag:mix.weak||area[7]<10,room:required.map(n=>n!=null&&rate.low!=null?rate.low-n:null)}
 }
 function leases(entries,now){
  const seen=new Set(),vals=[];
@@ -32,7 +38,7 @@ function leases(entries,now){
   const [id,date,value]=row.map(s=>s.trim());
   if(!id&&!date&&!value)continue;
   const days=(Date.parse(now)-Date.parse(date))/86400000;
-  if(!id||seen.has(id.toLowerCase())||!Number.isFinite(days)||days<0||days>180||!Number.isFinite(+value)||+value<1||+value>100000)throw Error('Give each lease a unique code, a date in the past 180 days and rent above $0.');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(days)||new Date(date).toISOString().slice(0,10)!==date||!id||seen.has(id.toLowerCase())||days<0||days>180||!Number.isFinite(+value)||+value<1||+value>100000)throw Error('Give each lease a unique code, a date in the past 180 days and rent above $0.');
   seen.add(id.toLowerCase());vals.push(+value)
  }
  vals.sort((a,b)=>a-b);
@@ -75,7 +81,7 @@ function render(root,ctx){
  const gross=r=>r.gross?money(r.gross)+' ± '+money(r.moe):'Unavailable';
  const utilities=()=>q('cost').valueAsNumber,bed=()=>+q('beds').value;
  const valid=()=>q('cost').validity.valid&&q('work').validity.valid;
- const act=(rate,reason)=>ctx.review({rent:Math.round(rate),price:picked?.p,area:picked?.area[0]||c.n,source:reason,work:+q('work').value});
+ const act=(rate,reason)=>ctx.review({rent:Math.round(rate),price:picked?.p,area:picked?.area[0]||c.n,source:reason+(picked?.flag?' (thin or mismatched evidence)':''),work:+q('work').value});
  function leaseCheck(){
   try{
    const ls=leases([1,2,3,4,5].map(i=>[...root.querySelectorAll('[data-l="'+i+'"]')].map(t=>t.value)),new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10));
@@ -86,9 +92,10 @@ function render(root,ctx){
  }
  function inspect(){
   const zip=q('zip').value.trim(),rate=localRate(LocalStudy.zips[zip],bed(),utilities());
-  const r=picked?.zip===zip?picked:null;
+  const r=picked?.zip===zip?picked:null,mix=represent(zip);
   q('local').innerHTML=!valid()?'Check utilities and upfront work.':!zip?'Enter a ZIP area or inspect the county tracts below.':!LocalStudy.zips[zip]?'No matching survey data.':`<b>ZIP area ${esc(zip)} · ${bed()} BR · ${r?'matched by ZIP':'standalone lookup, metro selection unchanged'}</b>
   <div class="grid3">${panel('Gross rent',gross(rate),'ACS 90% margin')+panel('Less utilities',money(rate.base),'Monthly contract proxy')+panel('Low reference',money(rate.low),'After survey margin')}</div>
+  <div class="notice"><b>Renters in two-unit buildings</b> &nbsp; ${mix.label} of renter households, all bedroom counts. ${mix.weak?'The duplex share is small or uncertain. Avoid using this area rent to value a duplex.':'The rent estimate still mixes building types.'} ${r&&r.area[7]<10?'Fewer than ten qualifying sales.':''} Check recent duplex leases. <a href="https://data.census.gov/table/ACSDT5Y2024.B25032">ACS B25032</a></div>
   ${r?.p?`<p>At ${money(r.p)} and ${money(+q('work').value)} of work, the monthly rent per unit required before stress is <b>${money(r.required[0])}</b> living in one or <b>${money(r.required[1])}</b> renting both.</p>`:''}
   ${!rate.base?'<p>Insufficient rent precision for a net comparison.</p>':r?.p?'<div class="row"><button id="rt-review" class="primary">Test low rent and repair costs →</button><small>Replaces the due diligence draft for this metro.</small></div>':''}`;
   if(q('review'))q('review').onclick=()=>act(rate.low,'Low ACS rent and historical price, unverified');
@@ -96,13 +103,15 @@ function render(root,ctx){
  }
  function update(){
   const before=picked?.zip;
-  records=valid()?areas.map(a=>screen(c,a,bed(),utilities(),+q('work').value)).sort((a,b)=>(b.room[side]??-Infinity)-(a.room[side]??-Infinity)||b.area[7]-a.area[7]):[];
+  records=valid()?areas.map(a=>screen(c,a,bed(),utilities(),+q('work').value)).sort((a,b)=>Number(a.flag)-Number(b.flag)||(b.room[side]??-Infinity)-(a.room[side]??-Infinity)||b.area[7]-a.area[7]):[];
   picked=records.find(r=>r.zip===(q('zip').value||before))||(!q('zip').value?records[0]:null);
   if(picked)q('zip').value=picked.zip;
+  const measured=records.filter(r=>r.room[side]!=null),above=measured.filter(r=>r.room[side]>=0);
   if(areas.length)q('sales').innerHTML=`<h2>Where does local rent cover the stress case?</h2>
   <p>${esc(d.scope)} · ${esc(d.quality)} ${c.id===51?'Re-grouped by site ZIP.':''} Snapshot ${esc(d.asof)}. The median needs five eligible transfers since 2023. Check recent comparable sales for each building.</p>
-  ${!valid()?'Correct the input amounts above.':grid('ZIP rent screen',['ZIP','Transfers','Median price','Gross rent','Low reference','Required rent','Difference'],records.map((r,i)=>[`<button class="flat" data-rt="${i}">${esc(r.zip)}</button>`,num(r.area[7]),money(r.p),gross(r.rate),money(r.rate.low),money(r.required[side]),`<b class="${r.room[side]<0?'neg':''}">${money(r.room[side])}</b>`]))}
-  <small>Difference = low rent reference less the required rent, per unit per month. A positive difference does not guarantee positive cash flow. <a href="#acquire/${c.id}/${mode}">Assessor sources and limitations</a></small>`;
+  ${valid()?`<div class="notice"><b>${above.length} of ${measured.length}</b> ZIP areas with sufficient data meet the modeled rent requirement. <b>${above.filter(r=>r.flag).length}</b> of those need an extra check for thin sales or building mix. None have verified lease income.</div>`:''}
+  ${!valid()?'Correct the input amounts above.':grid('ZIP rent screen',['ZIP','Transfers','Median price','Duplex share','Gross rent','Low reference','Required rent','Difference'],records.map((r,i)=>[`<button class="flat" data-rt="${i}">${esc(r.zip)}</button>`,num(r.area[7]),money(r.p),esc(r.mix.label)+(r.flag?' &middot; Check':''),gross(r.rate),money(r.rate.low),money(r.required[side]),`<b class="${r.room[side]<0?'neg':''}">${money(r.room[side])}</b>`]))}
+  <small>Check marks fewer than 10 sales, a duplex share below 10% of renter households, or a missing or uncertain share. These judgment calls move areas lower in the list. Margins are in percentage points (pp). Difference = low rent reference less the required rent, per unit per month. A positive difference does not guarantee positive cash flow. <a href="#acquire/${c.id}/${mode}">Assessor sources and limitations</a></small>`;
   for(const b of root.querySelectorAll('[data-rt]'))b.onclick=()=>{picked=records[+b.dataset.rt];q('zip').value=picked.zip;clearLeases();inspect();q('local').scrollIntoView({block:'center'})};
   inspect();drawTracts()
  }
@@ -116,6 +125,6 @@ function render(root,ctx){
  for(const i of root.querySelectorAll('[data-l]'))i.oninput=leaseCheck;
  q('cost').oninput=q('work').oninput=update;q('beds').onchange=()=>{clearLeases();update()};q('county').onchange=drawTracts;update()
 }
-w.Rents={render,localRate,threshold,leases,screen,focus,study};
+w.Rents={render,represent,localRate,threshold,leases,screen,focus,study};
 })(typeof window==='undefined'?globalThis:window);
 

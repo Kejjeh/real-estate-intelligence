@@ -20,3 +20,9 @@ For ZIP 15210, the two-bedroom gross rent is $933 with a $123 margin. Subtractin
 
 The [building review](diligence.md) accepts a starting price, rent and work amount. It has its own downtime, repair, tax, insurance and financing assumptions. Replace each with dated property evidence and set equivalent housing independently. Never add the initial work twice. The severe case is a sensitivity test, with no assigned probability.
 
+
+## Does the local rent describe a duplex?
+
+Use [Census B25032](https://api.census.gov/data/2024/acs/acs5/groups/B25032.html), renter households in two-unit structures divided by all renter households, for a building-mix diagnostic. The percentage uses all bedroom counts. Its approximate 90% margin in percentage points uses the Census subset proportion formula and ratio fallback when the radicand is negative. This cannot identify actual leases or adjust the estimated rent. We flag shares under 10%, unknown shares, a margin at least as large as the estimate or less than ten sales. These are conservative judgment rules. The screen moves flagged areas below the other rows while retaining the raw result for inspection.
+
+For instance, in Cleveland ZIP area 44114 the estimate is 1.36% with a margin of 2.09 percentage points. The ZIP's rent is a weak substitute for a duplex lease even though the numerical comparison looks favorable. In Rochester ZIP area 14621 the estimate is 20.87% with a 4.35 percentage point margin. Still verify the particular unit and nearby leases.
