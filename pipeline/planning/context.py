@@ -51,9 +51,9 @@ def turnover():
         return int(x) if x.isdigit() else None
     for a in rows:
         r={k.lower():v.strip() for k,v in a.items()}
-        if r['year'] not in ['2019','2020','2021','2022','2023']:continue
-        k=r['state'].zfill(2)+r['county'].zfill(3)
-        if k in n['counties']:result.setdefault(k,{})[r['year']]=[integer(r[f]) for f in ('estabs_entry','estabs_exit')]
+        if not r['year'].isdigit() or not 1978<=int(r['year'])<=2023:continue
+        k=r['st'].zfill(2)+r['cty'].zfill(3)[-3:]
+        if k in n['counties']:result.setdefault(k,{})[r['year']]=[integer(r[f]) for f in ('estabs_entry','estabs_exit','emp','estabs')]
     return result
 def prior(table,i):
     data=get(ACS.format(y=2021,t=table))
@@ -101,4 +101,9 @@ for key,fn in [('turnover',turnover),('tax21',lambda:prior('b25103',1)),('school
     except Exception as e:
         print('CHECK missing optional series',key,repr(e)[:150])
         extras[key]={}
+history={k:{y:v[2:] for y,v in rows.items()} for k,rows in extras['turnover'].items()}
+print('CHECK historical BDS',len(history),history.get('36005',{}).get('2023'))
+assert len(history)>2700 and history['36005']['2023'][0]>100000
+save('business',history)
+extras['turnover']={k:{y:v[:2] for y,v in rows.items() if int(y)>=2019} for k,rows in extras['turnover'].items()}
 save('context',dict(**extras,date=str(datetime.date.today()),sources=sources,rural=rural,gov={k:[name,x] for k,name,x in gov.values()},hosp=hosp))

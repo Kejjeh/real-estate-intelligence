@@ -17,3 +17,8 @@ const h=Object.fromEntries([1,2,3,4].map(i=>[i,{2000:1,2005:i,2006:10,2011:11}])
 delete h[4][2011]
 assert.equal(P.replay(h,2006,5,5,1).observed,0)
 console.log('CHECK cash flow, affordability, ranking ties and attrition passed')
+const business={1:{1998:100,2003:180,2005:1},2:{1998:100,2003:120,2005:9999},3:{1998:100,2003:110},4:{1998:100,2003:101}}
+h[1][2011]=20
+const btest=P.replay(h,2006,5,5,1,null,business)
+assert.equal(btest.n,4);near(btest.a,100*(2**.2-1))
+console.log('CHECK economic screen lag and holdout passed')

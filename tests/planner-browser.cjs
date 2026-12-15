@@ -37,6 +37,13 @@ for(const width of [1400,390]){
  await click('[data-id="budget"]');await p.selectOption('#partners','2')
  await p.selectOption('#buyYear','7');await p.waitForSelector('#forecast table');await check('buying')
  await click('[data-id="history"]');await p.selectOption('#histHold','10');await check('history')
+ for(const signal of ['price','jobs','sites']){
+  await p.selectOption('#histHold','5')
+  await p.selectOption('#signal',signal)
+  const txt=await p.locator('#screen .cards').innerText()
+  assert.ok(!txt.includes('—'))
+  console.log('CHECK signal',signal,txt.replaceAll('\n',' '))
+ }
  await click('[data-id="data"]');await check('sources')
  await goto('climate.html#z10462,c36005')
  await p.waitForSelector('[data-series] table');assert.equal(await p.locator('[data-series]').count(),2)

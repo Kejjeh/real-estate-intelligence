@@ -65,12 +65,12 @@ const Planner=(()=>{
   return sum(parts.map(([k,w])=>r.pct[k]*w))/sum(parts.map(([,w])=>w))
  }
  function annualized(a,b,years){return a>0&&b>0?100*((a/b)**(1/years)-1):null}
- function replay(hpi,start,horizon,lookback,dir,allowed){
+ function replay(hpi,start,horizon,lookback,dir,allowed,series=null){
   const pool=[]
   for(const [id,t] of Object.entries(hpi)){
    if(allowed&&!allowed.has(id))continue
    // Lag the last usable observation a full year. Choose before examining exits.
-   const signal=annualized(t[start-1],t[start-1-lookback],lookback)
+   const signal=series?annualized(series[id]?.[start-3],series[id]?.[start-3-lookback],lookback):annualized(t[start-1],t[start-1-lookback],lookback)
    if(valid(signal))pool.push({id,signal})
   }
   pool.sort((a,b)=>dir*(b.signal-a.signal)||a.id.localeCompare(b.id))

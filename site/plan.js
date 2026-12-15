@@ -343,19 +343,20 @@ function forecast(){
  '<details><summary>Compare all purchase dates at the same endpoint · 2056</summary>'+note('Difference in wealth against renting until 2056. Later purchases have fewer ownership years. Your entered selling cost is applied once in 2056. Infeasible purchases are withheld.')+table(['Purchase','Years owned','Solo vs rent','Shared vs rent'],solo.map((a,i)=>[2026+i,30-i,...[1,2].map(o=>{const v=project({...s,hold:30-i},i,o);return v.ready?result(v.gap):'Outside budget'})]))+'</details>'+
  '<details><summary>Annual ownership projection & assumptions</summary>'+table(['Year end','Monthly cost','Premium','Sale equity','Buy vs rent'],p.annual.map(x=>[2026+x.year,usd(x.cost),usd(x.insurance),usd(x.equity),result(x.gap)]))+note('Savings contributions occur at year end. The payment cap counts principal, interest, property tax, insurance, association fees and personal debts against gross income. The budget test includes utilities, maintenance and rent offsets. Partner capacity and joint liability need separate checks. Mortgage insurance is modeled to 80% of purchase price. No tax benefits, capital gains taxes, refi or extraordinary losses. The renter invests upfront costs and the lower-cost side invests monthly savings. Reserves are held by both. Each share assumes equal expenses and revenue.')+'</details>'
 }
-let horizon=5,look=5,dir=1,historyState='',historyStart=1990
+let laborSeries,signalKey='price',horizon=5,look=5,dir=1,historyState='',historyStart=1990
 function historyPage(){
  const allowed=historyState?new Set(counties.filter(r=>r.st===historyState).map(r=>r.id)):null
  const tests=[]
- for(let start=historyStart;start+horizon<=2025;start+=horizon)tests.push(replay(historyData,start,horizon,look,dir,allowed))
+ const series=signalKey==='price'?null:Object.fromEntries(Object.entries(laborSeries).map(([k,row])=>[k,Object.fromEntries(Object.entries(row).map(([y,v])=>[y,v[signalKey==='jobs'?0:1]]))]))
+ for(let start=historyStart;start+horizon<=2025;start+=horizon)tests.push(replay(historyData,start,horizon,look,dir,allowed,series))
  const trained=tests.filter(t=>t.start+horizon<=2010&&valid(t.spread)),later=tests.filter(t=>t.start>=2010&&valid(t.spread))
  const signal=median(trained.map(x=>x.spread))
  const err=signal===null?null:median(later.map(x=>Math.abs(x.spread-signal)))
- return '<h2>Did past appreciation persist?</h2>'+note('FHFA county all-transactions index · annual, nominal, revised. Compare the selected quarter of eligible counties with the other three quarters. A one-year lag separates the signal from entry.')+
- '<div class="controls">'+select('histState','Universe',stateOptions(),historyState)+select('histOrder','Prior growth',{1:'Highest quarter','-1':'Lowest quarter'},dir)+select('histLook','Lookback',{3:3,5:5,10:10},look)+select('histHold','Hold years',{3:3,5:5,10:10},horizon)+select('histStart','First entry',{1986:1986,1990:1990,1995:1995,2000:2000,2005:2005,2010:2010},historyStart)+'</div>'+
+ return '<h2>Which signals preceded price gains?</h2>'+note('FHFA county all-transactions index · annual, nominal, revised. Compare the selected quarter of eligible counties with the other three quarters. Price signals lag entry by one year. Employer jobs and establishment counts use a three-year lag to allow for reporting. Each screen ranks the growth rate of the chosen series.')+
+ '<div class="controls">'+select('signal','Prior signal',{price:'Home prices',jobs:'Employer jobs',sites:'Employer establishments'},signalKey)+select('histState','Universe',stateOptions(),historyState)+select('histOrder','Prior growth',{1:'Highest quarter','-1':'Lowest quarter'},dir)+select('histLook','Lookback',{3:3,5:5,10:10},look)+select('histHold','Hold years',{3:3,5:5,10:10},horizon)+select('histStart','First entry',{1986:1986,1990:1990,1995:1995,2000:2000,2005:2005,2010:2010},historyStart)+'</div>'+
  '<div class="cards">'+box('Earlier median spread',pp(signal),trained.length+' windows ending by 2010')+box('Later median spread',pp(median(later.map(x=>x.spread))),later.length+' windows starting in 2010 or later')+box('Median absolute error',pp(err),'Later spread vs earlier median')+box('Positive later spreads',later.filter(x=>x.spread>0).length+' / '+later.length,'Non-overlapping holding periods')+'</div><article>'+
  table(['Hold','Eligible','Selected observed','Rest observed','Selected CAGR','Other CAGR','Spread','Selected lost value'],tests.map(t=>[t.start+'–'+(t.start+horizon),fmt(t.n),t.observed+' / '+t.size,t.others+' / '+(t.n-t.size),pct(t.a),pct(t.b),pp(t.spread),pct(t.loss)]))+'</article>'+
- warning('Tests price momentum only. These are median annualized price changes. They exclude rent, financing, insurance and transaction costs. Revisions, thin samples and missing exits can bias results. Dates crossing 2010 are shown but excluded from calibration. Changing settings after seeing results weakens the holdout.')+
+ warning('Tests one signal at a time. The outcome is home appreciation only. These are median annualized price changes. They exclude rent, financing, insurance and transaction costs. Revisions, thin samples and missing exits can bias results. Dates crossing 2010 are shown but excluded from calibration. Changing settings after seeing results weakens the holdout.')+
  '<p><a href="./#validation">Existing metro validation</a> · <a href="https://www.fhfa.gov/data/hpi/datasets">FHFA data and definitions</a></p>'
 }
 function sourcesPage(){
@@ -363,6 +364,7 @@ function sourcesPage(){
  return '<h2>Coverage and sources</h2><div class="cards">'+box('Counties',fmt(counties.length))+box('Census ZIP areas',fmt(zips.length))+box('Census places',fmt(Object.keys(data.places).length))+box('ZIPs with Treasury data',fmt(Object.keys(insurance).length))+box('FHFA county series',fmt(Object.keys(historyData).length))+box('County governments',fmt(Object.keys(context.gov).length))+box('Hospital ZIPs',fmt(Object.keys(context.hosp).length))+'</div><article><h3>Available numeric estimates</h3>'+table(['Measure','Counties','ZCTAs'],['value','rent','income','tax','service','vacancy','heat'].map(k=>[names[k],...([counties,zips].map(group=>fmt(group.filter(r=>valid(r[k])).length)+' / '+fmt(group.length)))]))+'</article><article>'+refs.map(([title,url,body])=>'<p><a href="'+url+'">'+title+'</a> · '+esc(body)+'</p>').join('')+'<a href="atlas-data/manifest.json">Market source hashes</a> · <a href="atlas-data/context.json">Local data and sources</a> · <a href="atlas-data/models.json">Climate model cells and provenance</a></article>'
 }
 function bindHistory(){
+ $('signal').onchange=e=>{signalKey=e.target.value;render()}
  $('histState').onchange=e=>{historyState=e.target.value;render()}
  $('histLook').onchange=e=>{look=+e.target.value;render()}
  $('histOrder').onchange=e=>{dir=+e.target.value;render()}
@@ -387,6 +389,11 @@ async function render(next=page){
  page=next;showPicks()
  $('tabs').innerHTML=Object.entries(labels).map(([k,v])=>btn(v,'page',k,k===page?'on':'')).join('')
  const root=$('screen');$('spans').hidden=!['map','rank','compare'].includes(page)
+ if(page==='history'&&!laborSeries){
+  root.textContent='Loading historical job and establishment counts…'
+  try{laborSeries=await get('business')}catch{root.textContent='Business histories could not load. Retry.';return}
+  if(version!==token)return
+ }
  if(page==='local'){
   const r=rows[localCounty]||rows[picked[0]]||rows.c36005
   localCounty=r.key
