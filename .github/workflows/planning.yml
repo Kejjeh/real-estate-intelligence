@@ -43,3 +43,4 @@ jobs:
           mkdir market-cache
           cp atlas-data/{areas,county,history,hospitals,insurance,land,manifest,map,state-*}.json market-cache/
       - run: cp market-cache/*.json atlas-data/
+      - run: python -u pipeline/planning/context.py
