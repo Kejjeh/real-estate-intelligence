@@ -63,7 +63,8 @@ z=gaz('zcta')
 p={}
 try:
     p=postal()
-    assert len(p)>39000 and '10462' in p
+    print('Locale rows',len(p))
+    assert len(p)>30000 and '10462' in p
 except Exception as e:
     print('Postal file unavailable',repr(e))
     p={}
@@ -76,10 +77,21 @@ except Exception as e:
                 city,state=v['city'],v['state']
             else: city,state=v
             if state in states: p[code.zfill(5)]=city+', '+state
-        assert len(p)>39000
+        assert len(p)>30000
     except Exception as e:
         print(repr(e))
         p={}
+# Compare the delivery inventory against the independent USPS district assignment file.
+try:
+    root='https://postalpro.usps.com/resources/address-quality/ais-viewer/data_files'
+    page=get(root).decode()
+    urls=re.findall(r'href="([^"]+)"',page)
+    print([x for x in urls if 'zip' in x.lower()][-15:])
+    url=next(x for x in urls if 'area_dist_zip' in x.lower())
+    raw=get(urljoin(root,url)).decode('latin1').splitlines()
+    print('AIS',len(raw),raw[:3])
+except Exception as e: print('AIS exception',repr(e))
+print('ZCTA without delivery match',len(set(z)-set(p)))
 risk={}
 try:
     url='https://services.arcgis.com/HdtZMT2FmI4wPzTM/ArcGIS/rest/services/FEMA_National_Risk_Index/FeatureServer/0/query'

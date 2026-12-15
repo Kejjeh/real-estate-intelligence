@@ -2,7 +2,7 @@ name: Verify and publish
 on:
   push:
     branches: [main]
-    paths: ['site/**', 'tests/**', 'observations/*.json', 'pipeline/watch.py', '.github/workflows/pages.yml']
+    paths: ['site/**', 'tests/**', 'observations/*.json', 'pipeline/watch.py', 'pipeline/national.py', '.github/workflows/pages.yml']
   workflow_run:
     workflows: ['Refresh forecast ledger', 'Refresh public property records']
     types: [completed]
@@ -29,6 +29,11 @@ jobs:
           python tests/watch.py
           python -m pip install requests
           python -u pipeline/watch.py
+      - name: Assemble national geography and hazard data
+        run: |
+          python -m pip install openpyxl==3.1.5
+          python -u pipeline/national.py
+          mv site/national.json "$RUNNER_TEMP/national.json"
       - run: |
           node tests/release.cjs
           python tests/score.py
@@ -39,10 +44,7 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.56.1 axe-core@4.10.3
           npx playwright install --with-deps chromium webkit
           node tests/browser.cjs
-      - name: Assemble national geography and hazard data
-        run: |
-          python -m pip install openpyxl==3.1.5
-          python -u pipeline/national.py
+      - run: mv "$RUNNER_TEMP/national.json" site/national.json
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
