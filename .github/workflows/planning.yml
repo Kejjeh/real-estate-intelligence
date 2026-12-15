@@ -21,7 +21,6 @@ jobs:
           python -m pip install requests openpyxl==3.1.5 rasterio xarray==2024.11.0 'pandas<3' 'zarr<3' gcsfs==2025.3.2 cftime pyshp
           python -u pipeline/national.py
           if [ -f grid-cache/climate.json ]; then cp grid-cache/climate.json site/; else python -u pipeline/grid.py; fi
-      - run: python -u pipeline/planning/sources.py
       - uses: actions/cache@v4
         id: annual
         with:
@@ -32,3 +31,15 @@ jobs:
       - name: Build annual weather and paired climate scenarios
         if: steps.annual.outputs.cache-hit != 'true'
         run: python -u pipeline/planning/years.py
+      - uses: actions/cache@v4
+        id: economy
+        with:
+          path: market-cache
+          key: economy-v1-${{ hashFiles('pipeline/planning/markets.py','pipeline/planning/sources.py','pipeline/planning/base.py') }}
+      - name: Assemble market evidence
+        if: steps.economy.outputs.cache-hit != 'true'
+        run: |
+          python -u pipeline/planning/markets.py
+          mkdir market-cache
+          cp atlas-data/{areas,county,history,hospitals,insurance,land,manifest,map,state-*}.json market-cache/
+      - run: cp market-cache/*.json atlas-data/
