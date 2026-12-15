@@ -121,8 +121,13 @@ function bills(parts){
 const drafts=new Map();
 function render(root,ctx){
  const {city:c,inv}=ctx,market=c.cbsa,key=String(market);
- if(ctx.seed||!drafts.has(key))drafts.set(key,{x:[28,35,41,51,54].includes(c.id)&&ctx.seed?.field?{...ctx.seed.field}:defaults(c,ctx.seed),checks:{},seed:ctx.seed});
- let draft=drafts.get(key),tx;
+ if(!drafts.has(key))drafts.set(key,{list:[],active:0});
+ const cases=drafts.get(key);
+ function addCase(item){
+  cases.active=cases.list.length;item.code||='Case-'+(cases.active+1);cases.list.push(item);
+ }
+ if(ctx.seed||!cases.list.length)addCase({x:[28,35,41,51,54].includes(c.id)&&ctx.seed?.field?{...ctx.seed.field}:defaults(c,ctx.seed),checks:{},seed:ctx.seed});
+ let draft=cases.list[cases.active],tx;
  const field=(k,label,min=0,max=1e7,step='any')=>`<label>${label}<input type="number" data-dg="${k}" required min="${min}" max="${max}" step="${step}" value="${draft.x[k]}"></label>`;
  const check=(k,label)=>`<label><input type="checkbox" data-check="${k}" ${draft.checks[k]?'checked':''}> ${label}</label>`;
  const line=(a,b)=>`<div class="dg-line"><span>${a}</span><strong>${b}</strong></div>`;
@@ -131,10 +136,19 @@ function render(root,ctx){
  function mount(){
   root.innerHTML=`<div class="dg stack">
     <section class="panel dg-hero">
-     <div class="between"><div><div class="eyebrow">${esc(c.n)} · Ten years · Two equal owners</div><h2>What could change the decision?</h2></div><div class="row"><button id="dg-skip">See both strategies</button><button id="dg-clear">Reset to market</button></div></div>
+     <div class="between"><div><div class="eyebrow">${esc(c.n)} · Ten years · Two equal owners</div><h2>What could change the decision?</h2></div><div class="row"><button id="dg-skip">See both strategies</button><button id="dg-clear">New market case</button></div></div>
      <p>Start with a building, then test cash needs and a forced sale against renting and investing. Figures are illustrative. No calculation establishes market value, approval or affordability.</p>
-     <p class="small">${draft.seed?'Imported screen · '+esc(draft.seed.area)+' · '+esc(draft.seed.source)+'. Check each rent and the asking price independently.':'Starting point · '+(Number.isFinite(c.p)?'53-market study':'Local prices model')+'. Metro proxies can differ sharply from a building.'} Edits stay in this tab until reload. A new imported screen replaces this market’s draft.</p>
+     <p class="small">${draft.seed?'Imported screen · '+esc(draft.seed.area)+' · '+esc(draft.seed.source)+'. Check each rent and the asking price independently.':'Starting point · '+(Number.isFinite(c.p)?'53-market study':'Local prices model')+'. Metro proxies can differ sharply from a building.'} Edits stay in this tab until reload. Each imported screen opens a separate case in this market.</p>
     </section>
+    <section class="panel stack">
+    <div class="dg-fields">
+    <label>Cases in this market<select id="dg-cases">${cases.list.map((item,i)=>`<option value="${i}" ${cases.active===i?'selected':''}>${i+1} · ${esc(item.code)} · ${esc(item.seed?.area||'Market inputs')}</option>`).join('')}</select></label>
+    <label>Private case code<input id="dg-code" maxlength="24" autocomplete="off" value="${esc(draft.code)}"></label>
+    <label>Resume private JSON<input type="file" accept=".json,application/json" id="dg-restore"></label></div>
+    <div class="row"><button type="button" id="dg-download">Download this case</button><small>Use a code without names. Downloads contain recorded figures and history. Keep them private. Restore adds a copy and clears confirmations.</small></div>
+    <p role="status" id="dg-info"></p>
+    </section>
+    <section class="panel stack" id="dg-queue"></section>
     <details class="panel" id="dg-transaction"></details>
     <div class="dg-layout">
     <section class="panel stack">
@@ -179,7 +193,7 @@ function render(root,ctx){
      <p>All units are unavailable during work. No tenant income or saved housing cost accrues then. Displacement premiums, loan qualification, tax effects on investment returns, legal disputes, special assessments, extra escrow deposits and owner labor are omitted. Check reserve needs separately. Real losses can exceed these cases. Severe rent thresholds use the required pre-shock average per leased unit with equivalent housing held fixed. A dash indicates no solution. The work limit holds downtime fixed.</p>
      <p><a href="https://www.hud.gov/sites/default/files/Housing/documents/40001-hsgh-Update-18.pdf">HUD Handbook 4000.1</a> · <a href="https://www.hud.gov/sites/dfiles/OCHCO/documents/2023-05hsgml.pdf">Premium schedule</a> · <a href="https://github.com/Kejjeh/real-estate-intelligence/blob/main/docs/diligence.md">Calculation guide</a></p></details>
     </div></div></div>`;
-  draft.market=c.n;draft.marketId=c.id;
+  draft.marketCode=key;draft.market=c.n;draft.marketId=c.id;
   tx=Transaction.attach(q('transaction'),draft,inv,today,refresh);
   for(const el of root.querySelectorAll('[data-dg]'))el.oninput=()=>{
    Transaction.invalidate(draft,el.dataset.dg);tx.clear();
@@ -208,7 +222,32 @@ function render(root,ctx){
   };
   recalc();
   q('skip').onclick=()=>{q('results').focus();q('results').scrollIntoView({block:'start'})};
-  q('clear').onclick=()=>{draft={x:defaults(c),checks:{}};drafts.set(key,draft);mount()};
+  q('clear').onclick=()=>{draft={x:defaults(c),checks:{}};addCase(draft);mount()};
+  q('cases').onchange=()=>{cases.active=+q('cases').value;draft=cases.list[cases.active];mount()};
+  q('code').oninput=()=>{
+   const value=q('code').value;
+   if(!/^[a-z0-9_-]{1,24}$/i.test(value)){q('info').textContent='Use letters, digits, underscores or hyphens. Previous code retained.';return}
+   draft.code=value;q('info').textContent='';
+   q('cases').selectedOptions[0].textContent=(cases.active+1)+' · '+value+' · '+(draft.seed?.area||'Market inputs')
+  };
+  q('download').onclick=()=>root.querySelector('[data-tx="save"]').click();
+  q('restore').onchange=async ev=>{
+   const file=ev.target.files[0];if(!file)return;
+   try{
+    if(file.size>4000000)throw Error('File too large. Choose an export under 4 MB.');
+    const data=JSON.parse(await file.text());
+    if(!ev.target.isConnected)return;
+    const copy=Transaction.restore(data,key,defaults(c),c.n);
+    for(const input of root.querySelectorAll('[data-dg]')){
+     const check=input.cloneNode();check.disabled=false;
+     for(const source of [copy.x,copy.base]){
+      check.value=source[input.dataset.dg];
+      if(!check.validity.valid)throw Error('A restored amount is outside the allowed range.')
+     }
+    }
+    draft=copy;addCase(copy);mount();q('info').textContent='Restored separately. Recheck each original document before relying on these figures.'
+   }catch(err){if(ev.target.isConnected){q('info').textContent=err instanceof SyntaxError?'Invalid JSON file.':err.message;ev.target.value=''}}
+  };
   refresh()
  }
 
@@ -226,6 +265,7 @@ function render(root,ctx){
    }
   }
   q('bid').textContent=valid?money(scope(x)):'Incomplete';
+  q('download').disabled=!valid;
   if(!valid){tx.update(false);q('results').innerHTML='<p class="notice" role="status">Results withheld. Complete every visible number and correct any highlighted fields.</p>';return}
   draft.x=x;tx.update(true);
   for(const ck of root.querySelectorAll('[data-check]'))draft.checks[ck.dataset.check]=ck.checked;

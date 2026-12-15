@@ -91,7 +91,7 @@ function mount(root,a,x,inv,b,now,transfer){
  ${group('replace','Replace entire work allowance',Object.entries(work).map(([k,label])=>field(k,label)).join('')+field('delay','Whole months offline'))}
  <p>Enter zero only for confirmed exclusions. Exclude contingency from bids. Planning adds 15%, severe adds 50% and three months. Avoid counting utilities twice in shared bills. Owner housing savings stay fixed.</p>
  <div aria-live="polite" data-output></div><button type="button" hidden data-transfer>Use scenario in Due diligence →</button>
- <small>Replaces the city draft. Save your private log first. Recheck supporting documents and expiry in Due diligence.</small></details>`;
+ <small>Opens a separate private case. Recheck supporting documents and expiry in Due diligence.</small></details>`;
  const out=root.querySelector('[data-output]'),btn=root.querySelector('[data-transfer]');
  function update(){
   btn.hidden=true;btn.onclick=null;

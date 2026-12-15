@@ -392,6 +392,35 @@ async function checkStudio(page, tab, width) {
       assert.match(await page.locator('#dg-bid').innerText(),/25,000/);
       assert.ok(!page.url().includes('25000'));
       await page.click('#dg-clear');
+      await page.fill('#dg-code','DEMO_1');
+      await page.click('[data-task="work"]');
+      await page.selectOption('[data-tx="status"]','Requested');
+      await page.selectOption('[data-tx="owner"]','Owner 2');
+      await page.fill('[data-tx="due"]','2020-01-01');
+      await page.click('[data-tx="add"]');
+      assert.match(await page.innerText('#dg-queue'),/Overdue/);
+      await page.click('[data-task="premium"],[data-task="ipremium"]');
+      for(const [f,n] of Object.entries({policy:1500,extras:125,limit:240000,deductible:1000}))await page.fill('[data-cost="'+f+'"]',String(n));
+      await page.selectOption('[data-tx="status"]','Quote');
+      await page.fill('[data-tx="ref"]','Q12');
+      const quoteDate=await page.locator('#dg-date').getAttribute('max');
+      for(const k of ['asof','until'])await page.fill('[data-tx="'+k+'"]',quoteDate);
+      await page.click('[data-tx="add"]');
+      assert.match(await page.innerText('[data-tx="history"]'),/1,625/);
+      const [savedCase]=await Promise.all([page.waitForEvent('download'),page.click('#dg-download')]);
+      let payload='';for await(const chunk of await savedCase.createReadStream())payload+=chunk.toString();
+      await savedCase.delete();
+      await page.click('#dg-clear');
+      assert.doesNotMatch(await page.innerText('#dg-queue'),/Overdue/);
+      await page.setInputFiles('#dg-restore',{name:'case.json',mimeType:'application/json',buffer:Buffer.from(payload)});
+      await page.waitForFunction(()=>document.querySelector('#dg-info')?.textContent.includes('Restored separately'),null,{timeout:4000});
+      assert.equal(await page.inputValue('#dg-code'),'DEMO_1');
+      assert.match(await page.innerText('#dg-queue'),/Overdue/);
+      await page.click('[data-task="premium"],[data-task="ipremium"]');
+      await page.click('[data-tx="history"] button');
+      assert.equal(await page.inputValue('[data-cost="extras"]'),'125');
+      assert.ok(!page.url().includes('DEMO_1'));
+      await page.click('#dg-clear');
       break;
     }
     case 'move': {

@@ -92,7 +92,7 @@ function render(root,ctx){
    <h2>${a.hold?'Historical sensitivity only':'Test the assumptions'}</h2>
    <label>Evidence scenario<select id="dp-scenario">${Object.entries(modes).filter(([k])=>(k!=='claim'||a.rents)&&(k!=='deed'||a.hold==='later')).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')}</select></label>
    <div class="stack" role="status" id="dp-results"></div>
-   ${a.hold?'<p class="notice">The buyer, listing status and terms need reconciliation. Import is disabled for this historical example.</p>':'<button class="primary" id="dp-review">Review inputs and document replacements →</button><small>Replaces this market’s draft. Download any existing log first. Shared links omit the selection and all edits.</small>'}
+   ${a.hold?'<p class="notice">The buyer, listing status and terms need reconciliation. Import is disabled for this historical example.</p>':'<button class="primary" id="dp-review">Review inputs and document replacements →</button><small>Opens a separate private case. Shared links omit the selection and all edits.</small>'}
    </section>`);
 
   const select=box.querySelector('#dp-scenario');

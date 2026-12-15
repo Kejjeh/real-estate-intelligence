@@ -107,21 +107,68 @@ function missing(d,inv,now){return keys(d.x,inv).filter(k=>state(d,k,inv,now)!==
 const money=n=>n.toLocaleString('en-US',{maximumFractionDigits:2});
 const dollar=n=>(n<0?'−':'')+'$'+money(Math.round(Math.abs(n)));
 const unit=k=>['rate','invest','allowance','buy','sell','v','management','stock'].includes(k)?'%':['units','delay','replaceMonth'].includes(k)?'':'$';
+const stages=['Pending','Requested','Received','Quote','Conflict','Reviewed'];
+const assignees=['Unassigned','Owner 1','Owner 2','Both'];
+const taskLabels={work:'Inspection and bids',insurance:'Insurance and binder',buy:'Closing reconciliation'};
+const actions={work:'Obtain report and trade bids',lease:'Match signed terms to receipts',insurance:'Compare written quotes and obtain binder',buy:'Reconcile final disclosure and funds due'};
+function queue(d,inv,now){
+ return keys(d.x,inv).filter(type).map(k=>{
+  const t=type(k),s=state(d,k,inv,now);
+  const last=d.log?.slice().reverse().find(e=>e.k===k&&e.inv===inv);
+  const due=last?.due||'',done=s==='Recorded',late=!done&&due&&due<now;
+  const expired=last?.until&&last.until<now;
+  const status=expired?'Expired':s==='Unconfirmed'?'Not started':s;
+  const action=done?'Recheck on change':expired?'Obtain current terms':s==='Conflict'?'Resolve discrepancy':s==='Requested'?'Follow up with source':actions[t];
+  return {k,label:taskLabels[t]||'Signed lease · unit '+k.slice(1),status,done,action,owner:last?.owner||assignees[0],due,late,until:last?.until||''}
+ })
+}
+// Only copy recognized keys. Never trust saved completion flags or calculated outcomes.
+function restore(file,market,template,marketName){
+ const legacy=file?.version===2&&typeof marketName==='string'&&file.market===marketName;
+ const fail=()=>{throw Error('Choose a private v2 or v3 JSON export for this market with valid amounts and dates.')};
+ if(!legacy&&(file?.version!==3||file.marketCode!==String(market))||!Array.isArray(file.documents)||file.documents.length>3000)fail();
+ const code=s=>typeof s==='string'&&/^[a-zA-Z0-9_-]{0,24}$/.test(s)?s:fail();
+ const date=s=>s===''||typeof s==='string'&&day(s)?s:fail();
+ const num=v=>Number.isFinite(v)&&v>=0&&v<=1e8?v:fail();
+ function read(src,shape){
+  return Object.fromEntries(Object.keys(shape).map(k=>[k,num(src[k])]))
+ }
+ const x=read(file.current,template),base=read(file.baseline,template);
+ for(const a of [x,base])if(!Number.isInteger(a.units)||a.units<2||a.units>4||a.p<1000||a.stock>20||a.stock<4||a.rate>30||a.invest>30)fail();
+ const log=file.documents.map(e=>{
+  if(legacy)e={...e,due:'',owner:'Unassigned'};
+  if(!Object.hasOwn(groups,e.k)||typeof e.k!=='string'||typeof e.inv!=='boolean'||!stages.includes(e.status)||!assignees.includes(e.owner))fail();
+  const k=e.k,t=type(k);
+  const row={k,inv:e.inv,status:e.status,ref:code(e.ref),review:date(e.review),asof:date(e.asof),until:date(e.until),due:date(e.due),owner:e.owner,fields:read(e.fields,values(x,k)),invalid:true,pair:false,imported:true};
+  if(typeof e.recordedAt==='string'&&Number.isFinite(Date.parse(e.recordedAt)))row.recordedAt=new Date(e.recordedAt).toISOString();
+  if(t&&e.packet){
+   const amounts=Object.fromEntries(Object.keys(packets[t].fields).map(f=>[f,e.packet.amounts[f]===null?null:num(e.packet.amounts[f])]));
+   row.packet={price:num(e.packet.price),amounts,checks:[false,false]}
+  }
+  return row
+ });
+ const origin=typeof file.origin==='string'?file.origin.slice(0,120):'';
+ return {x,base,log,checks:{},code:legacy?'':code(file.caseCode),seed:{area:origin,source:'Restored copy · recheck source documents'}}
+}
+
 function attach(el,d,inv,today,refresh){
  d.log??=[];d.base??={...d.x};
  const q=s=>el.querySelector('[data-tx="'+s+'"]');
  el.innerHTML=`<summary>Transaction evidence · <span data-tx="count"></span></summary>
  <div class="stack">
  <p>Select an input. For leases, inspection bids, insurance and buying costs, reconcile the documents here. Edit other figures in the building inputs. Shared inputs affect both strategies. Recheck costs when switching uses. Work covers every trade and the remaining allowance. Remove overlapping allowances. Each use has its own review.</p>
- <p class="notice">Private to this tab. Reference documents with codes like L02. Keep names, addresses, account numbers and documents out. Reload, reset or importing another property clears this draft. Download your log before leaving.</p>
+ <p class="notice">Private to this tab. Reference documents with codes like L02. Keep names, addresses, account numbers and documents out. Reload clears the tab. Download each private case to resume later. Only recorded updates are saved.</p>
  <div class="dg-fields">
  <label>Input<select data-tx="k"></select></label>
- <label>Evidence status<select data-tx="status"><option>Pending</option><option>Conflict</option><option>Reviewed</option></select></label>
+ <label>Evidence status<select data-tx="status">${stages.map(s=>'<option>'+s+'</option>').join('')}</select></label>
+ <label>Responsible owner<select data-tx="owner">${assignees.map(s=>'<option>'+s+'</option>').join('')}</select></label>
+ <label>Follow up by<input type="date" data-tx="due"></label>
  <label>Source code<input type="text" autocomplete="off" data-tx="ref" maxlength="24" placeholder="L02"></label>
  <label>Source date<input type="date" data-tx="asof"></label>
  <label>Checked on<input type="date" data-tx="review"></label>
  <label>Expires if applicable<input type="date" data-tx="until"></label>
  </div>
+ <div data-tx="history"></div>
  <div data-tx="packet" hidden></div>
  <p data-tx="change"></p>
  <label><input type="checkbox" data-tx="pair"> Both owners matched this value to current evidence and resolved discrepancies</label>
@@ -168,33 +215,80 @@ function attach(el,d,inv,today,refresh){
   inspect()
  }
 
+ const board=el.parentElement.querySelector('#dg-queue');
+ function drawQueue(){
+  const list=queue(d,inv,today()),done=list.filter(r=>r.done).length;
+  board.innerHTML=`<div class="between"><h3>Property follow-up</h3><strong>${done} / ${list.length} reviewed</strong></div>
+  <p>${inv?'Full rental':'Live in unit 1'} · One task per leased unit. Select a task to log a request, reconcile figures or record a conflict. Requests are tracked here and never sent automatically.</p>
+  ${list.map(r=>`<div class="dg-line"><div><b>${r.label}</b><br><small>${r.owner}${r.due&&!r.done?' · '+(r.late?'Overdue ':'Due ')+r.due:''}${r.until?' · Expires '+r.until:''}</small></div><div>${r.status}<br><button type="button" data-task="${r.k}">${r.action}</button></div></div>`).join('')}
+  <small>Self-reported reviews only. Other underwriting checks still apply. Save each update before switching tasks.</small>`;
+  for(const b of board.querySelectorAll('[data-task]'))b.onclick=()=>{
+   el.open=true;q('k').value=b.dataset.task;q('k').onchange();q('k').focus();el.scrollIntoView({block:'start'})
+  }
+ }
+ function history(){
+  const k=q('k').value;
+  const entries=d.log.filter(e=>e.inv===inv&&e.k===k).reverse();
+  const last=entries[0];
+  q('owner').value=last?.owner||assignees[0];q('due').value=last?.due||'';
+  q('history').replaceChildren();
+  for(const e of entries){
+   const line=document.createElement('p');
+   const v=e.packet?.amounts;
+   let detail='';
+   if(v&&type(k)==='insurance'&&[v.policy,v.extras,v.deductible,v.limit].every(Number.isFinite)){
+    detail=' · Annual $'+money(v.policy+v.extras)+' · deductible $'+money(v.deductible)+' · coverage $'+money(v.limit)
+   }
+   line.textContent=[e.recordedAt?.slice(0,10),e.status,e.ref,e.owner,e.due&&'due '+e.due,e.until&&'expires '+e.until,e.invalid&&'recheck'].filter(Boolean).join(' · ')+detail;
+   if(v){
+    const b=document.createElement('button');b.type='button';b.textContent='Load figures';
+    b.onclick=()=>{
+     clear();
+     for(const input of el.querySelectorAll('[data-cost]'))input.value=v[input.dataset.cost]??'';
+     q('ref').value=e.ref;q('asof').value=e.asof;q('until').value=e.until;
+     inspect();q('msg').textContent='Worksheet loaded. Check the source and apply any revisions before recording.'
+    };
+    line.append(' ',b)
+   }
+   q('history').append(line)
+  }
+ }
+
  function update(ok){
   valid=ok;q('add').disabled=q('save').disabled=!ok;
-  if(!ok){inspect();q('change').textContent='Correct the building inputs before recording.';q('rows').textContent='';q('count').textContent='Incomplete inputs';return}
+  if(!ok){board.textContent='Correct building inputs to see the follow-up queue.';inspect();q('change').textContent='Correct the building inputs before recording.';q('rows').textContent='';q('count').textContent='Incomplete inputs';return}
   const ks=keys(d.x,inv),prev=q('k').value;
   q('k').innerHTML=ks.map(k=>'<option value="'+k+'">'+groups[k]+'</option>').join('');
-  if(ks.includes(prev)){q('k').value=prev;inspect()}else{clear();setup()}
+  if(ks.includes(prev)){q('k').value=prev;inspect()}else{clear();setup();history()}
+  drawQueue();
   const k=q('k').value;
   q('count').textContent=(ks.length-missing(d,inv,today()).length)+' of '+ks.length+' reviewed · '+(inv?'rent both':'live in one');
   const delta=Diligence.run(d.x,inv).gap-Diligence.run(d.base,inv).gap;
   q('change').textContent='Starting value '+money(amount(d.base,k))+' → current '+money(amount(d.x,k))+' ('+(unit(k)||'count')+'). All edits together change the planning gap by '+dollar(delta)+' per owner.';
   q('rows').innerHTML=ks.map(f=>'<div class="dg-line"><span>'+groups[f]+'</span><strong>'+state(d,f,inv,today())+'</strong></div>').join('');
  }
- q('k').onchange=()=>{clear();setup();update(valid)};
+ q('k').onchange=()=>{clear();setup();history();update(valid)};
  q('add').onclick=()=>{
   const k=q('k').value;
-  const entry={k,inv,packet:type(k)?packet():undefined,status:q('status').value,ref:q('ref').value.trim(),asof:q('asof').value,review:q('review').value,until:q('until').value,pair:q('pair').checked,fields:values(d.x,k),recordedAt:new Date().toISOString()};
+  const entry={k,inv,owner:q('owner').value,due:q('due').value,packet:type(k)?packet():undefined,status:q('status').value,ref:q('ref').value.trim(),asof:q('asof').value,review:q('review').value,until:q('until').value,pair:q('pair').checked,fields:values(d.x,k),recordedAt:new Date().toISOString()};
+  if(entry.status==='Requested'&&(!entry.due||entry.owner==='Unassigned')){q('msg').textContent='Choose a responsible owner and follow-up date for the request.';return}
+  if(entry.status==='Quote'){
+   try{
+    if(type(k)!=='insurance'||!day(entry.until)||entry.until<today()||!day(entry.asof)||entry.asof>today()||!entry.ref)throw Error('Select insurance and enter the quote code, source date and current expiry.');
+    compute(k,entry.packet.amounts,d.x.p,inv)
+   }catch(err){q('msg').textContent=err.message;return}
+  }
   const error=entry.status==='Reviewed'?issue(entry,today()):entry.ref&&!/^[A-Za-z0-9_-]{2,24}$/.test(entry.ref)?'Use a private code only':'';
   if(error){q('msg').textContent=error;return}
-  d.log.push(entry);d.checks={};for(const el of document.querySelectorAll('[data-check]'))el.checked=false;document.getElementById('dg-date').value='';clear();setup();q('msg').textContent=groups[k]+' · '+entry.status;refresh()
+  d.log.push(entry);d.checks={};for(const el of document.querySelectorAll('[data-check]'))el.checked=false;document.getElementById('dg-date').value='';clear();setup();history();q('msg').textContent=groups[k]+' · '+entry.status;refresh()
  };
  q('save').onclick=()=>{
-  const result={version:2,at:new Date().toISOString(),market:d.market,origin:d.seed?.area||'Market assumptions',source:d.seed?.source,baseline:d.base,current:d.x,documents:d.log,checks:d.checks,
+  const result={version:3,marketCode:String(d.marketCode),caseCode:d.code||'',at:new Date().toISOString(),market:d.market,origin:d.seed?.area||'Market assumptions',source:d.seed?.source,baseline:d.base,current:d.x,documents:d.log,checks:d.checks,
    strategies:[false,true].map(rental=>({rental,pending:missing(d,rental,today()),planning:Diligence.run(d.x,rental),severe:Diligence.run(d.x,rental,'severe')}))};
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));
-  a.download='private-review-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+  a.download='private-review-'+(d.code||'case')+'-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
  };
  return {update,clear}
 }
-w.Transaction={compute,schedule,packetIssue,attach,issue,missing,invalidate,state,values,keys};
+w.Transaction={queue,restore,compute,schedule,packetIssue,attach,issue,missing,invalidate,state,values,keys};
 })(typeof window==='undefined'?globalThis:window);

@@ -71,3 +71,18 @@ assert.throws(()=>t.compute('buy',{...close,net:4001},200000,false));
 assert.equal(t.compute('buy',{...close,cash:53000},200000,true).fields.buy,2);
 assert.throws(()=>t.compute('buy',{...close,cash:10000.01},200000,false));
 console.log('Document checks passed for leases, inspections, premiums and settlement.');
+
+const original={...e,owner:'Both',due:'',invalid:false,packet:{...e.packet,price:x.p}};
+const saved={version:3,marketCode:'12345',caseCode:'HOME_1',current:x,baseline:x,documents:[original]};
+const copy=t.restore(saved,'12345',x);
+assert.equal(t.queue(copy,false,today).length,4);
+assert.equal(t.queue(copy,true,today).length,5);
+assert.equal(t.queue(copy,false,today).some(row=>row.done),false);
+assert.equal(copy.log[0].pair,false);
+assert.equal(t.restore({...saved,version:2,market:'P'},'12345',x,'P').log[0].owner,'Unassigned');
+assert.throws(()=>t.restore(saved,'54321',x));
+assert.throws(()=>t.restore({...saved,documents:[{...original,status:'Bogus'}]},'12345',x));
+assert.throws(()=>t.restore({...saved,current:{...x,p:'100000'}},'12345',x));
+copy.log.push({...original,status:'Requested',due:'2026-12-01'});
+assert.ok(t.queue(copy,false,today).find(row=>row.k==='r2').late);
+console.log('Follow-up queue, market isolation and restore checks passed.');
