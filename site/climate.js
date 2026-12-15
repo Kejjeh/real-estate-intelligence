@@ -34,16 +34,16 @@ async function series(p,lat,lon,model,start,end){
 }
 const months='Year Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
 const heads=['Mean °F','Precip in','≥90°F days','≤32°F nights']
-async function loadClimate(p,lat,lon){
+async function loadClimate(p,lat,lon,lo,hi){
  const hist=el(p,'div','Loading historical weather…'),links=el(p,'details')
  el(links,'summary','Daily data and request links')
  try{
-  const rows=await series(links,lat,lon,'era5',1991,2020)
+  const rows=await series(links,lat,lon,'era5',lo,hi)
   hist.replaceChildren()
-  el(hist,'h3','1991–2020 · ERA5 annual averages')
+  el(hist,'h3',lo+'–'+hi+' · ERA5 annual averages')
   table(hist,['Period',...heads],rows.map((r,i)=>[months[i],...r.map(x=>x.toFixed(1))]))
  }catch(e){hist.textContent='History unavailable · '+e.message}
- btn(p,'Refresh daily analysis',()=>{p.replaceChildren();loadClimate(p,lat,lon)})
+ btn(p,'Refresh daily analysis',()=>{p.replaceChildren();loadClimate(p,lat,lon,lo,hi)})
 }
 const $=id=>document.getElementById(id)
 const hazards={RFLD:'River flooding',CFLD:'Coastal flooding',WFIR:'Wildfire',HRCN:'Hurricane',TRND:'Tornado',HWAV:'Heat wave',DRGT:'Drought',ERQK:'Earthquake'}
@@ -55,14 +55,64 @@ async function showGrid(p,key){
  el(p,'h3','1991–2020 · monthly normals')
  table(p,['Period','Mean °F','Precipitation in'],months.map((m,i)=>[m,v[2*i]??'—',v[2*i+1]??'—']))
  el(p,'small','PRISM Group, Oregon State University · https://prism.oregonstate.edu · accessed '+g.date+' · 4 km. A dash indicates missing grid data.')
- el(p,'h3','Projected warming · °F')
- el(p,'small','Change from 1985–2014 in each global model. 2050 represents 2041–2060 and 2080 represents 2071–2090.')
- for(const [s,label] of ['Intermediate · SSP2-4.5','Very high · SSP5-8.5'].entries()){
-  el(p,'h4',label)
-  const rows=g.models.map((m,i)=>[m,v[26+i*4+s*2],v[27+i*4+s*2]])
-  table(p,['CMIP6 model','2050','2080'],rows)
+}
+function meanRange(a,origin,lo,hi){
+ const slice=a.slice(lo-origin,hi-origin+1)
+ return lo>=origin&&hi>=lo&&slice.length===hi-lo+1&&slice.every(Number.isFinite)?slice.reduce((s,x)=>s+x,0)/slice.length/100:null
+}
+function changeFor(m,cell,s,b0,b1,f0,f1){
+ const sequence=m.baseline[cell].concat(m.scenarios[s][cell])
+ const past=meanRange(sequence,1981,b0,b1),future=meanRange(sequence,1981,f0,f1)
+ return past===null||future===null?null:future-past
+}
+const windows=['from','to','b0','b1','f0','f1']
+let current=windows.map(k=>+$(k).value)
+const shards=new Map()
+function fetchData(key){
+ if(!shards.has(key))shards.set(key,fetch('atlas-data/'+key+'.json').then(r=>{if(!r.ok)throw Error();return r.json()}).catch(e=>{shards.delete(key);throw e}))
+ return shards.get(key)
+}
+function redraw(){
+ for(const panel of document.querySelectorAll('[data-series]')) renderPeriod(panel,panel.dataset.series)
+}
+function apply(){
+ const vals=windows.map(k=>+$(k).value)
+ if(!windows.every(k=>$(k).checkValidity())||[0,2,4].some(i=>vals[i]>vals[i+1])||vals[3]>=vals[4]){
+  $('notice').textContent='Check the year bounds. The future period must start after the model baseline. Prior results retained.'
+  return
  }
- el(p,'small','Regional signals only. Nearby locations often share a coarse model cell. Differences between models do not capture all uncertainty.')
+ current=vals
+ $('notice').textContent='Showing '+(vals[1]-vals[0]+1)+' years of weather. '+(vals[1]-vals[0]<9?'Short periods can reflect unusual seasons. ':'')+(vals[3]>2014?'After 2014 the baseline uses each scenario’s own simulated years.':'')
+ redraw()
+}
+for(const y of [3,5,10,20,30,35])btn($('spans'),y+' years',()=>{$('from').value=+$('to').value-y+1;apply()})
+btn($('spans'),'Latest 30',()=>{$('from').value=1996;$('to').value=2025;apply()})
+btn($('spans'),'Use period as model baseline',()=>{$('b0').value=$('from').value;$('b1').value=$('to').value;apply()})
+$('apply').onclick=apply
+windows.forEach(k=>$(k).onchange=apply)
+apply()
+async function renderPeriod(p,key){
+ p.dataset.series=key
+ const stamp=String(current)
+ p.textContent='Loading annual records…'
+ try{
+ const [g,sh]=await Promise.all([fetchData('models'),fetchData('years-'+key.slice(0,3))])
+ if(stamp!==String(current))return
+ const [temps,rain,cells]=sh[key], [lo,hi,b0,b1,f0,f1]=current
+ const fmt=x=>x===null?'Missing':x.toFixed(2)
+ p.replaceChildren()
+ el(p,'h3',lo+'–'+hi+' · PRISM annual averages')
+ table(p,['Years','Mean °F','Precipitation in'],[[hi-lo+1,fmt(meanRange(temps,1991,lo,hi)),fmt(meanRange(rain,1991,lo,hi))]])
+ const d=el(p,'details');el(d,'summary','Year-by-year evidence')
+ table(d,['Year','Mean °F','Precipitation in'],Array.from({length:hi-lo+1},(_,i)=>[lo+i,...[temps,rain].map(a=>fmt(meanRange(a,1991,lo+i,lo+i)))]))
+ el(p,'small','PRISM Group, Oregon State University · https://prism.oregonstate.edu · accessed '+g.access+'. Each year counts equally. Any missing year suppresses that average.')
+ el(p,'h3',f0+'–'+f1+' warming vs '+b0+'–'+b1+' · °F')
+ table(p,['CMIP6','SSP2-4.5','SSP5-8.5'],g.models.map((m,i)=>[m.name,...[0,1].map(s=>fmt(changeFor(m,cells[i],s,b0,b1,f0,f1)))]))
+ el(p,'small','Intermediate and very high emissions. Regional model changes, one run each. Short windows amplify variability. All years here are simulated.')
+ const controls=el(p,'div')
+ el(controls,'small','Optional monthly and daily cross-check · sends area coordinates to Open-Meteo. May be rate limited.')
+ btn(controls,'Monthly averages & extremes '+lo+'–'+hi,()=>{controls.replaceChildren();loadClimate(controls,+p.dataset.lat,+p.dataset.lon,lo,hi)})
+ }catch(e){p.textContent='Annual series unavailable. ';btn(p,'Retry',()=>renderPeriod(p,key))}
 }
 function init({overlaps={},counties,areas,postal,risk,date,sources}){
  const keys=Object.keys,rows=[],q=$('query'),cards=$('cards'),list=$('list')
@@ -94,10 +144,10 @@ function init({overlaps={},counties,areas,postal,risk,date,sources}){
   if(!point)return el(a,'strong','No corresponding Census area. Climate withheld.')
   const [,lat,lon]=point
   el(a,'small','Census point · '+lat+', '+lon+' · local conditions vary')
-  showGrid(el(a,'div','Loading climate grid…'),(c?'c':'z')+id)
-  const box=el(a,'div')
-  el(box,'small','Optional · sends area coordinates to Open-Meteo. Daily extremes can be rate limited.')
-  btn(box,'Check daily extremes',()=>{box.replaceChildren();loadClimate(box,lat,lon)})
+  const p=el(a,'div');p.dataset.lat=lat;p.dataset.lon=lon
+  renderPeriod(p,(c?'c':'z')+id)
+  const ref=el(a,'details');el(ref,'summary','Fixed reference · 1991–2020 PRISM normals')
+  showGrid(el(ref,'div'),(c?'c':'z')+id)
  }
  q.disabled=false
  q.oninput=()=>{
@@ -108,5 +158,9 @@ function init({overlaps={},counties,areas,postal,risk,date,sources}){
   hits.slice(0,30).forEach(row=>btn(list,row[0],()=>add(row)))
  }
  q.oninput()
+ for(const k of location.hash.slice(1).split(',')){
+  const match=rows.find(r=>(r[2]?'c':'z')+r[1]===k)
+  if(match)add(match)
+ }
 }
 fetch('national.json',{cache:'no-store'}).then(r=>r.json()).then(init).catch(()=>$('coverage').textContent='National data unavailable. Please reload later.')

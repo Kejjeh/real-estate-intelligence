@@ -39,9 +39,5 @@ for r in rows('FinEstDAT'):
     if r[:12] in gov and r[12:15] in ['49U','64V','T01','F44','F80','F87','F91','F89','I89','I91','I92','I93','I94','I95','I96','I97','I98','I99']:
         gov[r[:12]][2][r[12:15]]=[int(r[15:27]),r[-1]]
 print('CHECK gov',len(gov),list(gov.values())[:2])
+assert len(rural)==3109 and len(gov)>1500
 save('context',dict(date=str(datetime.date.today()),sources=sources,rural=rural,gov={k:[name,x] for k,name,x in gov.values()},hosp=hosp))
-import pypdf
-doc=pypdf.PdfReader(io.BytesIO(z.read(next(f for f in z.namelist() if 'Technical' in f))))
-for i,page in enumerate(doc.pages):
-    t=page.extract_text()
-    if i<4 or re.search('49U|64V|thousands|F44|imputed',t,re.I):print('CHECK doc',i,' '.join(t.split())[:1500])

@@ -2,7 +2,7 @@ name: Verify and publish
 on:
   push:
     branches: [main]
-    paths: ['site/**', 'tests/**', 'observations/*.json', 'pipeline/watch.py', 'pipeline/national.py', 'pipeline/grid.py', '.github/workflows/pages.yml']
+    paths: ['site/**', 'tests/**', 'observations/*.json', 'pipeline/watch.py', 'pipeline/national.py', 'pipeline/grid.py', 'pipeline/planning/**', '.github/workflows/pages.yml']
   workflow_run:
     workflows: ['Refresh forecast ledger', 'Refresh public property records']
     types: [completed]
@@ -39,6 +39,35 @@ jobs:
             cp grid-cache/climate.json site/climate.json
           fi
           python tests/national.py
+      - name: Install national data readers
+        run: python -m pip install pyshp rasterio xarray==2024.11.0 'pandas<3' 'zarr<3' gcsfs==2025.3.2 cftime
+      - uses: actions/cache@v4
+        id: annual
+        with:
+          path: |
+            atlas-data/years-*.json
+            atlas-data/models.json
+          key: annual-v1-${{ hashFiles('pipeline/planning/years.py', 'pipeline/grid.py') }}
+      - name: Build annual weather and paired climate scenarios
+        if: steps.annual.outputs.cache-hit != 'true'
+        run: python -u pipeline/planning/years.py
+      - uses: actions/cache@v4
+        id: economy
+        with:
+          path: market-cache
+          key: economy-v1-${{ hashFiles('pipeline/planning/markets.py','pipeline/planning/sources.py','pipeline/planning/base.py') }}
+      - name: Assemble market evidence
+        if: steps.economy.outputs.cache-hit != 'true'
+        run: |
+          python -u pipeline/planning/markets.py
+          mkdir market-cache
+          cp atlas-data/{areas,county,history,hospitals,insurance,land,manifest,map,state-*}.json market-cache/
+      - run: cp market-cache/*.json atlas-data/
+      - name: Check national source joins
+        run: |
+          python -u pipeline/planning/context.py
+          python tests/planning.py
+          node tests/planner-core.cjs
           mv site/climate.json "$RUNNER_TEMP/climate.json"
           mv site/national.json "$RUNNER_TEMP/national.json"
       - name: Validate dated discoveries and match public records
@@ -57,6 +86,11 @@ jobs:
           npx playwright install --with-deps chromium webkit
           node tests/browser.cjs
       - run: mv "$RUNNER_TEMP/national.json" "$RUNNER_TEMP/climate.json" site/
+      - name: Verify desktop and mobile planning flows
+        run: |
+          mv atlas-data site/
+          python -m http.server 8765 --bind 127.0.0.1 --directory site > "$RUNNER_TEMP/plan-server.log" 2>&1 &
+          node tests/planner-browser.cjs
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
