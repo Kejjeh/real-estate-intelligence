@@ -1,0 +1,17 @@
+name: Verify planning sources
+on:
+  push:
+    branches: [main]
+    paths: ['pipeline/planning/**', '.github/workflows/planning.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python -m pip install requests openpyxl
+      - run: python -u pipeline/planning/sources.py
