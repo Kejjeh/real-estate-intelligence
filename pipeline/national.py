@@ -81,17 +81,22 @@ except Exception as e:
     except Exception as e:
         print(repr(e))
         p={}
-# Compare the delivery inventory against the independent USPS district assignment file.
-try:
-    root='https://postalpro.usps.com/resources/address-quality/ais-viewer/data_files'
-    page=get(root).decode()
-    urls=re.findall(r'href="([^"]+)"',page)
-    print([x for x in urls if 'zip' in x.lower()][-15:])
-    url=next(x for x in urls if 'area_dist_zip' in x.lower())
-    raw=get(urljoin(root,url)).decode('latin1').splitlines()
-    print('AIS',len(raw),raw[:3])
-except Exception as e: print('AIS exception',repr(e))
-print('ZCTA without delivery match',len(set(z)-set(p)))
+
+# District assignments include unique and PO-box ZIPs omitted from delivery locations.
+root='https://postalpro.usps.com/areadist_ZIP5'
+page=get(root).decode()
+url=re.search(r'href="([^"]*/AREADIST_ZIP5[^"]*\.TXT)"',page,re.I)[1]
+lines=get(urljoin(root,url)).decode('latin1').splitlines()
+codes=set()
+for line in lines:
+    if not line.strip(): continue
+    code=line.strip()[-5:]
+    assert re.fullmatch('[0-9]{5}',code)
+    # Exclude territories, AK, HI and overseas military routing.
+    if not re.match(r'^(00[6-9]|09.|340|96[2-9]|99[5-9])',code): codes.add(code)
+assert len(codes)>40000 and {'00501','10462','01001','99403'}<=codes
+p={k:p.get(k,'USPS assignment') for k in sorted(codes)}
+print('Postal only',len(codes-set(z)),'Census only',len(set(z)-codes))
 risk={}
 try:
     url='https://services.arcgis.com/HdtZMT2FmI4wPzTM/ArcGIS/rest/services/FEMA_National_Risk_Index/FeatureServer/0/query'
@@ -101,5 +106,17 @@ try:
             a=f['attributes']
             if a['STCOFIPS'] in c: risk[a['STCOFIPS']]={k[:4]:v for k,v in a.items() if k.endswith('_RISKR')}
 except Exception as e: print('Hazard gaps',repr(e),str(locals().get('obj'))[:180])
+print('Missing hazard records',sorted(set(c)-set(risk))[:15])
+assert len(risk)>=3100
 print('Coverage',len(c),len(z),len(p),len(risk))
-Path('site/national.json').write_text(json.dumps(dict(counties=c,areas=z,postal=p,risk=risk,sources=sources,date=str(datetime.date.today())),separators=(',',':')))
+overlaps={}
+try:
+    content=get('https://www2.census.gov/geo/docs/maps-data/data/rel2020/zcta520/tab20_zcta520_county20_natl.txt')
+    for r in csv.DictReader(content.decode('utf-8-sig').splitlines(),delimiter='|'):
+        code=r['GEOID_ZCTA5_20']
+        county=r['GEOID_COUNTY_20']
+        if code in z and county in c and int(r['AREALAND_PART'])>0:
+            overlaps.setdefault(code,[]).append(county)
+except Exception as e: print('Overlap issue',repr(e))
+print('County intersections',len(overlaps))
+Path('site/national.json').write_text(json.dumps(dict(overlaps=overlaps,counties=c,areas=z,postal=p,risk=risk,sources=sources,date=str(datetime.date.today())),separators=(',',':')))

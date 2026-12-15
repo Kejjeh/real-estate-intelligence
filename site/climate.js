@@ -59,11 +59,16 @@ async function loadClimate(p,lat,lon){
 }
 const $=id=>document.getElementById(id)
 const hazards={RFLD:'River flooding',CFLD:'Coastal flooding',WFIR:'Wildfire',HRCN:'Hurricane',TRND:'Tornado',HWAV:'Heat wave',DRGT:'Drought',ERQK:'Earthquake'}
-function init({counties,areas,postal,risk,date,sources}){
+function init({overlaps={},counties,areas,postal,risk,date,sources}){
  const keys=Object.keys,rows=[],q=$('query'),cards=$('cards'),list=$('list')
  for(const [id,[name]] of Object.entries(counties))rows.push(['County · '+name+' · '+id,id,true])
- for(const id of new Set([...keys(areas),...keys(postal)]))rows.push([(areas[id]?'ZCTA ':'Postal only ')+id+' '+(postal[id]||''),id,false])
+ for(const id of new Set([...keys(areas),...keys(postal)]))rows.push([(areas[id]?'ZCTA ':'Postal only ')+id+' '+(postal[id]||'Census only'),id,false])
  $('coverage').textContent=[keys(counties).length+' counties and equivalents',keys(areas).length+' ZCTAs',keys(postal).length+' postal codes'+(sources.some(x=>x[0].includes('githubusercontent'))?' (secondary inventory)':''),keys(risk).length+' county hazard matches',date].join('  ·  ')
+ const audit=el($('coverage'),'details')
+ el(audit,'summary','Coverage gaps')
+ const absent=keys(counties).filter(k=>!risk[k]).map(k=>counties[k][0])
+ el(audit,'p',keys(postal).filter(k=>!areas[k]).length+' postal codes without ZCTAs · '+keys(areas).filter(k=>!postal[k]).length+' ZCTAs without a postal match · '+keys(overlaps).length+' areas with county links')
+ el(audit,'p','Missing FEMA county matches · '+(absent.join(' / ')||'None'))
  function add([name,id,c]){
   if([...cards.children].some(a=>a.dataset.key===name))return
   if(cards.childElementCount===2)cards.firstChild.remove()
@@ -71,6 +76,10 @@ function init({counties,areas,postal,risk,date,sources}){
   btn(a,'Remove',()=>a.remove());el(a,'h2',name)
   if(c&&risk[id])table(a,['FEMA county risk','Rating'],Object.entries(hazards).map(([k,v])=>[v,risk[id][k]||'Unavailable']))
   else el(a,'p',c?'County risk unavailable.':'Search the relevant county separately for hazard ratings.')
+  if(!c&&overlaps[id]){
+   el(a,'small','Counties with land overlap · 2020 Census boundaries')
+   for(const key of overlaps[id])btn(a,counties[key][0],()=>add(rows.find(r=>r[2]&&r[1]===key)))
+  }
   const point=(c?counties:areas)[id]
   if(!point)return el(a,'strong','No corresponding Census area. Climate withheld.')
   const [,lat,lon]=point
