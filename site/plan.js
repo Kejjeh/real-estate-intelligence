@@ -18,7 +18,7 @@ let page='map',picked=[],data,county,climate,geo,historyData,polygons,insurance,
 let mapField='value',mapYear=2025,zoom='',profile='value',type='c',density='all',limit='',minPop='',flexible=false,target=55,offset=0
 const names={value:'Home value',rent:'Gross rent',income:'Household income',ratio:'Price / income',yieldProxy:'Rent / value',vacancy:'Vacancy',tax:'Property tax',taxRate:'Tax / value',population:'Population',growth:'Population change',migration:'Domestic migration / 1k',jobs:'Payroll jobs change',pay:'Pay per employee',firms:'Establishment change',unemployment:'Unemployment',service:'Broadband',permits:'Permits / 1k units',density:'People / mi²',rural:'Rural share',hpi:'House price change',heat:'Warming',temperature:'Mean °F',fit:'Distance from ideal °F',risk:'Higher FEMA ratings',premium:'2022 premium',nonrenew:'2022 nonrenewal',premiumGrowth:'Premium change 2018–22',diverse:'Sector diversity',climb:'Price momentum',supply:'Housing stock',rentBurden:'Rent burden',owner:'Monthly owner cost'}
 const moneyKeys=['value','rent','income','tax','premium','pay','owner'],pctKeys=['yieldProxy','taxRate','vacancy','growth','jobs','firms','unemployment','service','rural','hpi','nonrenew','premiumGrowth','climb','rentBurden']
-function display(k,x){if(!valid(x))return '—';if(moneyKeys.includes(k))return usd(x);if(pctKeys.includes(k))return pct(x);if(['temperature','heat','fit'].includes(k))return fmt(x,1)+'°F';return fmt(x,['ratio','permits','diverse'].includes(k)?2:0)}
+function display(k,x){if(!valid(x))return '—';if(k==='rain')return fmt(x,1)+' in';if(moneyKeys.includes(k))return usd(x);if(pctKeys.includes(k))return pct(x);if(['temperature','heat','fit'].includes(k))return fmt(x,1)+'°F';return fmt(x,['ratio','permits','diverse'].includes(k)?2:0)}
 const weights={
  value:['Balanced value',{ratio:3,yieldProxy:2,vacancy:2,taxRate:1,unemployment:1,service:1}],
  growth:['Emerging economies',{growth:3,migration:2,jobs:2,firms:1,diverse:1}],
@@ -47,7 +47,7 @@ function metrics(r){
  r.ratio=r.income>0&&valid(r.value)?r.value/r.income:null
  r.yieldProxy=valid(r.rent)?rate(r.rent*12,r.value):null
  r.vacancy=rate(r.vacant,r.units);r.unemployment=rate(r.jobless,r.labor);r.taxRate=rate(r.tax,r.value);r.service=rate(r.broadband,r.homes)
- if(g){r.temperature=g[0];r.heat=median([g[26],g[30],g[34]]);r.fit=valid(r.temperature)?Math.abs(r.temperature-target):null}
+ if(g){r.rain=g[1];r.temperature=g[0];r.heat=median([g[26],g[30],g[34]]);r.fit=valid(r.temperature)?Math.abs(r.temperature-target):null}
  if(r.kind==='c'){
   const v=Object.values(geo.risk[r.id]||{}).filter(x=>['Very Low','Relatively Low','Relatively Moderate','Relatively High','Very High','Not Applicable'].includes(x))
   r.risk=v.length===8?v.filter(x=>x.endsWith('High')).length:null
@@ -114,13 +114,66 @@ function showPicks(){
 }
 
 const stateOptions=()=>({'':'All states',...Object.fromEntries(Object.values(states).sort().map(v=>[v,v]))})
-const mapOptions={value:'Median home value · ACS',ratio:'Price to income · ACS',yieldProxy:'Rent/value proxy · ACS',tax:'Median real estate taxes · ACS',service:'Broadband · ACS',rural:'Rural share · 2020',density:'Population density · 2025',growth:'Population change · 2020–25',jobs:'Jobs change · 2019–23',yearPop:'Population by year',yearPermit:'Permitted units by year',hpi:'Five-year price change, annualized',temperature:'Mean temperature · 1991–2020',heat:'Projected warming · 2050',hot:'Projected warming · 2080',risk:'Higher hazard ratings · FEMA'}
+const mapOptions={value:'Median home value · ACS',ratio:'Price to income · ACS',yieldProxy:'Rent/value proxy · ACS',tax:'Median real estate taxes · ACS',service:'Broadband · ACS',rural:'Rural share · 2020',density:'Population density · 2025',growth:'Population change · 2020–25',jobs:'Jobs change · 2019–23',yearPop:'Population by year',yearPermit:'Permitted units by year',hpi:'Five-year price change, annualized',temperature:'Mean temperature · 1991–2020',heat:'Projected warming · 2050',risk:'Higher hazard ratings · FEMA'}
+function meanRange(a,origin,lo,hi){
+ const slice=a.slice(lo-origin,hi-origin+1)
+ return lo>=origin&&hi>=lo&&slice.length===hi-lo+1&&slice.every(Number.isFinite)?slice.reduce((s,x)=>s+x,0)/slice.length/100:null
+}
+function changeFor(m,cell,s,b0,b1,f0,f1){
+ const sequence=m.baseline[cell].concat(m.scenarios[s][cell])
+ const past=meanRange(sequence,1981,b0,b1),future=meanRange(sequence,1981,f0,f1)
+ return past===null||future===null?null:future-past
+}
+let climateSpan='1991–2020',futureSpan='2041–2060 vs 1985–2014 · SSP2-4.5'
+function labelPeriods(){
+ mapOptions.temperature='Mean temperature · '+climateSpan
+ mapOptions.heat='Projected warming · '+futureSpan
+ mapOptions.rain='Precipitation · '+climateSpan
+ $('weatherStamp').textContent='Weather '+climateSpan+' · Warming '+futureSpan
+}
+function mountYears(){
+ const d=document.createElement('details')
+ d.id='spans'
+ d.innerHTML='<summary id="weatherStamp"></summary>'+note('Adjust map, rankings and comparison together. Presets count back from the end year. An update loads the nationwide annual series. Short periods are sensitive to natural variation.')+
+ '<div class="controls">'+[3,5,10,20,30,35].map(n=>btn(n+' years','period',n)).join('')+'</div><div class="fields">'+
+ [['lo','Weather start',1996,1991,2025],['hi','Weather end',2025,1991,2025],['baseLo','Model start',1985,1981,2025],['baseHi','Model end',2014,1981,2025],['futureLo','Future start',2041,2026,2099],['futureHi','Future end',2060,2026,2099]].map(([id,title,v,min,max])=>'<label>'+title+'<input type="number" required id="'+id+'" min="'+min+'" max="'+max+'" value="'+v+'"></label>').join('')+select('scenario','Pathway',{0:'SSP2-4.5',1:'SSP5-8.5'},0)+'</div><div class="controls">'+btn('Apply nationwide','weather','','go')+'<span role="status" id="loading"></span></div>'+note('Original benchmark uses fixed PRISM normals. Updates use equal-weight annual grid values. Model baselines after 2014 include scenario years. The detailed climate atlas has independent controls.') 
+ $('screen').before(d);labelPeriods()
+}
+async function changeYears(){
+ const controls=[...$('spans').querySelectorAll('input')]
+ if(controls.some(x=>!x.reportValidity()))return
+ const [lo,hi,b0,b1,f0,f1]=controls.map(el=>el.valueAsNumber),s=+$('scenario').value,loader=$('loading')
+ if(lo>hi||b0>b1||f0>f1){loader.textContent='Choose valid start and end years.';return}
+ const lock=[...$('spans').querySelectorAll('button,select,input')]
+ lock.forEach(a=>a.disabled=true)
+ try{
+  const items=[...counties,...zips],paths=[...new Set(items.map(r=>'years-'+r.key.slice(0,3)))],sh={},g=await get('models')
+  for(let i=0;i<paths.length;i+=8){
+   loader.textContent='Loading '+i+' / '+paths.length+' data files…'
+   await Promise.all(paths.slice(i,i+8).map(async k=>Object.assign(sh,await get(k))))
+  }
+  const deltas=g.models.map(m=>m.baseline.map((_,j)=>changeFor(m,j,s,b0,b1,f0,f1)))
+  const updates=items.map(r=>{
+   const [t,rain,ix]=sh[r.key],v=meanRange(t,1991,lo,hi)
+   return [r,{temperature:v,rain:meanRange(rain,1991,lo,hi),fit:valid(v)?Math.abs(v-target):null,heat:median(ix.map((j,i)=>deltas[i][j]))}]
+  })
+  for(const [r,v] of updates)Object.assign(r,v)
+  climateSpan=lo+'–'+hi;futureSpan=f0+'–'+f1+' vs '+b0+'–'+b1+' · '+(s?'SSP5-8.5':'SSP2-4.5')
+  for(const group of [counties,zips])calculateRanks(group)
+  labelPeriods()
+  loader.textContent='Updated '+fmt(items.length)+' points. Missing years stay blank.'
+  if(page==='map'&&!['heat','temperature','rain'].includes(mapField))mapField='temperature'
+  render()
+ }catch{loader.textContent='Could not load all data. Retry.'}
+ finally{lock.forEach(a=>a.disabled=false)}
+}
+
 function mapValue(r){
  const t=historyData[r.id],g=climate.values[r.key]
  if(mapField==='yearPop')return county[r.id]?.pop?.[mapYear-2020]
  if(mapField==='yearPermit')return county[r.id]?.permits?.[mapYear]
  if(mapField==='hpi')return annualized(t?.[mapYear],t?.[mapYear-5],5)
- if(mapField==='hot')return g?median([g[27],g[31],g[35]]):null
+ 
  return r[mapField]
 }
 const prettyMap=v=>display(mapField==='hot'?'heat':mapField,v)
@@ -132,7 +185,7 @@ function mapPage(){
  return '<path data-c="'+r.id+'" class="'+(picked.includes(r.key)?'selected':'')+'" fill-rule="evenodd" fill="'+colors[level]+'" d="'+polygons[r.id]+'"><title>'+esc(r.name)+' · '+prettyMap(v)+'</title></path>'}).join('')
  const years={yearPop:2020,yearPermit:2021,hpi:1990}[mapField]
  if(years&&mapYear<years){mapYear=years;return mapPage()}
- return '<h2>Explore the country</h2><div class="controls">'+select('layer','County map',mapOptions,mapField)+select('zoom','Zoom to state',stateOptions(),zoom)+(years?select('mapYear','Year ending',Object.fromEntries(Array.from({length:2026-years},(_,i)=>[2025-i,2025-i])),mapYear):'')+'</div><div class="grid"><article id="mapbox"><div id="tip">Hover for a value or select a county to compare.</div><svg id="map" viewBox="60 20 875 540" role="img" aria-label="County values also listed in the adjacent table"><g id="land">'+paths+'</g></svg><div class="legend">Low '+colors.map((c,i)=>'<i style="background:'+c+'"></i>'+(i===5?'Missing':i===4?'High':prettyMap(cuts[i]))).join(' ')+'</div>'+note('National quintile cutoffs · higher values are darker. Gray means unavailable. Use the county list for small areas. '+(mapField==='risk'?'Count of relatively high or very high ratings across eight hazards.':mapField==='hot'||mapField==='heat'?'Three-model median change in °F under SSP2-4.5 vs 1985–2014, averaged over 20 years centered on the labeled date.':'ACS figures use pooled 2020–24 estimates.'))+'</article><article><h3>'+esc(mapOptions[mapField])+'</h3>'+note(fmt(us.filter(r=>valid(mapValue(r))).length)+' of '+fmt(us.length)+' counties with evidence')+table(['County','Value'],us.sort((a,b)=>(mapValue(b)??-Infinity)-(mapValue(a)??-Infinity)).map(r=>[go(r.key),prettyMap(mapValue(r))]))+'</article></div>'
+ return '<h2>Explore the country</h2><div class="controls">'+select('layer','County map',mapOptions,mapField)+select('zoom','Zoom to state',stateOptions(),zoom)+(years?select('mapYear','Year ending',Object.fromEntries(Array.from({length:2026-years},(_,i)=>[2025-i,2025-i])),mapYear):'')+'</div><div class="grid"><article id="mapbox"><div id="tip">Hover for a value or select a county to compare.</div><svg id="map" viewBox="60 20 875 540" role="img" aria-label="County values also listed in the adjacent table"><g id="land">'+paths+'</g></svg><div class="legend">Low '+colors.map((c,i)=>'<i style="background:'+c+'"></i>'+(i===5?'Missing':i===4?'High':prettyMap(cuts[i]))).join(' ')+'</div>'+note('National quintile cutoffs · higher values are darker. Gray means unavailable. Use the county list for small areas. '+(mapField==='risk'?'Count of relatively high or very high ratings across eight hazards.':mapField==='hot'||mapField==='heat'?'Three-model median change in °F for the model years shown above.':'ACS figures use pooled 2020–24 estimates.'))+'</article><article><h3>'+esc(mapOptions[mapField])+'</h3>'+note(fmt(us.filter(r=>valid(mapValue(r))).length)+' of '+fmt(us.length)+' counties with evidence')+table(['County','Value'],us.sort((a,b)=>(mapValue(b)??-Infinity)-(mapValue(a)??-Infinity)).map(r=>[go(r.key),prettyMap(mapValue(r))]))+'</article></div>'
 }
 function rankPage(){
  const group=type==='c'?counties:zips
@@ -182,9 +235,9 @@ function applyRank(){
 function comparePage(){
  if(!picked.length)return '<h2>Compare up to three places</h2><p>Search above to start. Try a county, a ZIP or a place outside a metro.</p>'+go('z10462')+go('c36029')+go('c42003')
  const list=picked.map(k=>rows[k]),areas=picked.filter(k=>'cz'.includes(k[0])).slice(0,2)
- const common=['value','rent','income','tax','owner','rentBurden','ratio','yieldProxy','taxRate','vacancy','unemployment','service','population','units','otherVacant','built','enrolled','age','temperature','heat']
+ const common=['value','rent','income','tax','owner','rentBurden','ratio','yieldProxy','taxRate','vacancy','unemployment','service','population','units','otherVacant','built','enrolled','age','temperature','rain','heat']
  const onlyCounty=['rural','density','growth','migration','jobs','pay','firms','diverse','permits','climb','risk']
- const more={units:'Housing units',otherVacant:'Other vacant units',built:'Median year built',enrolled:'School enrollment, age 3+',age:'Median age',heat:'2050 warming · SSP2-4.5',growth:'Population change · 2020–25',migration:'Domestic migration / 1k · 2025',jobs:'Jobs change · 2019–23',firms:'Establishment change · 2019–23',pay:'Payroll per employee · 2023',permits:'Permits / 1k units · 2025',climb:'FHFA annualized · 2020–25',temperature:'PRISM °F · 1991–2020',rent:'Monthly gross rent',tax:'Yearly real estate taxes',owner:'Monthly cost with mortgage',rural:'Rural population · 2020',diverse:'Establishment diversity · 2023'}
+ const more={units:'Housing units',otherVacant:'Other vacant units',built:'Median year built',enrolled:'School enrollment, age 3+',age:'Median age',heat:'Warming °F · '+futureSpan,rain:'Precipitation · '+climateSpan,growth:'Population change · 2020–25',migration:'Domestic migration / 1k · 2025',jobs:'Jobs change · 2019–23',firms:'Establishment change · 2019–23',pay:'Payroll per employee · 2023',permits:'Permits / 1k units · 2025',climb:'FHFA annualized · 2020–25',temperature:'PRISM °F · '+climateSpan,rent:'Monthly gross rent',tax:'Yearly real estate taxes',owner:'Monthly cost with mortgage',rural:'Rural population · 2020',diverse:'Establishment diversity · 2023'}
  const groups=common.concat(list.some(r=>r.kind==='c')?onlyCounty:[],list.some(r=>r.kind==='z')?['premium','nonrenew','premiumGrowth']:[])
  const values=groups.map(k=>[more[k]||names[k],...list.map(r=>{
   const v=r[k],moe=r.moe[k]
@@ -209,6 +262,8 @@ function profileCard(r){
   out+='<div class="pair"><div><h4>Growth and construction</h4>'+table(['Year','People','Domestic net','International net','Permitted units','HPI'],co.pop.map((v,j)=>[2020+j,fmt(v),fmt(co.domestic[j-1]),fmt(co.international[j-1]),fmt(co.permits?.[2020+j]),fmt(historyData[id]?.[2020+j],1)]))+'</div><div><h4>Private establishments</h4>'+table(['Year','Sites','Employees','Annual payroll'],[2019,2023].map(y=>{const a=co['business'+y];return [y,fmt(a?.[0]),fmt(a?.[1]),usd(a?.[2]*1000)]}))+note('Two snapshots measure net change, not openings and closures separately. Payroll is nominal.')+'</div></div>'
   const sector={'11':'Agriculture support','21':'Mining','22':'Utilities','23':'Construction','31':'Manufacturing','42':'Wholesale','44':'Retail','48':'Transportation','51':'Information','52':'Finance','53':'Real estate','54':'Professional services','55':'Management','56':'Administrative services','61':'Education','62':'Healthcare & social assistance','71':'Arts & recreation','72':'Accommodation & food','81':'Other services','99':'Unclassified'}
   out+='<details><summary>Industry mix · employer sites by NAICS sector</summary>'+table(['Sector','2023 establishments'],Object.entries(co.industry||{}).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[sector[k]||k,fmt(v)]))+'</details>'
+  const oldSchool=context.school21?.[id],oldTax=context.tax21?.[id]
+  out+='<details><summary>School enrollment, taxes and business turnover</summary>'+table(['ACS period','Enrolled, age 3+','Property tax'],[['2017–21',fmt(oldSchool?.[0])+' ± '+fmt(oldSchool?.[1]),usd(oldTax?.[0])+' ± '+usd(oldTax?.[1])],['2020–24',fmt(r.enrolled)+' ± '+fmt(r.moe.enrolled),usd(r.tax)+' ± '+usd(r.moe.tax)]])+note('Overlapping survey windows, different dollar years and sampling error. These do not establish a trend. Enrollment includes college students.')+table(['Census BDS','Openings','Closures'],[2019,2020,2021,2022,2023].map(y=>[y,fmt(context.turnover?.[id]?.[y]?.[0]),fmt(context.turnover?.[id]?.[y]?.[1])]))+note('Employer establishment entries and exits. A site opening may belong to an existing firm.')+'</details>'
   out+='<h4>2023 county government finances</h4>'
   if(gov){
    const tags={'49U':'Long-term debt outstanding · 49U','64V':'Short-term debt · 64V','T01':'Property tax revenue · T01','F44':'Highway construction · F44','F80':'Sewer construction · F80','F91':'Water utility construction · F91'}
@@ -218,7 +273,7 @@ function profileCard(r){
  }
  return out+'</article>'
 }
-let tractQuery='',parcelNotes={}
+let parcelNotes={}
 function localPage(){
  const r=rows[localCounty]||rows[picked[0]]||rows.c36005
  const parent=r.kind==='t'?r.id.slice(0,5):r.kind==='c'?r.id:''
@@ -236,7 +291,7 @@ function localPage(){
   const distance=([a,b])=>3958.76*2*Math.asin(Math.sqrt(Math.sin((a-lat)*Math.PI/360)**2+Math.cos(lat*Math.PI/180)*Math.cos(a*Math.PI/180)*Math.sin((b-lon)*Math.PI/360)**2))
   const near=Object.entries(data.places).map(([id,v])=>[id,distance(v.slice(2))]).sort((a,b)=>a[1]-b[1]).slice(0,12)
   const hos=Object.entries(context.hosp).filter(([k])=>geo.areas[k]).map(([k,v])=>[k,distance(geo.areas[k].slice(1)),v]).sort((a,b)=>a[1]-b[1]).slice(0,6)
-  out+='<div class="pair"><article><h3>Nearby cities, towns and CDPs</h3>'+table(['Census place','Miles'],near.map(([k,d])=>[go('p'+k),fmt(d,1)]))+'</article><article><h3>Hospital service areas</h3>'+note('Straight-line distance to the hospital ZIP’s Census point. Zero miles means coincident points. Verify address, actual travel time, service availability and hospital finances.')+table(['CMS facility','ZIP','Approx. mi','Emergency'],hos.flatMap(([k,d,v])=>v.map(([n,t,er])=>[esc(n),go('z'+k,k),fmt(d,1),esc(er)])))+'</article></div>'
+  out+='<div class="pair"><article><h3>Nearby cities, towns and CDPs</h3>'+table(['Census place','Miles'],near.map(([k,d])=>[go('p'+k),fmt(d,1)]))+'</article><article><h3>Hospital service areas</h3>'+note('Straight-line distance to the hospital ZIP’s Census point. Zero miles means coincident points. Verify address, actual travel time, service availability and hospital finances. CMS net income is one cost-report period, not a solvency assessment.')+table(['CMS facility','ZIP','Approx. mi','Emergency','FY end','Net income'],hos.flatMap(([k,d,v])=>v.map(([n,t,er,ccn])=>[esc(n),go('z'+k,k),fmt(d,1),esc(er),esc(context.cost?.[ccn]?.[0]||'—'),usd(context.cost?.[ccn]?.[1])])))+'</article></div>'
   out+='<article><h3>Inspect the surroundings</h3>'+note('Representative point · '+lat+', '+lon+'. Use an actual parcel address before checking site-specific conditions.')+'<div class="controls"><a href="https://www.openstreetmap.org/#map=13/'+lat+'/'+lon+'">Street map</a><a href="https://waterdata.usgs.gov/monitoring-location/#location='+lat+','+lon+'&zoom=10">USGS water monitoring</a><a href="https://websoilsurvey.nrcs.usda.gov/app/">USDA Web Soil Survey</a><a href="https://www.climatehubs.usda.gov/">USDA Climate Hubs</a><a href="https://broadbandmap.fcc.gov/home">FCC broadband</a><a href="https://msc.fema.gov/portal/home">Flood maps</a><a href="https://emma.msrb.org/">Municipal disclosures</a></div></article>'
  }
  out+='<article><h3>Parcel and service evidence</h3>'+note('Private working notes for this location. Record dates and evidence references. No documents are sent. Export before closing the tab.')+'<div class="fields">'+['Parcel ID or address','Assessor value and year','Zoning and permitted units','Roads, power and internet','Soil and drainage','Well, water rights and septic','Hospital finances and services','Pensions and local debt','School enrollment trends','Insurance quote and exclusions','Climate adaptation plans','Source links and dates'].map((label,i)=>'<label>'+label+'<input data-note="'+i+'" value="'+esc(parcelNotes[r.key]?.[i])+'"></label>').join('')+'</div>'+btn('Download local notes','notes',r.key)+'</article>'
@@ -248,19 +303,44 @@ const sections=[
  ['Annual costs and rent · whole property',{tax:['Property tax / yr $',4000,0,1e6],taxGrowth:['Tax growth %',3,-10,25],ins:['Insurance / yr $',2200,0,1e6],insGrowth:['Premium growth %',5,-10,25],upkeep:['Maintenance / yr % of price',1.5,0,15],utilities:['Utilities / month $',300,0,1e5],hoa:['Association / month $',0,0,1e5],infl:['Other cost growth %',3,-10,25],rental:['Other units rent / month $',0,0,1e6],loss:['Rental leakage %',15,0,100],rentGrowth:['Rent growth %',2.5,-10,25]}]]
 const schema=Object.assign({},...sections.map(x=>x[1])),defaults=Object.fromEntries(Object.entries(schema).map(([k,a])=>[k,a[1]]))
 let settings={...defaults},basis='',wait=5,partners=1
+function priceCeiling(s,years,owners){
+ let a=0,b=100000000
+ for(let i=0;i<32;i++){
+  const x=(a+b)/2
+  if(project({...s,price:x,hold:1},years,owners).ready)a=x
+  else b=x
+ }
+ return Planner.grow(Math.floor(a),s.app,years)
+}
+async function loadInputs(file){
+ if(!file)return
+ try{
+  if(file.size>25000)throw Error()
+  const v=JSON.parse(await file.text())
+  if(v.format!==1||![1,2].includes(v.partners)||!Number.isInteger(v.wait)||v.wait<0||v.wait>20)throw Error()
+  const next={}
+  for(const [k,[,d,min,max]] of Object.entries(schema)){
+   const x=v.settings[k]
+   if(!valid(x)||x<min||x>max||(['term','hold'].includes(k)&&!Number.isInteger(x)))throw Error()
+   next[k]=x
+  }
+  settings=next;partners=v.partners;wait=v.wait;basis='Imported inputs · verify the values before relying on results';render('budget')
+ }catch{$('fileStatus').textContent='Invalid planner file. Previous inputs retained.'}
+}
 function budgetPage(){
  return '<h2>When could you buy?</h2>'+note('Inputs are private to this tab. Illustrative nominal dollars and equal shares. Include all debt payments and keep emergency money separate from property reserves.')+
- '<article><div class="flex"><b>'+esc(basis||'Illustrative inputs · edit before interpreting')+'</b>'+btn('Reset example','reset')+'</div>'+sections.map(([title,defs],i)=>'<details '+(i===0?'open':'')+'><summary>'+title+'</summary><div class="fields">'+Object.entries(defs).map(([k,[label,v,min,max]])=>'<label>'+label+'<input type="number" step="'+(['term','hold'].includes(k)?1:'any')+'" min="'+min+'" max="'+max+'" required data-fin="'+k+'" value="'+settings[k]+'"></label>').join('')+'</div></details>').join('')+'<div class="controls">'+select('buyYear','Purchase year',Object.fromEntries(Array.from({length:21},(_,i)=>[i,2026+i])),wait)+select('partners','Owners',{1:'Solo',2:'Two equal partners'},partners)+btn('Recalculate','calc','','go')+'</div></article><div id="forecast"></div>'
+ '<article><div class="flex"><b>'+esc(basis||'Illustrative inputs · edit before interpreting')+'</b>'+btn('Reset example','reset')+btn('Save private inputs','save')+'<label>Load saved inputs<input type="file" id="localFile" accept=".json"></label><span role="status" id="fileStatus"></span>'+'</div>'+sections.map(([title,defs],i)=>'<details '+(i===0?'open':'')+'><summary>'+title+'</summary><div class="fields">'+Object.entries(defs).map(([k,[label,v,min,max]])=>'<label>'+label+'<input type="number" step="'+(['term','hold'].includes(k)?1:'any')+'" min="'+min+'" max="'+max+'" required data-fin="'+k+'" value="'+settings[k]+'"></label>').join('')+'</div></details>').join('')+'<div class="controls">'+select('buyYear','Purchase year',Object.fromEntries(Array.from({length:21},(_,i)=>[i,2026+i])),wait)+select('partners','Owners',{1:'Solo',2:'Two equal partners'},partners)+btn('Recalculate','calc','','go')+'</div></article><div id="forecast"></div>'
 }
 function forecast(){
  const s=settings,solo=Array.from({length:21},(_,i)=>project(s,i,1)),both=solo.map(x=>project(s,x.wait,2)),list=partners===1?solo:both
  const p=list[wait],first=list.find(v=>v.ready),stress=[p,project(s,wait,partners,1),project(s,wait,partners,2)]
  const result=x=>'<span class="'+(x>=0?'good':'bad')+'">'+usd(x)+'</span>'
- $('forecast').innerHTML='<h3>'+String(2026+wait)+' · '+(partners===1?'Solo':'Equal shares')+' · per person</h3><div class="cards">'+box('First passing year',first?2026+first.wait:'None by 2046','Under entered assumptions')+box('Savings available',usd(p.savings),'After growth and contributions')+box('Cash needed',usd(p.target),usd(p.cash)+' upfront + '+usd(p.reserve)+' kept')+box('Surplus / shortfall',result(p.short),'After both reserves')+box('Monthly outlay',usd(p.monthly),'After other rental receipts')+box('Payment + debt / income',pct(p.load),'Full obligation test '+pct(p.solo))+box('Buy vs rent after '+s.hold+' years',result(p.gap),'Estimated wealth difference')+'</div>'+
+ $('forecast').innerHTML='<h3>'+String(2026+wait)+' · '+(partners===1?'Solo':'Equal shares')+' · per person</h3><div class="cards">'+box('First passing year',first?2026+first.wait:'None by 2046','Under entered assumptions')+box('Savings available',usd(p.savings),'After growth and contributions')+box('Cash needed',usd(p.target),usd(p.cash)+' upfront + '+usd(p.reserve)+' kept')+box('Surplus / shortfall',result(p.short),'After both reserves')+box('Price ceiling at purchase',usd(priceCeiling(s,wait,partners)),'Holds tax, insurance and rent amounts independent of price')+box('Monthly outlay',usd(p.monthly),'After other rental receipts')+box('Payment + debt / income',pct(p.load),'Full obligation test '+pct(p.solo))+box('Buy vs rent after '+s.hold+' years',result(p.gap),'Estimated wealth difference')+'</div>'+
  (p.ready?note('This year passes the cash, payment and monthly budget tests. It does not establish loan eligibility.'):warning('This year misses '+[p.short<0?'required cash':'',p.load>s.limit?'the payment cap':'',p.monthly>Planner.grow(s.rent,s.rentGrowth,wait)+s.save?'the monthly budget':''].filter(Boolean).join(', ')+'.'))+
  '<div class="pair"><article><h3>First month</h3>'+table(['Item','Your share'],[['Principal and interest',usd(p.pi/partners)],['Tax',usd(p.first.tax/partners)],['Insurance',usd(p.first.ins/partners)],['Mortgage insurance',usd((p.piti-p.pi-p.first.tax-p.first.ins-p.first.hoa)/partners)],['Maintenance',usd(p.first.upkeep/partners)],['Utilities and fees',usd((p.first.utility+p.first.hoa)/partners)],['Net rent offset',usd(-p.first.rent/partners)]])+'</article><article><h3>Cost stress tests</h3>'+table(['Scenario','End monthly','Total premiums','Buy vs rent'],stress.map((x,i)=>[['Base','Adverse','Severe'][i],usd(x.annual.at(-1).cost),usd(x.insurance),result(x.gap)]))+note('Each step adds 3 percentage points to premium growth and 1 point to tax and maintenance growth each year. Same property price path. These are sensitivities, not predictions.')+'</article></div>'+
  '<article><h3>Buy alone or share the purchase?</h3>'+note('Each row uses a different purchase year and the same hold length. Ending dates differ. Figures show your share. Select a year to update the analysis.')+
  table(['Purchase','Savings','Solo target','Solo monthly','Solo passes','Partner target','Partner monthly','Partner passes'],solo.map((x,i)=>[btn(String(2026+i),'wait',i),usd(x.savings),usd(x.target),usd(x.monthly),x.ready?'Yes':'No',usd(both[i].target),usd(both[i].monthly),both[i].ready?'Yes':'No']))+'</article>'+
+ '<details><summary>Compare all purchase dates at the same endpoint · 2056</summary>'+note('Difference in wealth against renting until 2056. Later purchases have fewer ownership years. Your entered selling cost is applied once in 2056. Infeasible purchases are withheld.')+table(['Purchase','Years owned','Solo vs rent','Shared vs rent'],solo.map((a,i)=>[2026+i,30-i,...[1,2].map(o=>{const v=project({...s,hold:30-i},i,o);return v.ready?result(v.gap):'Outside budget'})]))+'</details>'+
  '<details><summary>Annual ownership projection & assumptions</summary>'+table(['Year end','Monthly cost','Premium','Sale equity','Buy vs rent'],p.annual.map(x=>[2026+x.year,usd(x.cost),usd(x.insurance),usd(x.equity),result(x.gap)]))+note('Savings contributions occur at year end. The payment cap counts principal, interest, property tax, insurance, association fees and personal debts against gross income. The budget test includes utilities, maintenance and rent offsets. Partner capacity and joint liability need separate checks. Mortgage insurance is modeled to 80% of purchase price. No tax benefits, capital gains taxes, refi or extraordinary losses. The renter invests upfront costs and the lower-cost side invests monthly savings. Reserves are held by both. Each share assumes equal expenses and revenue.')+'</details>'
 }
 let horizon=5,look=5,dir=1,historyState='',historyStart=1990
@@ -306,7 +386,7 @@ async function render(next=page){
  const token=++version
  page=next;showPicks()
  $('tabs').innerHTML=Object.entries(labels).map(([k,v])=>btn(v,'page',k,k===page?'on':'')).join('')
- const root=$('screen')
+ const root=$('screen');$('spans').hidden=!['map','rank','compare'].includes(page)
  if(page==='local'){
   const r=rows[localCounty]||rows[picked[0]]||rows.c36005
   localCounty=r.key
@@ -320,6 +400,7 @@ async function render(next=page){
  if(page==='history')bindHistory()
  if(page==='budget'){
   forecast()
+  $('localFile').onchange=e=>loadInputs(e.target.files[0])
   root.querySelectorAll('[data-fin]').forEach(a=>{a.oninput=()=>{$('forecast').textContent='Recalculate to apply changes.';if(a.checkValidity())settings[a.dataset.fin]=a.valueAsNumber};a.onchange=syncMoney})
   $('buyYear').onchange=syncMoney;$('partners').onchange=syncMoney
  }
@@ -328,6 +409,8 @@ async function render(next=page){
 document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-do]');if(!b)return
  const {do:op,id}=b.dataset
+ if(op==='period'){$('lo').value=+$('hi').value-Number(id)+1;return}
+ if(op==='weather'){changeYears();return}
  if(op==='pick'||op==='tract'){pick(op==='tract'?'t'+id:id);$('q').scrollIntoView({block:'center'});return}
  if(op==='page'){if(id==='local')localCounty=picked[0]||localCounty;render(id);return}
  if(op==='remove'){picked=picked.filter(k=>k!==id);render();return}
@@ -341,6 +424,7 @@ document.addEventListener('click',e=>{
   basis='Seeded from '+r.name+' · ACS home value'+(valid(r.tax)?' and tax':' only, example tax')+'. Check all other inputs, including insurance.'
   render('budget');$('tabs').scrollIntoView();return
  }
+ if(op==='save'){if(syncMoney())download('buying-plan.json',JSON.stringify({format:1,settings,wait,partners},null,2),'application/json');return}
  if(op==='calc'){syncMoney();return}
  if(op==='reset'){settings={...defaults};basis='';partners=1;wait=5;render();return}
  if(op==='wait'){$('buyYear').value=id;syncMoney();$('forecast').scrollIntoView();return}
@@ -368,7 +452,7 @@ async function init(){
  for(const [k,v] of Object.entries(data.places))base('p'+k,v[0]+', '+v[1],v[1])
  calculateRanks(counties);calculateRanks(zips)
  $('status').textContent=fmt(counties.length)+' counties · '+fmt(zips.length)+' ZIP areas · '+fmt(Object.keys(data.places).length)+' places · ACS 2020–24'
- $('tool').hidden=false;$('q').oninput=placeSearch
+ mountYears();$('tool').hidden=false;$('q').oninput=placeSearch
  const key=location.hash.slice(1)
  if(Object.hasOwn(labels,key))render(key)
  else if(rows[key])await pick(key)

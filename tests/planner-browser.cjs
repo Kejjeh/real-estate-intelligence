@@ -17,6 +17,14 @@ for(const width of [1400,390]){
  assert.equal(await p.locator('#map path').count(),3109)
  await p.selectOption('#layer','hpi');await p.selectOption('#mapYear','2015')
  await p.selectOption('#zoom','NY');await check('map')
+ if(width===1400){
+  await click('#spans summary')
+  await click('[data-do=period][data-id="5"]')
+  await click('[data-do=weather]')
+  await p.waitForFunction(()=>document.getElementById('loading').innerText.includes('Updated'),null,{timeout:60000})
+  assert.ok((await p.innerText('#weatherStamp')).includes('2021–2025'))
+  await click('#spans summary')
+ }
  await click('button[data-id="rank"]');await p.selectOption('#mode','growth')
  await p.selectOption('#density','rural');await check('ranking')
  await p.selectOption('#level','z');await p.selectOption('#mode','zip')
