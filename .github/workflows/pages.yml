@@ -39,6 +39,10 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.56.1 axe-core@4.10.3
           npx playwright install --with-deps chromium webkit
           node tests/browser.cjs
+      - name: Assemble national geography and hazard data
+        run: |
+          python -m pip install openpyxl==3.1.5
+          python -u pipeline/national.py
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
