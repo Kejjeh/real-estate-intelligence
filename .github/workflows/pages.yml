@@ -24,27 +24,28 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - name: Validate dated discoveries and match public records
-        run: |
-          python tests/watch.py
-          python -m pip install requests
-          python -u pipeline/watch.py
       - uses: actions/cache@v4
         with:
           path: grid-cache
           key: climate-v1-${{ hashFiles('pipeline/grid.py') }}
       - name: Assemble national geography and hazard data
         run: |
-          python -m pip install openpyxl==3.1.5
+          python -m pip install requests openpyxl==3.1.5
           python -u pipeline/national.py
           if [ ! -f grid-cache/climate.json ]; then
-            python -m pip install rasterio xarray 'zarr<3' gcsfs cftime
+            python -m pip install rasterio xarray==2024.11.0 'pandas<3' 'zarr<3' gcsfs==2025.3.2 cftime
             python -u pipeline/grid.py
           else
             cp grid-cache/climate.json site/climate.json
           fi
+          python tests/national.py
           mv site/climate.json "$RUNNER_TEMP/climate.json"
           mv site/national.json "$RUNNER_TEMP/national.json"
+      - name: Validate dated discoveries and match public records
+        run: |
+          python tests/watch.py
+          python -m pip install requests
+          python -u pipeline/watch.py
       - run: |
           node tests/release.cjs
           python tests/score.py
