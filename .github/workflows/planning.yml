@@ -13,5 +13,22 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - run: python -m pip install requests openpyxl
+      - uses: actions/cache/restore@v4
+        with:
+          path: grid-cache
+          key: climate-v1-${{ hashFiles('pipeline/grid.py') }}
+      - run: |
+          python -m pip install requests openpyxl==3.1.5 rasterio xarray==2024.11.0 'pandas<3' 'zarr<3' gcsfs==2025.3.2 cftime pyshp
+          python -u pipeline/national.py
+          if [ -f grid-cache/climate.json ]; then cp grid-cache/climate.json site/; else python -u pipeline/grid.py; fi
       - run: python -u pipeline/planning/sources.py
+      - uses: actions/cache@v4
+        id: annual
+        with:
+          path: |
+            atlas-data/years-*.json
+            atlas-data/models.json
+          key: annual-v1-${{ hashFiles('pipeline/planning/years.py', 'pipeline/grid.py') }}
+      - name: Build annual weather and paired climate scenarios
+        if: steps.annual.outputs.cache-hit != 'true'
+        run: python -u pipeline/planning/years.py
