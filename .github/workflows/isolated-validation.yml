@@ -1,0 +1,20 @@
+name: Isolated validation
+on:
+  push:
+    branches: ['codex/verify-6005c8e8dc']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: 6005c8e8dc113241524faa0cbf7175761a4692fc
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: node --test tools/handoff/route.test.mjs
