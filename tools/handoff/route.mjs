@@ -2,13 +2,13 @@
 // All parameters except event text must come from trusted provider reads or a fixed policy.
 const validSha = v => typeof v==='string' && /^[0-9a-f]{40}$/.test(v) && !/^0+$/.test(v)
 export function capacity(sample, now, reserve = 20) {
-  if (!Number.isFinite(now) || !Number.isFinite(sample?.at) ||
+  if (!Number.isFinite(reserve) || reserve<0 || reserve>100 || !Number.isFinite(now) || !Number.isFinite(sample?.at) ||
       sample.at > now || now - sample.at > 900000 || !sample.windows?.length ||
       !Array.isArray(sample.windows)) return 'unknown'
   // A known depleted window wins even if another provider window is incomplete.
   if (sample.windows.some(w => Number.isFinite(w?.remaining) && w.remaining>=0 &&
       w.remaining<=reserve && Number.isFinite(w.reset) && w.reset>now)) return 'reserve'
-  if (sample.windows.some(w => !Number.isFinite(w?.remaining) ||
+  if (Array.from(sample.windows).some(w => !Number.isFinite(w?.remaining) ||
     w.remaining < 0 || w.remaining > 100 || !Number.isFinite(w.reset) || w.reset <= now)) return 'unknown'
   return 'available'
 }
@@ -20,11 +20,12 @@ export function route(policy, s) {
       policy.version!==1 || policy.corrections!==2 || policy.quotaMaxAgeMinutes!==15 ||
       policy.reserve!==20 || policy.prefix!=='pilot-' ||
       !Array.isArray(policy.implementers) || policy.implementers.length===0 ||
-      !policy.implementers.every(p=>['codex','claude'].includes(p))) return hold('policy')
+      !Array.from(policy.implementers).every(p=>['codex','claude'].includes(p))) return hold('policy')
   if (!s || s.repoId!==policy.repoId || !Number.isSafeInteger(s.repoId) || s.repoId<1 ||
       !Number.isSafeInteger(policy.ownerId) || policy.ownerId<1 || s.ownerId!==policy.ownerId ||
+      s.authorId!==policy.ownerId || s.authorLogin!==policy.owner || policy.private!==false ||
       typeof policy.repo!=='string'|| !/^[a-zA-Z0-9-]+\/[a-zA-Z0-9_.-]+$/.test(policy.repo) ||
-      policy.repo.split('/')[0]!==policy.owner || !policy.base ||
+      policy.repo.split('/')[0]!==policy.owner || policy.base!=='main' ||
       s.repo!==policy.repo || s.owner!==policy.owner || s.private!==policy.private ||
       typeof policy.private!=='boolean'||s.base!==policy.base || !validSha(s.baseSHA) ||
       s.open!==true || s.active!==false || s.kind!=='pr' || s.draft!==true ||
@@ -86,7 +87,7 @@ function decide(policy, s) {
   const other=s.author==='codex'?'claude':'codex'
   if (s.ci!=='success') return no('unverified-ci')
   if (!s.review) {
-    if(s.handled.includes('review/'+s.head)) return no('reviewed')
+    if(s.handled.includes(['review',s.repoId,s.number,s.baseSHA,s.head].join('/'))) return no('reviewed')
     return room(other)==='available'?{action:'request-independent-review',provider:other,sha:s.head}:no('review-capacity')
   }
   const r=s.review
@@ -100,7 +101,7 @@ function decide(policy, s) {
   if (r.verdict==='CHECKED') return {action:'record-evidence',sha:s.head}
   if (r.verdict!=='FOLLOW-UP'||s.defectVerified!==true || !Number.isInteger(s.rounds) || s.rounds<0) return no('evidence')
   if (s.rounds>=2) {
-    const key=[s.repoId,s.number,s.head,'round-limit'].join('/')
+    const key=[s.repoId,s.number,s.baseSHA,s.head,'round-limit'].join('/')
     return s.handled.includes(key) ? no('notified') : {action:'private-alert',key}
   }
   if (room(s.author)!=='available'||s.risk!=='low'||!['docs','offline-test'].includes(s.scope)||s.guardedWrite!==true) return no('guard')
@@ -108,7 +109,7 @@ function decide(policy, s) {
           review:r.id,round:s.rounds+1}
 }
 export function ready(e) {
-  return e.ci==='success' && e.repeatable===true && e.functional===true &&
+  return e?.ci==='success' && e.repeatable===true && e.functional===true &&
     (e.type==='workbook' ? e.nativeRecalc===true && e.nativeVisual===true :
       e.type==='site' && e.desktop===true && e.mobile===true)
 }
