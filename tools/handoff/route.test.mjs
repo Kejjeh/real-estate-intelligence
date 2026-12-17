@@ -1,5 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
 import {route,capacity,ready} from './route.mjs'
 const now=100000000, head='a'.repeat(40), baseSHA='b'.repeat(40)
 const cfg={repoId:123,repo:'example/research',owner:'owner',private:false,base:'main',reserve:20,
@@ -68,7 +69,18 @@ test('8 stop after two corrections',()=>{
  assert.equal(revise({rounds:3}).action,'private-alert')
  assert.equal(revise({rounds:2,handled:[revise({rounds:2}).key]}).reason,'notified')
 })
-test('9 privacy, fork, wrong owner, closed and wrong target',()=>{
+test('9 local observation policy, privacy, fork, wrong owner, closed and wrong target',()=>{
+ const installed=JSON.parse(readFileSync(new URL('../../.github/handoff.json',import.meta.url),'utf8'))
+ assert.equal(installed.repo,'Kejjeh/real-estate-intelligence')
+ assert.equal(installed.repoId,1495500569)
+ assert.equal(installed.base,'main')
+ assert.equal(installed.mode,'observe')
+ assert.equal(installed.writeEnabled,false)
+ assert.equal(installed.private,false)
+ assert.equal(installed.reserve,20)
+ assert.equal(installed.corrections,2)
+ assert.equal(installed.quotaMaxAgeMinutes,15)
+ assert.equal(route(installed,sample).reason,'scope')
  for(const bad of [{private:true},{sourceId:7},{destId:8},{owner:'other'},{open:false},{base:'prod'},{repo:'other/other'}])
   assert.equal(revise(bad).action,'hold')
 })
