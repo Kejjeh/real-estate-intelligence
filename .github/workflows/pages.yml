@@ -2,7 +2,7 @@ name: Verify and publish
 on:
   push:
     branches: [main]
-    paths: ['site/**', 'tests/**', 'observations/*.json', 'pipeline/watch.py', 'pipeline/national.py', 'pipeline/grid.py', 'pipeline/planning/**', '.github/workflows/pages.yml']
+    paths: ['site/**', 'tests/**', 'observations/*.json', 'pipeline/watch.py', 'pipeline/national.py', 'pipeline/grid.py', 'pipeline/planning/**', '.github/workflows/pages.yml', 'tools/verify_pages.py', 'tools/test_verify_pages.py']
   workflow_run:
     workflows: ['Refresh forecast ledger', 'Refresh public property records']
     types: [completed]
@@ -24,6 +24,14 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
+      - run: python -m unittest discover -s tools -p test_verify_pages.py
+      - name: Cache package downloads only
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.npm/_cacache
+          key: packages-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.github/workflows/pages.yml') }}
       - uses: actions/cache@v4
         with:
           path: grid-cache
@@ -91,12 +99,16 @@ jobs:
           mv atlas-data site/
           python -m http.server 8765 --bind 127.0.0.1 --directory site > "$RUNNER_TEMP/plan-server.log" 2>&1 &
           node tests/planner-browser.cjs
+      - run: python tools/verify_pages.py build site/release.json "$GITHUB_RUN_ID"
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
   publish:
     needs: verify
+    if: github.ref == 'refs/heads/main'
     permissions:
+      contents: read
+      actions: read
       pages: write
       id-token: write
     runs-on: ubuntu-latest
@@ -104,8 +116,57 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: tools
+      - name: Identify the previously live release
+        id: prior
+        run: |
+          if run=$(python tools/verify_pages.py prior prior.json); then
+            echo "run=$run" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: candidate
+      - run: |
+          python tools/verify_pages.py candidate expected.json candidate/artifact.tar "$GITHUB_RUN_ID"
       - id: deployment
         uses: actions/deploy-pages@v4
-
-
-
+      - name: Verify the live release
+        id: health
+        run: |
+          rc=0
+          python tools/verify_pages.py check expected.json || rc=$?
+          echo "code=$rc" >> "$GITHUB_OUTPUT"
+          exit "$rc"
+      - name: Require the same successful main workflow and a verified prior release
+        id: baseline
+        if: failure() && steps.health.outputs.code == '2' && steps.prior.outputs.run != '' && github.run_attempt == 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIOUS: ${{ steps.prior.outputs.run }}
+        run: |
+          test "$PREVIOUS" != "$GITHUB_RUN_ID"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PREVIOUS" | jq -e '.head_branch=="main" and .path==".github/workflows/pages.yml" and .conclusion=="success" and .run_attempt==1'
+          gh run download "$PREVIOUS" -n github-pages -D previous
+          python tools/verify_pages.py archive prior.json previous/artifact.tar
+          rc=0
+          python tools/verify_pages.py check expected.json || rc=$?
+          test "$rc" = 2
+      - uses: actions/upload-artifact@v4
+        id: recovery
+        if: failure() && steps.baseline.outcome == 'success'
+        with:
+          name: previous-pages
+          path: previous/artifact.tar
+          retention-days: 1
+          compression-level: 0
+      - uses: actions/deploy-pages@v4
+        id: restore
+        if: failure() && steps.recovery.outcome == 'success'
+        with:
+          artifact_name: previous-pages
+      - if: failure() && steps.restore.outcome == 'success'
+        run: python tools/verify_pages.py check prior.json
