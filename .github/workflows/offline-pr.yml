@@ -24,3 +24,5 @@ jobs:
           node tests/finance.cjs
           node tests/independent.cjs
           node tests/planner-core.cjs
+      - name: Check Pages release verification and recovery
+        run: python -B -m unittest discover -s tools -p test_verify_pages.py -v
