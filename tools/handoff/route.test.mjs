@@ -41,6 +41,8 @@ test('5 concurrent head or base change rejects a correction',()=>{
  assert.equal(revise({head:'c'.repeat(40)}).reason,'revision')
  assert.equal(revise({baseSHA:'c'.repeat(40)}).reason,'revision')
  assert.equal(revise({guardedWrite:false}).action,'hold')
+ assert.equal(revise({scope:'deployment'}).action,'hold')
+ assert.equal(revise({branch:'codex/pilot-17-unrelated'}).action,'hold')
 })
 test('6 uncertain outcome and single escalation',()=>{
  const fail={recovery:true,failure:'read',attempt:0}
@@ -57,6 +59,7 @@ test('7 quota reserve, role fallback and unknowns',()=>{
  assert.equal(run({...item,usage:{codex:low,claude:low}}).reason,'quota')
  assert.equal(capacity({...fresh,at:now-900001},now),'unknown')
  assert.equal(capacity({},now),'unknown')
+ assert.equal(capacity({...low,windows:[{},...low.windows]},now),'reserve')
  assert.equal(run({usage:{codex:fresh}}).action,'hold')
 })
 test('8 stop after two corrections',()=>{
