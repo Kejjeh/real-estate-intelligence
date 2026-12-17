@@ -1,0 +1,79 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {route,capacity,ready} from './route.mjs'
+const now=100000000, head='a'.repeat(40), baseSHA='b'.repeat(40)
+const cfg={repoId:123,repo:'example/research',owner:'owner',private:false,base:'main',reserve:20,
+  implementers:['codex','claude'],prefix:'pilot-'}
+const fresh={at:now-100,windows:[{remaining:70,reset:now+10000}]}
+const sample={repoId:123,repo:cfg.repo,owner:cfg.owner,private:false,number:17,base:'main',baseSHA,
+  previousBase:baseSHA,open:true,active:false,now,changedAt:now-8000000,sourceId:123,destId:123,kind:'pr',
+  branch:'codex/pilot-17',head,previousHead:head,handled:[],rounds:0,author:'codex',
+  usage:{claude:fresh,codex:fresh},risk:'low',scope:'docs',ci:'success',guardedWrite:true,defectVerified:true}
+const item={kind:'issue',optedIn:true,branchExists:false,prExists:false}
+const review={id:99,sha:head,state:'COMMENTED',provider:'claude',verdict:'FOLLOW-UP',account:'owner'}
+const receipt={reviewId:99,verified:true,repoId:123,pr:17,sha:head,provider:'claude'}
+const run=(over={})=>route(cfg,{...sample,...over})
+const revise=(over={})=>run({review,receipt,...over})
+test('1 cold start policy and unique claim',()=>{
+ assert.equal(run(item).branch,'codex/pilot-17')
+ for(const k of ['branchExists','prExists','active'])assert.equal(run({...item,[k]:true}).action,'hold')
+ assert.equal(run({kind:'issue'}).action,'hold')
+})
+test('2 synthetic review / correction / recheck sequence',()=>{
+ assert.equal(run().provider,'claude')
+ assert.equal(revise().provider,'codex')
+ const sha='c'.repeat(40)
+ assert.equal(revise({head:sha,previousHead:sha,review:{...review,id:100,sha,verdict:'CHECKED'},
+    receipt:{...receipt,reviewId:100,sha}}).action,'record-evidence')
+ assert.equal(revise({handled:['review-id/99']}).reason,'duplicate')
+})
+test('3 shared identity cannot authenticate the author',()=>{
+ for(const bad of [null,{...receipt,verified:false},{...receipt,provider:'codex'},{...receipt,pr:9},{...receipt,reviewId:12}])
+  assert.equal(revise({receipt:bad}).reason,'provenance')
+ assert.equal(revise({review:{...review,provider:'codex'}}).action,'hold')
+})
+test('4 recover old unseen head once',()=>{
+ assert.equal(run({recovery:true,changedAt:now-1199999}).reason,'settling')
+ assert.equal(run({recovery:true}).action,'request-independent-review')
+ assert.equal(run({recovery:true,handled:['review/'+head]}).action,'hold')
+})
+test('5 concurrent head or base change rejects a correction',()=>{
+ assert.equal(revise({head:'c'.repeat(40)}).reason,'revision')
+ assert.equal(revise({baseSHA:'c'.repeat(40)}).reason,'revision')
+ assert.equal(revise({guardedWrite:false}).action,'hold')
+})
+test('6 uncertain outcome and single escalation',()=>{
+ const fail={recovery:true,failure:'read',attempt:0}
+ assert.equal(run(fail).reason,'verify-outcome')
+ assert.equal(run({...fail,checkedOutcome:true}).action,'retry-read')
+ const retry={...fail,checkedOutcome:true,attempt:1}
+ const result=run(retry)
+ assert.equal(result.action,'private-alert')
+ assert.equal(run({...retry,handled:[result.key]}).action,'hold')
+})
+test('7 quota reserve, role fallback and unknowns',()=>{
+ const low={...fresh,windows:[...fresh.windows,{remaining:20,reset:now+1000}]}
+ assert.equal(run({...item,usage:{codex:low,claude:fresh}}).provider,'claude')
+ assert.equal(run({...item,usage:{codex:low,claude:low}}).reason,'quota')
+ assert.equal(capacity({...fresh,at:now-900001},now),'unknown')
+ assert.equal(capacity({},now),'unknown')
+ assert.equal(run({usage:{codex:fresh}}).action,'hold')
+})
+test('8 stop after two corrections',()=>{
+ assert.equal(revise({rounds:1}).round,2)
+ assert.equal(revise({rounds:2}).action,'private-alert')
+ assert.equal(revise({rounds:3}).action,'private-alert')
+ assert.equal(revise({rounds:2,handled:[revise({rounds:2}).key]}).reason,'notified')
+})
+test('9 privacy, fork, wrong owner, closed and wrong target',()=>{
+ for(const bad of [{private:true},{sourceId:7},{destId:8},{owner:'other'},{open:false},{base:'prod'},{repo:'other/other'}])
+  assert.equal(revise(bad).action,'hold')
+})
+test('10 artifact gate needs real runtime evidence',()=>{
+ const ok={type:'site',ci:'success',repeatable:true,functional:true,desktop:true,mobile:true}
+ assert.ok(ready(ok))
+ for(const ci of ['skipped','pending','failure',null])assert.ok(!ready({...ok,ci}))
+ assert.ok(!ready({...ok,mobile:false}))
+ assert.ok(!ready({...ok,type:'workbook'}))
+ assert.ok(ready({...ok,type:'workbook',nativeRecalc:true,nativeVisual:true}))
+})
