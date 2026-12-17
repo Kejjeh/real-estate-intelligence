@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "repo": "Kejjeh/real-estate-intelligence",
+  "repoId": 1495500569,
+  "private": false,
+  "owner": "Kejjeh",
+  "base": "main",
+  "mode": "observe",
+  "prefix": "pilot-",
+  "implementers": [
+    "codex"
+  ],
+  "reserve": 20,
+  "writeEnabled": false,
+  "quotaMaxAgeMinutes": 15,
+  "corrections": 2,
+  "ownerId": 281446311
+}
