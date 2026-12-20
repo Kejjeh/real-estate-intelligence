@@ -1,0 +1,733 @@
+{
+  "date": "2026-12-20",
+  "checked": [
+    28,
+    35,
+    41,
+    51,
+    54
+  ],
+  "rows": [
+    {
+      "market": 28,
+      "address": "1685 Perrysville Ave",
+      "zip": "15212",
+      "parcel": "0023B00202000000",
+      "ask": 265000,
+      "event": "2026-09-29",
+      "status": "contingent",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "unknown",
+      "tax": 1971,
+      "url": "https://www.redfin.com/PA/Pittsburgh/1685-Perrysville-Ave-15212/home/74551403"
+    },
+    {
+      "market": 41,
+      "address": "2972 N 51st St",
+      "zip": "53210",
+      "parcel": "3070408000",
+      "ask": 199000,
+      "event": "2026-11-17",
+      "status": "off",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "unknown",
+      "tax": null,
+      "url": "https://www.redfin.com/WI/Milwaukee/2972-N-51st-St-53210/unit-2972A/home/206274308"
+    },
+    {
+      "market": 51,
+      "address": "162 14th St",
+      "zip": "14213",
+      "parcel": "0996800002008000",
+      "ask": 210000,
+      "event": "2026-11-25",
+      "status": "pending",
+      "beds": null,
+      "occupancy": "unknown",
+      "tax": 812,
+      "url": "https://www.redfin.com/NY/Buffalo/162-14th-St-14213/home/92530512",
+      "prior": [
+        "2026-09-17",
+        244000
+      ]
+    },
+    {
+      "market": 54,
+      "address": "1525-1527 Clifford Ave",
+      "zip": "14609",
+      "parcel": "10636000030160000000",
+      "ask": 75000,
+      "event": "2026-12-03",
+      "status": "pending",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "occupied",
+      "tax": 978,
+      "url": "https://www.redfin.com/NY/Rochester/1527-Clifford-Ave-14609/home/79421388"
+    },
+    {
+      "market": 28,
+      "address": "1031 Tyndall St",
+      "zip": "15204",
+      "parcel": "0041B00075000000",
+      "ask": 124900,
+      "event": "2026-10-09",
+      "status": "pending",
+      "beds": [
+        1,
+        1
+      ],
+      "occupancy": "unknown",
+      "tax": 1444,
+      "url": "https://www.redfin.com/PA/Pittsburgh/1031-Tyndall-St-15204/home/74624626",
+      "prior": [
+        "2026-07-20",
+        135000
+      ]
+    },
+    {
+      "market": 35,
+      "address": "3379 E 142nd St",
+      "zip": "44120",
+      "parcel": "13014049",
+      "ask": 50000,
+      "event": "2026-12-01",
+      "status": "listed",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "unknown",
+      "tax": 1951,
+      "url": "https://www.redfin.com/OH/Cleveland/3379-E-142nd-St-44120/home/70785114",
+      "prior": [
+        "2026-10-05",
+        60000
+      ]
+    },
+    {
+      "market": 35,
+      "address": "11817 Dove Ave",
+      "zip": "44105",
+      "parcel": "13720020",
+      "ask": 106500,
+      "event": "2026-12-02",
+      "status": "listed",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "occupied",
+      "tax": 1721,
+      "url": "https://www.redfin.com/OH/Cleveland/11817-Dove-Ave-44105/home/70793062",
+      "prior": [
+        "2026-10-26",
+        114500
+      ]
+    },
+    {
+      "market": 41,
+      "address": "1206 S 36th St",
+      "zip": "53215",
+      "parcel": "4360537000",
+      "ask": 248000,
+      "event": "2026-12-18",
+      "status": "contingent",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "vacant",
+      "tax": null,
+      "url": "https://www.redfin.com/WI/Milwaukee/1206-S-36th-St-53215/home/207296506",
+      "prior": [
+        "2026-12-09",
+        255000
+      ]
+    },
+    {
+      "market": 41,
+      "address": "3276 N 26th St",
+      "zip": "53206",
+      "parcel": "2850615000",
+      "ask": 105000,
+      "event": "2026-10-19",
+      "status": "contingent",
+      "beds": [
+        3,
+        2
+      ],
+      "occupancy": "unknown",
+      "tax": 1124,
+      "url": "https://www.redfin.com/WI/Milwaukee/3276-N-26th-St-53206/home/90215609",
+      "prior": [
+        "2026-09-02",
+        115000
+      ]
+    },
+    {
+      "market": 54,
+      "address": "183-185 Baycliff Dr",
+      "zip": "14609",
+      "parcel": "10729000020610000000",
+      "ask": 100000,
+      "event": "2026-12-18",
+      "status": "pending",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "one vacant",
+      "tax": null,
+      "url": "https://www.redfin.com/NY/Rochester/183-185-Baycliff-Dr-14609/home/206897065"
+    },
+    {
+      "market": 54,
+      "address": "164 Otis St",
+      "zip": "14606",
+      "parcel": "10549000020260000000",
+      "ask": 79900,
+      "event": "2026-12-07",
+      "status": "listed",
+      "beds": null,
+      "occupancy": "occupied",
+      "tax": 653,
+      "url": "https://www.redfin.com/NY/Rochester/164-Otis-St-14606/home/72539723"
+    },
+    {
+      "market": 28,
+      "address": "76 Wabash St",
+      "zip": "15220",
+      "parcel": "0019H00225000000",
+      "ask": 194900,
+      "event": "2026-12-15",
+      "status": "listed",
+      "beds": [
+        1,
+        3
+      ],
+      "occupancy": "unknown",
+      "tax": 975,
+      "url": "https://www.redfin.com/PA/Pittsburgh/76-Wabash-St-15220/home/74532772",
+      "prior": [
+        "2026-11-29",
+        199899
+      ]
+    },
+    {
+      "market": 41,
+      "address": "2545 N 21st St",
+      "zip": "53206",
+      "parcel": "3250806000",
+      "ask": 159900,
+      "event": "2026-12-19",
+      "status": "listed",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "unknown",
+      "tax": null,
+      "url": "https://www.redfin.com/WI/Milwaukee/2545-N-21st-St-53206/home/195570485"
+    },
+    {
+      "market": 28,
+      "address": "1500 Creedmoor Ave",
+      "zip": "15226",
+      "parcel": "0096J00009000000",
+      "ask": 274900,
+      "event": "2026-11-10",
+      "status": "listed",
+      "beds": [
+        1,
+        3
+      ],
+      "occupancy": "unknown",
+      "tax": 2835,
+      "url": "https://www.redfin.com/PA/Pittsburgh/1500-Creedmoor-Ave-15226/home/74766323",
+      "prior": [
+        "2026-09-23",
+        299000
+      ]
+    },
+    {
+      "market": 28,
+      "address": "312 Ella St",
+      "zip": "15224",
+      "parcel": "0049S00346000000",
+      "ask": 269900,
+      "event": "2026-11-16",
+      "status": "listed",
+      "beds": [
+        1,
+        1
+      ],
+      "occupancy": "occupied",
+      "tax": 2535,
+      "url": "https://www.redfin.com/PA/Pittsburgh/312-Ella-St-15224/home/74653871"
+    },
+    {
+      "market": 35,
+      "address": "723 E 162nd St",
+      "zip": "44110",
+      "parcel": "11614091",
+      "ask": 140000,
+      "event": "2026-12-02",
+      "status": "listed",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "unknown",
+      "tax": 2454,
+      "url": "https://www.redfin.com/OH/Cleveland/723-E-162nd-St-44110/home/66576200",
+      "prior": [
+        "2026-11-04",
+        145000
+      ]
+    },
+    {
+      "market": 35,
+      "address": "8206 Crumb Ave",
+      "zip": "44103",
+      "parcel": "10704094",
+      "ask": 99900,
+      "event": "2026-12-16",
+      "status": "pending",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "one vacant",
+      "tax": 496,
+      "url": "https://www.redfin.com/OH/Cleveland/8206-Crumb-Ave-44103/home/70759844",
+      "prior": [
+        "2026-10-02",
+        107000
+      ]
+    },
+    {
+      "market": 41,
+      "address": "2834-2836 N 50th St",
+      "zip": "53210",
+      "parcel": "3070341000",
+      "ask": 169900,
+      "event": "2026-12-11",
+      "status": "listed",
+      "beds": null,
+      "occupancy": "one vacant",
+      "tax": null,
+      "url": "https://www.redfin.com/WI/Milwaukee/2834-2836-N-50th-St-53210/home/206136428",
+      "prior": [
+        "2026-11-19",
+        179800
+      ]
+    },
+    {
+      "market": 41,
+      "address": "4837 N 106th St",
+      "zip": "53225",
+      "parcel": "2160602000",
+      "ask": 299900,
+      "event": "2026-12-16",
+      "status": "contingent",
+      "beds": [
+        3,
+        3
+      ],
+      "occupancy": "unknown",
+      "tax": null,
+      "url": "https://www.redfin.com/WI/Milwaukee/4837-N-106th-St-53225/unit-4839/home/206272466"
+    },
+    {
+      "market": 54,
+      "address": "195 Morton St",
+      "zip": "14609",
+      "parcel": "10730000030500000000",
+      "ask": 119900,
+      "event": "2026-12-09",
+      "status": "pending",
+      "beds": [
+        3,
+        3
+      ],
+      "occupancy": "occupied",
+      "tax": null,
+      "url": "https://www.redfin.com/NY/Rochester/195-Morton-St-14609/home/206837868"
+    },
+    {
+      "market": 28,
+      "address": "2415 Spring St",
+      "zip": "15210",
+      "parcel": "0013R00258000000",
+      "ask": 69900,
+      "event": "2026-12-11",
+      "status": "conflict",
+      "beds": [
+        3,
+        1
+      ],
+      "occupancy": "unknown",
+      "tax": 358,
+      "url": "https://www.redfin.com/PA/Pittsburgh/2415-Spring-St-15210/home/74492209",
+      "prior": [
+        "2026-10-26",
+        74900
+      ]
+    },
+    {
+      "market": 41,
+      "address": "2457 W Congress St",
+      "zip": "53209",
+      "parcel": "2310703000",
+      "ask": 20625,
+      "event": "2026-10-05",
+      "status": "listed",
+      "beds": [
+        2,
+        1
+      ],
+      "occupancy": "unknown",
+      "tax": null,
+      "url": "https://www.redfin.com/WI/Milwaukee/2457-W-Congress-St-53209/unit-2459/home/189030478",
+      "prior": [
+        "2026-04-10",
+        27500
+      ]
+    },
+    {
+      "market": 54,
+      "address": "330 Lexington Ave",
+      "zip": "14613",
+      "parcel": "10526000010090000000",
+      "ask": 130000,
+      "event": "2026-11-30",
+      "status": "listed",
+      "beds": [
+        2,
+        3
+      ],
+      "occupancy": "unknown",
+      "tax": 1160,
+      "url": "https://www.redfin.com/NY/Rochester/330-Lexington-Ave-14613/home/79421224",
+      "prior": [
+        "2026-11-11",
+        140000
+      ]
+    },
+    {
+      "market": 54,
+      "address": "705-715 Culver Rd",
+      "zip": "14609",
+      "parcel": "10778000020160010000",
+      "ask": 199900,
+      "event": "2026-09-23",
+      "status": "listed",
+      "beds": [
+        4,
+        2
+      ],
+      "occupancy": "one vacant",
+      "tax": null,
+      "url": "https://www.redfin.com/NY/Rochester/705-715-Culver-Rd-14609/home/205668870"
+    },
+    {
+      "market": 41,
+      "address": "3124 N 46th St",
+      "zip": "53216",
+      "parcel": "2880108000",
+      "ask": 210000,
+      "event": "2026-12-06",
+      "status": "off",
+      "beds": null,
+      "occupancy": "unknown",
+      "tax": null,
+      "url": "https://www.redfin.com/WI/Milwaukee/3124-N-46th-St-53216/unit-3126/home/202249052",
+      "prior": [
+        "2026-10-27",
+        220000
+      ]
+    },
+    {
+      "market": 54,
+      "address": "61 Lime St",
+      "zip": "14606",
+      "parcel": "10574000030570000000",
+      "ask": 148000,
+      "event": "2026-12-15",
+      "status": "pending",
+      "beds": [
+        2,
+        1
+      ],
+      "occupancy": "unknown",
+      "tax": 65,
+      "url": "https://www.redfin.com/NY/Rochester/61-Lime-St-14606/home/79422581"
+    },
+    {
+      "market": 28,
+      "address": "239 Watson Blvd",
+      "zip": "15214",
+      "parcel": "0116P00154000000",
+      "ask": 197500,
+      "event": "2026-12-18",
+      "status": "listed",
+      "beds": [
+        1,
+        3
+      ],
+      "occupancy": "one vacant",
+      "tax": 843,
+      "url": "https://www.redfin.com/PA/Pittsburgh/239-Watson-Blvd-15214/home/73541096",
+      "prior": [
+        "2026-10-07",
+        199900
+      ]
+    },
+    {
+      "market": 28,
+      "address": "258 E Warrington Ave",
+      "zip": "15210",
+      "parcel": "0015H00296000000",
+      "ask": 142000,
+      "event": "2026-11-04",
+      "status": "listed",
+      "beds": [
+        2,
+        3
+      ],
+      "occupancy": "unknown",
+      "tax": 1275,
+      "url": "https://www.redfin.com/PA/Pittsburgh/258-E-Warrington-Ave-15210/home/74503922",
+      "prior": [
+        "2026-08-25",
+        147000
+      ]
+    },
+    {
+      "market": 35,
+      "address": "791 E 100th St",
+      "zip": "44108",
+      "parcel": "10824047",
+      "ask": 115000,
+      "event": "2026-12-16",
+      "status": "listed",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "unknown",
+      "tax": 2009,
+      "url": "https://www.redfin.com/OH/Cleveland/791-E-100th-St-44108/home/70762182",
+      "prior": [
+        "2026-10-15",
+        130000
+      ]
+    },
+    {
+      "market": 35,
+      "address": "10524 Helena Ave",
+      "zip": "44108",
+      "parcel": "10825075",
+      "ask": 99000,
+      "event": "2026-12-10",
+      "status": "listed",
+      "beds": [
+        3,
+        3
+      ],
+      "occupancy": "unknown",
+      "tax": 2107,
+      "url": "https://www.redfin.com/OH/Cleveland/10524-Helena-Ave-44108/home/66570909",
+      "prior": [
+        "2026-10-05",
+        109000
+      ]
+    },
+    {
+      "market": 35,
+      "address": "3363 E 123rd St",
+      "zip": "44120",
+      "parcel": "13004076",
+      "ask": 95000,
+      "event": "2026-12-17",
+      "status": "listed",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "occupied",
+      "tax": 1213,
+      "url": "https://www.redfin.com/OH/Cleveland/3363-E-123rd-St-44120/home/70784446"
+    },
+    {
+      "market": 41,
+      "address": "2911 N 6th St",
+      "zip": "53212",
+      "parcel": "3121676100",
+      "ask": 149000,
+      "event": "2026-12-17",
+      "status": "listed",
+      "beds": [
+        3,
+        2
+      ],
+      "occupancy": "unknown",
+      "tax": 1859,
+      "url": "https://www.redfin.com/WI/Milwaukee/2911-N-6th-St-53212/home/90359863",
+      "prior": [
+        "2026-09-03",
+        169900
+      ]
+    },
+    {
+      "market": 41,
+      "address": "2155 N 33rd St",
+      "zip": "53208",
+      "parcel": "3490299100",
+      "ask": 71100,
+      "event": "2026-12-14",
+      "status": "listed",
+      "beds": null,
+      "occupancy": "unknown",
+      "tax": null,
+      "url": "https://www.redfin.com/WI/Milwaukee/2155-N-33rd-St-53208/unit-2157/home/207368555"
+    },
+    {
+      "market": 41,
+      "address": "2037 N 41st St",
+      "zip": "53208",
+      "parcel": "3480742000",
+      "ask": 9000,
+      "event": "2026-11-30",
+      "status": "listed",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "unknown",
+      "tax": 9197,
+      "url": "https://www.redfin.com/WI/Milwaukee/2037-N-41st-St-53208/home/90364073"
+    },
+    {
+      "market": 51,
+      "address": "361 Marilla St",
+      "zip": "14220",
+      "parcel": "1337000002004000",
+      "ask": 249350,
+      "event": "2026-12-17",
+      "status": "listed",
+      "beds": [
+        2,
+        3
+      ],
+      "occupancy": "unknown",
+      "tax": 829,
+      "url": "https://www.redfin.com/NY/Buffalo/361-Marilla-St-14220/home/73102711",
+      "prior": [
+        "2026-12-16",
+        349350
+      ]
+    },
+    {
+      "market": 51,
+      "address": "463 Winslow Ave",
+      "zip": "14211",
+      "parcel": "1013700004019000",
+      "ask": 124900,
+      "event": "2026-11-25",
+      "status": "listed",
+      "beds": [
+        3,
+        3
+      ],
+      "occupancy": "unknown",
+      "tax": 495,
+      "url": "https://www.redfin.com/NY/Buffalo/463-Winslow-Ave-14211/home/73028399",
+      "prior": [
+        "2026-11-11",
+        129900
+      ]
+    },
+    {
+      "market": 51,
+      "address": "92 Dewitt St",
+      "zip": "14213",
+      "parcel": "0992600003014000",
+      "ask": 224900,
+      "event": "2026-12-08",
+      "status": "listed",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "unknown",
+      "tax": 393,
+      "url": "https://www.redfin.com/NY/Buffalo/92-Dewitt-St-14213/home/72983893",
+      "prior": [
+        "2026-11-15",
+        249000
+      ]
+    },
+    {
+      "market": 54,
+      "address": "28 Finch St",
+      "zip": "14613",
+      "parcel": "10525000030210000000",
+      "ask": 109900,
+      "event": "2026-11-10",
+      "status": "listed",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "occupied",
+      "tax": 794,
+      "url": "https://www.redfin.com/NY/Rochester/28-Finch-St-14613/home/72499900",
+      "prior": [
+        "2026-10-19",
+        119900
+      ]
+    },
+    {
+      "market": 54,
+      "address": "1531 N Goodman St",
+      "zip": "14609",
+      "parcel": "09269000010150000000",
+      "ask": 199900,
+      "event": "2026-10-01",
+      "status": "listed",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "vacant",
+      "tax": 769,
+      "url": "https://www.redfin.com/NY/Rochester/1531-N-Goodman-St-14609/home/92808034"
+    },
+    {
+      "market": 54,
+      "address": "65-67 Lake View Park",
+      "zip": "14613",
+      "parcel": "09082000020040000000",
+      "ask": 110000,
+      "event": "2026-09-18",
+      "status": "listed",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "unknown",
+      "tax": 1355,
+      "url": "https://www.redfin.com/NY/Rochester/6567-Lakeview-Park-14613/home/72525561"
+    }
+  ]
+}
