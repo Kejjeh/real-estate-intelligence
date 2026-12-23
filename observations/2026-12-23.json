@@ -1,0 +1,723 @@
+{
+  "date": "2026-12-23",
+  "checked": [
+    28,
+    35,
+    41,
+    51,
+    54
+  ],
+  "rows": [
+    {
+      "market": 28,
+      "address": "1685 Perrysville Ave",
+      "zip": "15212",
+      "parcel": "0023B00202000000",
+      "ask": 265000,
+      "event": "2026-09-29",
+      "status": "contingent",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "unknown",
+      "tax": 1971,
+      "url": "https://www.redfin.com/PA/Pittsburgh/1685-Perrysville-Ave-15212/home/74551403"
+    },
+    {
+      "market": 54,
+      "address": "1525-1527 Clifford Ave",
+      "zip": "14609",
+      "parcel": "10636000030160000000",
+      "ask": 75000,
+      "event": "2026-12-03",
+      "status": "pending",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "occupied",
+      "tax": 978,
+      "url": "https://www.redfin.com/NY/Rochester/1527-Clifford-Ave-14609/home/79421388"
+    },
+    {
+      "market": 35,
+      "address": "3379 E 142nd St",
+      "zip": "44120",
+      "parcel": "13014049",
+      "ask": 50000,
+      "event": "2026-12-01",
+      "status": "listed",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "unknown",
+      "tax": 1951,
+      "url": "https://www.redfin.com/OH/Cleveland/3379-E-142nd-St-44120/home/70785114",
+      "prior": [
+        "2026-10-05",
+        60000
+      ]
+    },
+    {
+      "market": 35,
+      "address": "11817 Dove Ave",
+      "zip": "44105",
+      "parcel": "13720020",
+      "ask": 106500,
+      "event": "2026-12-02",
+      "status": "listed",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "occupied",
+      "tax": 1721,
+      "url": "https://www.redfin.com/OH/Cleveland/11817-Dove-Ave-44105/home/70793062",
+      "prior": [
+        "2026-10-26",
+        114500
+      ]
+    },
+    {
+      "market": 41,
+      "address": "3276 N 26th St",
+      "zip": "53206",
+      "parcel": "2850615000",
+      "ask": 105000,
+      "event": "2026-10-19",
+      "status": "contingent",
+      "beds": [
+        3,
+        2
+      ],
+      "occupancy": "unknown",
+      "tax": 1124,
+      "url": "https://www.redfin.com/WI/Milwaukee/3276-N-26th-St-53206/home/90215609",
+      "prior": [
+        "2026-09-02",
+        115000
+      ]
+    },
+    {
+      "market": 54,
+      "address": "183-185 Baycliff Dr",
+      "zip": "14609",
+      "parcel": "10729000020610000000",
+      "ask": 100000,
+      "event": "2026-12-18",
+      "status": "pending",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "one vacant",
+      "tax": null,
+      "url": "https://www.redfin.com/NY/Rochester/183-185-Baycliff-Dr-14609/home/206897065"
+    },
+    {
+      "market": 54,
+      "address": "164 Otis St",
+      "zip": "14606",
+      "parcel": "10549000020260000000",
+      "ask": 79900,
+      "event": "2026-12-07",
+      "status": "listed",
+      "beds": null,
+      "occupancy": "occupied",
+      "tax": 653,
+      "url": "https://www.redfin.com/NY/Rochester/164-Otis-St-14606/home/72539723"
+    },
+    {
+      "market": 51,
+      "address": "212 Northland Ave",
+      "zip": "14208",
+      "parcel": "0898200004070000",
+      "ask": 189900,
+      "event": "2026-12-07",
+      "status": "listed",
+      "beds": [
+        3,
+        3
+      ],
+      "occupancy": "unknown",
+      "tax": 651,
+      "url": "https://www.redfin.com/NY/Buffalo/212-Northland-Ave-14208/home/73092953",
+      "prior": [
+        "2026-12-01",
+        199000
+      ]
+    },
+    {
+      "market": 51,
+      "address": "2 Flower St",
+      "zip": "14214",
+      "parcel": "0795400001025000",
+      "ask": 269900,
+      "event": "2026-11-11",
+      "status": "listed",
+      "beds": [
+        3,
+        3
+      ],
+      "occupancy": "unknown",
+      "tax": 753,
+      "url": "https://www.redfin.com/NY/Buffalo/2-Flower-St-14214/home/73090909",
+      "prior": [
+        "2026-10-22",
+        285000
+      ]
+    },
+    {
+      "market": 35,
+      "address": "723 E 162nd St",
+      "zip": "44110",
+      "parcel": "11614091",
+      "ask": 140000,
+      "event": "2026-12-02",
+      "status": "listed",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "unknown",
+      "tax": 2454,
+      "url": "https://www.redfin.com/OH/Cleveland/723-E-162nd-St-44110/home/66576200",
+      "prior": [
+        "2026-11-04",
+        145000
+      ]
+    },
+    {
+      "market": 35,
+      "address": "474 E 128th St",
+      "zip": "44108",
+      "parcel": "11112073",
+      "ask": 91000,
+      "event": "2026-12-22",
+      "status": "listed",
+      "beds": null,
+      "occupancy": "unknown",
+      "tax": 937,
+      "url": "https://www.redfin.com/OH/Cleveland/474-E-128th-St-44108/home/66597788",
+      "prior": [
+        "2026-12-14",
+        91500
+      ]
+    },
+    {
+      "market": 41,
+      "address": "2834-2836 N 50th St",
+      "zip": "53210",
+      "parcel": "3070341000",
+      "ask": 169900,
+      "event": "2026-12-11",
+      "status": "listed",
+      "beds": null,
+      "occupancy": "one vacant",
+      "tax": null,
+      "url": "https://www.redfin.com/WI/Milwaukee/2834-2836-N-50th-St-53210/home/206136428",
+      "prior": [
+        "2026-11-19",
+        179800
+      ]
+    },
+    {
+      "market": 54,
+      "address": "22 Princeton St",
+      "zip": "14605",
+      "parcel": "10638000020910000000",
+      "ask": 134900,
+      "event": "2026-12-01",
+      "status": "listed",
+      "beds": null,
+      "occupancy": "vacant",
+      "tax": 1070,
+      "url": "https://www.redfin.com/NY/Rochester/22-Princeton-St-14605/home/72526868",
+      "prior": [
+        "2026-11-23",
+        149900
+      ]
+    },
+    {
+      "market": 41,
+      "address": "2457 W Congress St",
+      "zip": "53209",
+      "parcel": "2310703000",
+      "ask": 20625,
+      "event": "2026-12-22",
+      "status": "pending",
+      "beds": [
+        2,
+        1
+      ],
+      "occupancy": "unknown",
+      "tax": null,
+      "url": "https://www.redfin.com/WI/Milwaukee/2457-W-Congress-St-53209/unit-2459/home/189030478",
+      "prior": [
+        "2026-04-10",
+        27500
+      ]
+    },
+    {
+      "market": 51,
+      "address": "104 Millicent Ave",
+      "zip": "14215",
+      "parcel": "0904100004017000",
+      "ask": 149900,
+      "event": "2026-09-22",
+      "status": "listed",
+      "beds": [
+        3,
+        2
+      ],
+      "occupancy": "unknown",
+      "tax": 426,
+      "url": "https://www.redfin.com/NY/Buffalo/104-Millicent-Ave-14215/home/73108776",
+      "prior": [
+        "2026-07-28",
+        159900
+      ]
+    },
+    {
+      "market": 28,
+      "address": "1302 Chelton Ave",
+      "zip": "15226",
+      "parcel": "0096J00081000000",
+      "ask": 299000,
+      "event": "2026-12-03",
+      "status": "listed",
+      "beds": [
+        3,
+        1
+      ],
+      "occupancy": "vacant",
+      "tax": 2772,
+      "url": "https://www.redfin.com/PA/Pittsburgh/1302-Chelton-Ave-15226/home/74766318",
+      "prior": [
+        "2026-10-15",
+        315000
+      ]
+    },
+    {
+      "market": 35,
+      "address": "12000 Kinsman Rd",
+      "zip": "44120",
+      "parcel": "13021036",
+      "ask": 69900,
+      "event": "2026-11-08",
+      "status": "listed",
+      "beds": null,
+      "occupancy": "unknown",
+      "tax": 1705,
+      "url": "https://www.redfin.com/OH/Cleveland/12000-Kinsman-Rd-44120/home/66578652"
+    },
+    {
+      "market": 35,
+      "address": "12021 Griffing Ave",
+      "zip": "44120",
+      "parcel": "12923091",
+      "ask": 119900,
+      "event": "2026-11-27",
+      "status": "listed",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "unknown",
+      "tax": 2550,
+      "url": "https://www.redfin.com/OH/Cleveland/12021-Griffing-Ave-44120/home/70783676",
+      "prior": [
+        "2026-10-29",
+        122900
+      ]
+    },
+    {
+      "market": 51,
+      "address": "26 Edson St",
+      "zip": "14210",
+      "parcel": "1333500003046000",
+      "ask": 115000,
+      "event": "2026-10-19",
+      "status": "listed",
+      "beds": [
+        3,
+        3
+      ],
+      "occupancy": "unknown",
+      "tax": 627,
+      "url": "https://www.redfin.com/NY/Buffalo/26-Edson-St-14210/home/73036939"
+    },
+    {
+      "market": 54,
+      "address": "195 Campbell Park",
+      "zip": "14606",
+      "parcel": "10571000010020000000",
+      "ask": 193000,
+      "event": "2026-10-19",
+      "status": "listed",
+      "beds": [
+        3,
+        1
+      ],
+      "occupancy": "vacant",
+      "tax": 1269,
+      "url": "https://www.redfin.com/NY/Rochester/195-Campbell-Park-14606/home/92810469",
+      "prior": [
+        "2026-09-25",
+        199000
+      ]
+    },
+    {
+      "market": 35,
+      "address": "791 E 100th St",
+      "zip": "44108",
+      "parcel": "10824047",
+      "ask": 115000,
+      "event": "2026-12-16",
+      "status": "listed",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "unknown",
+      "tax": 2009,
+      "url": "https://www.redfin.com/OH/Cleveland/791-E-100th-St-44108/home/70762182",
+      "prior": [
+        "2026-10-15",
+        130000
+      ]
+    },
+    {
+      "market": 35,
+      "address": "10524 Helena Ave",
+      "zip": "44108",
+      "parcel": "10825075",
+      "ask": 99000,
+      "event": "2026-12-10",
+      "status": "listed",
+      "beds": [
+        3,
+        3
+      ],
+      "occupancy": "unknown",
+      "tax": 2107,
+      "url": "https://www.redfin.com/OH/Cleveland/10524-Helena-Ave-44108/home/66570909",
+      "prior": [
+        "2026-10-05",
+        109000
+      ]
+    },
+    {
+      "market": 35,
+      "address": "3363 E 123rd St",
+      "zip": "44120",
+      "parcel": "13004076",
+      "ask": 95000,
+      "event": "2026-12-17",
+      "status": "listed",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "occupied",
+      "tax": 1213,
+      "url": "https://www.redfin.com/OH/Cleveland/3363-E-123rd-St-44120/home/70784446"
+    },
+    {
+      "market": 41,
+      "address": "2155 N 33rd St",
+      "zip": "53208",
+      "parcel": "3490299100",
+      "ask": 71100,
+      "event": "2026-12-14",
+      "status": "listed",
+      "beds": null,
+      "occupancy": "unknown",
+      "tax": null,
+      "url": "https://www.redfin.com/WI/Milwaukee/2155-N-33rd-St-53208/unit-2157/home/207368555"
+    },
+    {
+      "market": 41,
+      "address": "2037 N 41st St",
+      "zip": "53208",
+      "parcel": "3480742000",
+      "ask": 9000,
+      "event": "2026-11-30",
+      "status": "listed",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "unknown",
+      "tax": 9197,
+      "url": "https://www.redfin.com/WI/Milwaukee/2037-N-41st-St-53208/home/90364073"
+    },
+    {
+      "market": 54,
+      "address": "28 Finch St",
+      "zip": "14613",
+      "parcel": "10525000030210000000",
+      "ask": 109900,
+      "event": "2026-11-10",
+      "status": "listed",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "occupied",
+      "tax": 794,
+      "url": "https://www.redfin.com/NY/Rochester/28-Finch-St-14613/home/72499900",
+      "prior": [
+        "2026-10-19",
+        119900
+      ]
+    },
+    {
+      "market": 28,
+      "address": "1048 Mirror St",
+      "zip": "15217",
+      "parcel": "0087N00242000000",
+      "ask": 350000,
+      "event": "2026-11-27",
+      "status": "listed",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "vacant",
+      "tax": 4598,
+      "url": "https://www.redfin.com/PA/Pittsburgh/1048-Mirror-St-15217/home/74755248",
+      "prior": [
+        "2026-09-28",
+        370000
+      ]
+    },
+    {
+      "market": 28,
+      "address": "4911 Sciota St",
+      "zip": "15224",
+      "parcel": "0051E00330000000",
+      "ask": 313900,
+      "event": "2026-09-30",
+      "status": "listed",
+      "beds": [
+        1,
+        3
+      ],
+      "occupancy": "occupied",
+      "tax": 2651,
+      "url": "https://www.redfin.com/PA/Pittsburgh/4911-Sciota-St-15224/home/74661667"
+    },
+    {
+      "market": 28,
+      "address": "114 S 12th St",
+      "zip": "15203",
+      "parcel": "0003M00373000000",
+      "ask": 305000,
+      "event": "2026-10-30",
+      "status": "listed",
+      "beds": [
+        1,
+        2
+      ],
+      "occupancy": "occupied",
+      "tax": 5671,
+      "url": "https://www.redfin.com/PA/Pittsburgh/114-S-12th-St-15203/home/74620849",
+      "prior": [
+        "2026-06-09",
+        315000
+      ]
+    },
+    {
+      "market": 35,
+      "address": "3345 E 119th St",
+      "zip": "44120",
+      "parcel": "13004017",
+      "ask": 135000,
+      "event": "2026-07-16",
+      "status": "listed",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "occupied",
+      "tax": 1218,
+      "url": "https://www.redfin.com/OH/Cleveland/3345-E-119th-St-44120/home/70784369"
+    },
+    {
+      "market": 35,
+      "address": "2841 E 125th St",
+      "zip": "44120",
+      "parcel": "12916127",
+      "ask": 109900,
+      "event": "2026-09-17",
+      "status": "listed",
+      "beds": null,
+      "occupancy": "unknown",
+      "tax": 1384,
+      "url": "https://www.redfin.com/OH/Cleveland/2841-E-125th-St-44120/home/70783197",
+      "prior": [
+        "2026-07-20",
+        119900
+      ]
+    },
+    {
+      "market": 35,
+      "address": "1426 E 175th St",
+      "zip": "44110",
+      "parcel": "11626061",
+      "ask": 109900,
+      "event": "2026-12-09",
+      "status": "listed",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "occupied",
+      "tax": 1979,
+      "url": "https://www.redfin.com/OH/Cleveland/1426-E-175th-St-44110/home/66582734",
+      "prior": [
+        "2026-09-21",
+        114900
+      ]
+    },
+    {
+      "market": 41,
+      "address": "4525 N 28th St",
+      "zip": "53209",
+      "parcel": "2300641000",
+      "ask": 214900,
+      "event": "2026-11-13",
+      "status": "listed",
+      "beds": [
+        2,
+        1
+      ],
+      "occupancy": "occupied",
+      "tax": 3731,
+      "url": "https://www.redfin.com/WI/Milwaukee/4525-N-28th-St-53209/home/90206200"
+    },
+    {
+      "market": 41,
+      "address": "4574 N 24th St",
+      "zip": "53209",
+      "parcel": "2319919000",
+      "ask": 199900,
+      "event": "2026-12-02",
+      "status": "listed",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "occupied",
+      "tax": 2472,
+      "url": "https://www.redfin.com/WI/Milwaukee/4574-N-24th-St-53209/home/90207346"
+    },
+    {
+      "market": 41,
+      "address": "3402 N 36th St",
+      "zip": "53216",
+      "parcel": "2871404000",
+      "ask": 122900,
+      "event": "2026-07-14",
+      "status": "listed",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "unknown",
+      "tax": 1561,
+      "url": "https://www.redfin.com/WI/Milwaukee/3402-N-36th-St-53216/home/58057603",
+      "prior": [
+        "2026-06-30",
+        124900
+      ]
+    },
+    {
+      "market": 51,
+      "address": "2105 Niagara St",
+      "zip": "14207",
+      "parcel": "0882400001021000",
+      "ask": 110000,
+      "event": "2026-09-22",
+      "status": "listed",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "unknown",
+      "tax": 357,
+      "url": "https://www.redfin.com/NY/Buffalo/2105-Niagara-St-14207/home/92524485",
+      "prior": [
+        "2026-08-06",
+        125000
+      ]
+    },
+    {
+      "market": 51,
+      "address": "163 Royal Ave",
+      "zip": "14207",
+      "parcel": "0775700001021000",
+      "ask": 179000,
+      "event": "2026-12-15",
+      "status": "listed",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "unknown",
+      "tax": 499,
+      "url": "https://www.redfin.com/NY/Buffalo/163-Royal-Ave-14207/home/73090210"
+    },
+    {
+      "market": 51,
+      "address": "271 Roslyn St",
+      "zip": "14215",
+      "parcel": "0908100005046000",
+      "ask": 199900,
+      "event": "2026-12-21",
+      "status": "listed",
+      "beds": [
+        2,
+        2
+      ],
+      "occupancy": "unknown",
+      "tax": 495,
+      "url": "https://www.redfin.com/NY/Buffalo/271-Roslyn-St-14215/home/73023153"
+    },
+    {
+      "market": 54,
+      "address": "77 Pullman Ave",
+      "zip": "14615",
+      "parcel": "09043000020100000000",
+      "ask": 184900,
+      "event": "2026-12-09",
+      "status": "listed",
+      "beds": [
+        3,
+        2
+      ],
+      "occupancy": "one vacant",
+      "tax": null,
+      "url": "https://www.redfin.com/NY/Rochester/77-Pullman-Ave-14615/home/201880157"
+    },
+    {
+      "market": 54,
+      "address": "21 Evergreen St",
+      "zip": "14605",
+      "parcel": "10637000020500000000",
+      "ask": 99900,
+      "event": "2026-09-14",
+      "status": "listed",
+      "beds": [
+        4,
+        3
+      ],
+      "occupancy": "unknown",
+      "tax": 881,
+      "url": "https://www.redfin.com/NY/Rochester/21-Evergreen-St-14605/home/72526779"
+    }
+  ]
+}
