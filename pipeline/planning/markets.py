@@ -86,7 +86,7 @@ for r in rows:
         assert 2018<=r[1]<=2022
         fio[z][r[1]-2018]=[round(x,6) if (x:=number(r[j])) is not None else None for j in (6,7,3,4,5)]
 assert len(fio)>24000
-print('CHECK FIO',len(fio),'10462',fio.get('10462'))
+print('CHECK FIO',len(fio),'14201',fio.get('14201'))
 save('insurance',fio)
 
 hpi=defaultdict(dict)
@@ -98,8 +98,8 @@ for j,r in enumerate(sheet.values):
     yr=int(r[3])
     val=number(r[5])
     if val and yr>=1975:hpi[code][yr]=val
-print('CHECK HPI',len(hpi),list(hpi['36005'].items())[-4:])
-assert len(hpi)>2400 and len(hpi['36005'])>=15
+print('CHECK HPI',len(hpi),list(hpi['36029'].items())[-4:])
+assert len(hpi)>2400 and len(hpi['36029'])>=15
 save('history',hpi)
 county=defaultdict(dict)
 for r in csv.DictReader(get(POP).decode('latin1').splitlines()):
@@ -130,7 +130,7 @@ for field in ('pop','permits','business2019','business2023','industry'):
     count=sum(field in v for v in county.values())
     print('CHECK',field,count)
     if count<2300: print("CHECK low coverage",field)
-print('CHECK county sample',county['36005'])
+print('CHECK county sample',county['36029'])
 save('county',county)
 def extra():
     try:

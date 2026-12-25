@@ -64,7 +64,7 @@ p={}
 try:
     p=postal()
     print('Locale rows',len(p))
-    assert len(p)>30000 and '10462' in p
+    assert len(p)>30000 and '14201' in p
 except Exception as e:
     print('Postal file unavailable',repr(e))
     p={}
@@ -94,7 +94,7 @@ for line in lines:
     assert re.fullmatch('[0-9]{5}',code)
     # Exclude territories, AK, HI and overseas military routing.
     if not re.match(r'^(00[6-9]|09.|340|96[2-9]|99[5-9])',code): codes.add(code)
-assert len(codes)>40000 and {'00501','10462','01001','99403'}<=codes
+assert len(codes)>40000 and {'00501','14201','01001','99403'}<=codes
 p={k:p.get(k,'USPS assignment') for k in sorted(codes)}
 print('Postal only',len(codes-set(z)),'Census only',len(set(z)-codes))
 risk={}

@@ -8,7 +8,7 @@ assert hashlib.sha256(json.dumps(places,sort_keys=True).encode()).hexdigest()==g
 assert set(g['values'])==set(places)
 assert len(n['counties'])==3109 and len(n['areas'])>=33300
 assert '00501' in n['postal'] and '00501' not in n['areas']
-assert n['overlaps']['10462']==['36005']
+assert n['overlaps']['14201']==['36029']
 assert len(n['overlaps'])>=33000 and len(n['risk'])>=3100
 assert len(n['postal'])>=40317 and all(len(k)==5 and k.isdigit() for k in n['postal'])
 assert len(g['models'])==3
@@ -24,4 +24,4 @@ for prefix in ['c','z']:
     complete=sum(None not in v for v in subset)
     print('Complete climate profiles',prefix,complete,len(subset))
     assert complete>=.95*len(subset)
-print('Sample 10462',g['values']['z10462'])
+print('Sample 14201',g['values']['z14201'])
