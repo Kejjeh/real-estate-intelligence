@@ -34,6 +34,19 @@ assert.throws(()=>parseCSV(sample.replace('1950','2200')));
 assert.throws(()=>parseCSV(sample.replace('2025-09-10','2025-02-30')));
 assert.throws(()=>parseCSV(sample.replace('kind','__proto__')));
 assert.throws(()=>parseCSV(sample+'\n"bad'));
+// Evidence and saved dates follow the calendar on the wall, not UTC.
+{
+ const zone=process.env.TZ;
+ const at=(tz,utc)=>{process.env.TZ=tz;return win.Property.today(new Date(utc))};
+ try{
+  assert.equal(at('America/New_York','2026-12-25T01:30:00Z'),'2026-12-24');
+  assert.equal(at('America/New_York','2026-12-25T05:00:00Z'),'2026-12-25');
+  assert.equal(at('America/New_York','2026-07-01T03:59:00Z'),'2026-06-30');
+  assert.equal(at('America/Los_Angeles','2027-01-01T07:59:00Z'),'2026-12-31');
+  assert.equal(at('Asia/Tokyo','2026-12-24T15:00:00Z'),'2026-12-25');
+  assert.equal(at('UTC','2026-12-25T01:30:00Z'),'2026-12-25');
+ }finally{if(zone===undefined)delete process.env.TZ;else process.env.TZ=zone}
+}
 console.log('Property inputs, filtering, duplicate handling and weighted estimates passed');
 const city={n:'Test market',p:180000,r:1250,t:1.2,v:6,ins:1800,rate:7};
 const w={};w.window=w;w.globalThis=w;vm.runInNewContext(site('finance'),w);const F=w.Finance;
