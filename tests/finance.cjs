@@ -87,4 +87,21 @@ for(const q of [x,b,{...x,afterTax:true},{...b,wait:2}]){
  assert(deal.gap>=30000&&deal.npv>=0&&deal.first>=100);
 }
 assert.equal(F.solve({...b,v:100}).rent,null);
+// A sale cancels a refinance planned for the same date, so the first exit cannot carry its fee.
+const firstExit=q=>Array.from({length:q.years},(_,i)=>i+1).find(years=>F.run({...q,years},true).gap>=0)??null;
+let moved=0;
+for(const base of [x,b])for(const price of [90000,110000,130000,150000,170000,200000])for(const refiYear of [2,3,4,5,6,7])for(const wait of [0,2]){
+ const q={...base,p:price,refi:true,refiYear,refiRate:4,wait},d=F.run(q);
+ if(!d.refinance)continue;
+ const row=d.years[refiYear-1],sold=F.run({...q,years:row.year},true);
+ assert.equal(sold.refinance,null);
+ near(sold.gap-row.gap,row.fees/row.owners);
+ const year=F.solve(q).year,naive=d.years.find(v=>v.gap>=0)?.year??null;
+ const truth=wait?firstExit({...q,wait:0,p:d.price,r:q.r*1.03**wait,ins:q.ins*1.04**wait,floor:q.floor*1.03**wait,utilities:q.utilities*1.03**wait,rate:q.waitRate,years:q.years-wait}):firstExit(q);
+ assert.equal(year,truth==null?null:truth+wait);
+ if(year!==naive)moved++;
+ assert.match(F.saleNote(q,d),new RegExp('^Year '+row.year+' '));
+}
+assert(moved>0,'No case exercised the refinance year');
+assert.equal(F.saleNote(x,F.run(x)),'');
 console.log("Finance checks passed. Balances, costs, strategy changes, taxes, cash matching and parity solvers reconciled.");
