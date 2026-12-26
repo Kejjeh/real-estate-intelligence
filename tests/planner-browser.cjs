@@ -29,9 +29,9 @@ for(const width of [1400,390]){
  await p.selectOption('#density','rural');await check('ranking')
  await p.selectOption('#level','z');await p.selectOption('#mode','zip')
  await click('#scorelist [data-do=pick]');await p.waitForSelector('#comparison');await check('insurance')
- await p.fill('#q','10462');await click('#matches [data-id="z10462"]')
- assert.ok((await p.innerText('#screen')).includes('$2,448'))
- await click('#screen [data-id="c36005"]')
+ await p.fill('#q','14201');await click('#matches [data-id="z14201"]')
+ assert.ok((await p.innerText('#screen')).includes('$1,488'))
+ await click('#screen [data-id="c36029"]')
  await click('#screen [data-do=local]');await p.waitForSelector('[data-note]')
  await check('local')
  await click('[data-id="budget"]');await p.selectOption('#partners','2')
@@ -45,7 +45,7 @@ for(const width of [1400,390]){
   console.log('CHECK signal',signal,txt.replaceAll('\n',' '))
  }
  await click('[data-id="data"]');await check('sources')
- await goto('climate.html#z10462,c36005')
+ await goto('climate.html#z14201,c36029')
  await p.waitForSelector('[data-series] table');assert.equal(await p.locator('[data-series]').count(),2)
  for(const span of [3,5,10,20,30]){
   await p.getByRole('button',{name:span+' years',exact:true}).click()

@@ -8,10 +8,10 @@ sim=data('models')
 assert data('manifest')['fingerprint']==g['fingerprint']==sim['fingerprint']
 assert len(data('map'))==len(n['counties'])==3109
 assert len(data('context')['rural'])==3109
-assert len(data('insurance'))>24000 and round(data('insurance')['10462'][4][0])==2448
+assert len(data('insurance'))>24000 and round(data('insurance')['14201'][4][0])==1488
 assert len(data('history'))>2500 and len(data('county'))==3109
 assert len(a['rows'])==len(g['values']) and len(a['places'])>30000
-assert a['rows']['z10462'][0]>10000 and a['rows']['c36005'][0]>1000000
+assert a['rows']['z14201'][0]>10000 and a['rows']['c36029'][0]>900000
 assert len(sim['models'])==3 and [m['name'] for m in sim['models']]==g['models']
 counts=[0,0]
 for path in Path('atlas-data').glob('state-*.json'):

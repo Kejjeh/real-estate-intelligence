@@ -102,8 +102,8 @@ for key,fn in [('turnover',turnover),('tax21',lambda:prior('b25103',1)),('school
         print('CHECK missing optional series',key,repr(e)[:150])
         extras[key]={}
 history={k:{y:v[2:] for y,v in rows.items()} for k,rows in extras['turnover'].items()}
-print('CHECK historical BDS',len(history),history.get('36005',{}).get('2023'))
-assert len(history)>2700 and history['36005']['2023'][0]>100000
+print('CHECK historical BDS',len(history),history.get('36029',{}).get('2023'))
+assert len(history)>2700 and history['36029']['2023'][0]>100000
 save('business',history)
 extras['turnover']={k:{y:v[:2] for y,v in rows.items() if int(y)>=2019} for k,rows in extras['turnover'].items()}
 save('context',dict(**extras,date=str(datetime.date.today()),sources=sources,rural=rural,gov={k:[name,x] for k,name,x in gov.values()},hosp=hosp))

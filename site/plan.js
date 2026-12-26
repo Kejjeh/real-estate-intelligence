@@ -233,7 +233,7 @@ function applyRank(){
  offset=0;render()
 }
 function comparePage(){
- if(!picked.length)return '<h2>Compare up to three places</h2><p>Search above to start. Try a county, a ZIP or a place outside a metro.</p>'+go('z10462')+go('c36029')+go('c42003')
+ if(!picked.length)return '<h2>Compare up to three places</h2><p>Search above to start. Try a county, a ZIP or a place outside a metro.</p>'+go('z14201')+go('c36029')+go('c42003')
  const list=picked.map(k=>rows[k]),areas=picked.filter(k=>'cz'.includes(k[0])).slice(0,2)
  const common=['value','rent','income','tax','owner','rentBurden','ratio','yieldProxy','taxRate','vacancy','unemployment','service','population','units','otherVacant','built','enrolled','age','temperature','rain','heat']
  const onlyCounty=['rural','density','growth','migration','jobs','pay','firms','diverse','permits','climb','risk']
@@ -275,7 +275,7 @@ function profileCard(r){
 }
 let parcelNotes={}
 function localPage(){
- const r=rows[localCounty]||rows[picked[0]]||rows.c36005
+ const r=rows[localCounty]||rows[picked[0]]||rows.c36029
  const parent=r.kind==='t'?r.id.slice(0,5):r.kind==='c'?r.id:''
  const countiesHere=parent?[parent]:r.kind==='z'?geo.overlaps[r.id]||[]:[]
  const pt=r.kind==='c'?geo.counties[r.id].slice(1):r.kind==='z'?geo.areas[r.id]?.slice(1):r.kind==='p'?data.places[r.id].slice(2):stateData[r.st]?.tracts[r.id]
@@ -395,7 +395,7 @@ async function render(next=page){
   if(version!==token)return
  }
  if(page==='local'){
-  const r=rows[localCounty]||rows[picked[0]]||rows.c36005
+  const r=rows[localCounty]||rows[picked[0]]||rows.c36029
   localCounty=r.key
   root.textContent='Loading local records…'
   try{if('ct'.includes(r.kind))await getState(r.st)}catch{root.textContent='State records unavailable. Please retry.';return}
