@@ -142,8 +142,9 @@ function solve(x,opts={}){
   return null;
  }
  const rent=edge('r',0,Math.max(20000,x.r*10),false);
- // A buyout planned for the sale date is cancelled if the whole property is sold.
- const year=run(x).years.find(d=>(d.hold===x.buyout?run({...x,years:d.year},true).gap:d.gap)>=0)?.year??null;
+ // A buyout or refinance planned for the sale date is cancelled if the whole property is sold.
+ const full=run(x),cancelled=[x.buyout,full.refinance?.year];
+ const year=full.years.find(d=>(cancelled.includes(d.hold)?run({...x,years:d.year},true).gap:d.gap)>=0)?.year??null;
  const max=Math.max(x.p*4,x.r*x.units*350,500000);
  const price=edge('p',100,max,true);
  return {offer:target||minFlow!=null||minReturn!=null?edge('p',100,max,true,true):price,
@@ -188,6 +189,12 @@ const modelChecks=(x,d)=>{
  if(x.inv&&x.convert)a.push('Move-out timing only applies to an owner-occupied purchase.');
  return a.length?'<div class="notice">'+a.join(' ')+'</div>':''
 };
+// The ledger keeps the fee so later years reconcile. Give the sale result for that one year separately.
+const saleNote=(x,d)=>{
+ if(!d.refinance)return '';
+ const row=d.years[d.refinance.year-1];
+ return 'Year '+row.year+' includes the '+usd(row.fees)+' building refinance fee. A sale that year skips the refinance. The gap would be '+usd(run({...x,years:row.year},true).gap)+' per owner.'
+};
 function chart(d){
  const rows=d.years,lo=Math.min(...rows.map(y=>y.sale+y.extra),0),hi=Math.max(...rows.map(y=>Math.max(y.sale+y.extra,y.stock)),1);
  const tx=i=>95+i*580/Math.max(1,rows.length-1),ty=n=>15+(hi-n)*170/(hi-lo);
@@ -224,7 +231,7 @@ function results(x,buyTab){
      return [pct(stock)+(stock===x.stock?' · chosen':''),usd(a.stock),usd(a.extra),signed(a.gap)]
     }))+'<p class="small muted">Constant annual return scenarios for the selected entry timing. Adjust Fund return to test a different benchmark. Zero represents non-interest-bearing cash. These assumptions are not historical yields.</p>');
  }
- out+='<div class="grid2"><div class="panel stack"><h2>Wealth at exit per owner</h2>'+chart(d)+'<div class="row small"><b style="color:var(--accent)">Solid · sale + owner fund</b><b style="color:var(--gold)">Dashed · renter fund</b></div><p class="muted small">Each point assumes a sale that year. Values apply to a continuing owner.</p></div>'+
+ out+='<div class="grid2"><div class="panel stack"><h2>Wealth at exit per owner</h2>'+chart(d)+'<div class="row small"><b style="color:var(--accent)">Solid · sale + owner fund</b><b style="color:var(--gold)">Dashed · renter fund</b></div><p class="muted small">Each point assumes a sale that year. Values apply to a continuing owner. '+saleNote(x,d)+'</p></div>'+
  '<div class="panel stack"><h2>What needs to be true?</h2>'+
  ledger(['Break-even','Threshold'],[['Loan rate',pct(z.rate)],['Monthly rent per unit',usd(z.rent)],['Tenant yield',pct(z.tenantYield)],['Full potential yield',pct(z.yield)],['Annual appreciation',pct(z.hg)],['First nonnegative exit',z.year?'Year '+z.year:'Outside horizon'],['Maximum price today',usd(z.offer)]])+
   '<p class="muted small">Vary one assumption at a time. Appreciation applies only after entry here. A dash means no boundary found in the search range. Yield thresholds use today’s inputs. The first positive year can reverse.</p></div></div>'+
@@ -293,6 +300,6 @@ function render(root,ctx) {
  };
  update();
 }
-global.Finance={selected:(id,inv)=>drafts.get(id+"-"+!!inv),defaults,run,solve,render,pay,mip};
+global.Finance={selected:(id,inv)=>drafts.get(id+"-"+!!inv),defaults,run,solve,saleNote,render,pay,mip};
 })(typeof window==='undefined'?globalThis:window);
 

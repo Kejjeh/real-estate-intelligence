@@ -95,7 +95,7 @@ function pdf(d,show=false){
   a.years.slice(offset,offset+20).forEach((v,i)=>{const y=180+22*i;if(!(i%2))rect(36,y,540,22,paper);
     [v.year,...[v.property,v.bal,v.flow,v.extra,v.stock,v.gap].map(money)].forEach((z,j)=>txt(X[j],y+14,z,8.1,j===6?(v.gap>=0?teal:amber):ink,j===6?'F2':'F1'))
   });
-  wrap(36,651,'Each month the household that spends less invests its savings. The renter invests the cash due at purchase. The final gap adds net sale proceeds and the buyer fund, then subtracts the renter fund. A buyout changes the continuing share. Any delay years precede the ledger. Dollar amounts are nominal.',99,9.5);
+  wrap(36,651,'Each month the household that spends less invests its savings. The renter invests the cash due at purchase. The final gap adds net sale proceeds and the buyer fund, then subtracts the renter fund. A buyout changes the continuing share. Any delay years precede the ledger. Dollar amounts are nominal. '+Finance.saleNote(x,a),99,9.5);
   pages.push(p)
  }
  const objects=['','<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map((_,i)=>(5+i*2)+' 0 R').join(' ')+'] >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>'];
@@ -122,7 +122,7 @@ function render(root,ctx){
   <div class="grid2"><section class="panel"><h2>Exit accounts per owner</h2>${table(['Measure','Base','Stress'],paired.map(([k,v,w])=>[k,money(v),money(w)]))}<p class="small muted">Net sale and buyer fund less renter fund · ${x.afterTax?'illustrative taxes':'pretax'} · ${a.hold} years held</p></section>
   <section class="panel"><h2>What could change the outcome?</h2>${table(['Test','Gap','Change'],shocks.map(({name,result:z})=>[name,gap(z.gap),money(z.gap-a.gap)]))}<p class="small muted">${stressText}</p></section></div>
   <section class="panel"><h2>Key assumptions</h2><div class="grid2">${assumptions.map(([key,val])=>`<div class="line between"><span>${key}</span><b>${val}</b></div>`).join('')}</div></section>
-  <section class="panel"><h2>Year-end sale test</h2>${table(['Year','Property','Loan','Cash edge','Buyer fund','Renter fund','Gap'],a.years.map(y=>[y.year,...[y.property,y.bal,y.flow,y.extra,y.stock].map(money),gap(y.gap)]))}<div class="muted small">Property and loan amounts cover the building. Other amounts reflect one continuing owner. Check leases, actual bids for work, legal units, tax resets and financing terms before relying on any screen.</div></section>`;
+  <section class="panel"><h2>Year-end sale test</h2>${table(['Year','Property','Loan','Cash edge','Buyer fund','Renter fund','Gap'],a.years.map(y=>[y.year,...[y.property,y.bal,y.flow,y.extra,y.stock].map(money),gap(y.gap)]))}<div class="muted small">Property and loan amounts cover the building. Other amounts reflect one continuing owner. ${Finance.saleNote(x,a)} Check leases, actual bids for work, legal units, tax resets and financing terms before relying on any screen.</div></section>`;
   get('makePdf').onclick=()=>{
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([pdf(d,get('withName').checked)],{type:'application/pdf'}));a.download='investment-'+c.cbsa+'-'+(x.inv?'rental':'owner')+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),8000)
   };
