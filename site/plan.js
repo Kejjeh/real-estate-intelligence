@@ -136,7 +136,7 @@ function mountYears(){
  d.id='spans'
  d.innerHTML='<summary id="weatherStamp"></summary>'+note('Adjust map, rankings and comparison together. Presets count back from the end year. An update loads the nationwide annual series. Short periods are sensitive to natural variation.')+
  '<div class="controls">'+[3,5,10,20,30,35].map(n=>btn(n+' years','period',n)).join('')+'</div><div class="fields">'+
- [['lo','Weather start',1996,1991,2025],['hi','Weather end',2025,1991,2025],['baseLo','Model start',1985,1981,2025],['baseHi','Model end',2014,1981,2025],['futureLo','Future start',2041,2026,2099],['futureHi','Future end',2060,2026,2099]].map(([id,title,v,min,max])=>'<label>'+title+'<input type="number" required id="'+id+'" min="'+min+'" max="'+max+'" value="'+v+'"></label>').join('')+select('scenario','Pathway',{0:'SSP2-4.5',1:'SSP5-8.5'},0)+'</div><div class="controls">'+btn('Apply nationwide','weather','','go')+'<span role="status" id="loading"></span></div>'+note('Original benchmark uses fixed PRISM normals. Updates use equal-weight annual grid values. Model baselines after 2014 include scenario years. The detailed climate atlas has independent controls.') 
+ [['lo','Weather start',1996,1991,2025],['hi','Weather end',2025,1991,2025],['baseLo','Model start',1985,1981,2025],['baseHi','Model end',2014,1981,2025],['futureLo','Future start',2041,2026,2099],['futureHi','Future end',2060,2026,2099]].map(([id,title,v,min,max])=>'<label>'+title+'<input type="number" required id="'+id+'" min="'+min+'" max="'+max+'" value="'+v+'"></label>').join('')+select('scenario','Pathway',{0:'SSP2-4.5',1:'SSP5-8.5'},0)+'</div><div class="controls">'+btn('Apply nationwide','weather','','go')+'<span role="status" id="loading"></span></div>'+note('Original benchmark uses fixed PRISM normals. Updates use equal-weight annual grid values. Model baselines after 2014 include scenario years. The Climate Change page has independent controls.') 
  $('screen').before(d);labelPeriods()
 }
 async function changeYears(){
@@ -250,7 +250,7 @@ function comparePage(){
 }
 function profileCard(r){
  const z=r.kind==='z',c=r.kind==='c',id=r.id,co=c&&county[id],gov=c&&context.gov[id],i=z&&insurance[id]
- let out='<article><span class="pill">'+({z:'ZIP / ZCTA',c:'County FIPS',t:'Census tract',p:'Census place'}[r.kind])+' · '+id+'</span><h3>'+esc(r.name)+'</h3><div class="controls">'+btn('Local research','local',r.key)+(r.value>0?btn('Model this median price','model',r.key,'go'):'')+('cz'.includes(r.kind)?'<a href="climate.html#'+r.key+'">Climate & weather ↗</a>':'')+'</div>'
+ let out='<article><span class="pill">'+({z:'ZIP / ZCTA',c:'County FIPS',t:'Census tract',p:'Census place'}[r.kind])+' · '+id+'</span><h3>'+esc(r.name)+'</h3><div class="controls">'+btn('Local research','local',r.key)+(r.value>0?btn('Model this median price','model',r.key,'go'):'')+('cz'.includes(r.kind)?'<a href="climate.html#'+r.key+'">Climate Change ↗</a>':'')+'</div>'
  if(z){
   if(!geo.areas[id])out+=warning('Postal-only code. No Census area or area-level housing estimates assigned.')
   out+=note('Counties with 2020 land overlap')+(geo.overlaps[id]||[]).map(x=>go('c'+x)).join('')
