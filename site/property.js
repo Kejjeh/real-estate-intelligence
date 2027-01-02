@@ -9,7 +9,8 @@ const card=(label,t)=>'<div class="kpi"><small>'+esc(label)+'</small><strong>'+e
 const amount=n=>'<b class="'+(n>=0?'pos':'neg')+'">'+usd(n)+'</b>';
 const table=(cols,rows)=>'<div class="table-wrap"><table><thead><tr>'+cols.map(t=>'<th>'+esc(t)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 const button=(action,text,cls='btn')=>'<button type="button" class="'+cls+'" data-action="'+action+'">'+esc(text)+'</button>';
-const dateUTC=()=>new Date().toISOString().slice(0,10);
+// Local calendar day. UTC would offer tomorrow during a US evening.
+const today=(t=new Date())=>new Date(+t-t.getTimezoneOffset()*60000).toISOString().slice(0,10);
 const normalize=x=>String(x||'').trim().toLowerCase().replace(/[^a-z0-9]/g,'');
 const coords=r=>Number.isFinite(r.lat)&&Number.isFinite(r.lon);
 function miles(a,b){
@@ -126,7 +127,7 @@ function render(root,ctx){
  const init=()=>{
    const x=F.defaults(city,inv);
    const d={address:'',url:'',zip:'',lat:'',lon:'',sqft:'',beds:'',baths:'',year:'',condition:'',terms:'',
-    asof:dateUTC(),k:5,days:365,radius:0,size:25,bedgap:1,require:'base',target:0,minFlow:0,minReturn:0,
+    asof:today(),k:5,days:365,radius:0,size:25,bedgap:1,require:'base',target:0,minFlow:0,minReturn:0,
     ...Object.fromEntries('p units down rate t ins utilities v floor repairs mgmt reno reserve years owners stock hg g'.split(' ').map(k=>[k,Number((+x[k]||0).toFixed(4))]))};
    for(let j=1;j<=4;j++)d['rent'+j]=Math.round(x.r);
    return {d,records:[]};
@@ -151,7 +152,7 @@ function render(root,ctx){
     '<div id="pr-rents"></div>'+
     group(num('reno','Upfront work ($)'),num('t','Annual tax (%)',0,15),num('ins','Insurance ($/yr)'),num('utilities','Owner utilities ($/mo)'),num('rate','Note rate (%)',0,25),num('down','Down payment (%)',inv?25:3.5,95))+
     '<details><summary>Building details, lease terms and matching filters</summary><div class="stack">'+group(num('sqft','Sq ft / unit',1,100000,1,true),num('beds','Beds / unit',0,100,'any',true),num('baths','Baths / unit',.25,100,'any',true),num('year','Year built',1600,new Date().getFullYear(),1,true),select('condition','Condition',[['','Unknown'],['poor','Poor'],['fair','Fair'],['good','Good'],['updated','Updated']]),input('terms','Lease / utility notes','text','maxlength="500"'))+
-    group(input('asof','Evidence through','date','required max="'+dateUTC()+'"'),num('k','Nearest records (K)',3,25,1),num('days','Lookback days',1,3650,1),num('size','Area tolerance (%)',1,100),num('bedgap','Bedroom tolerance',0,10),num('radius','Miles · 0 = same ZIP',0,100),num('lat','Latitude',-90,90,'any',true),num('lon','Longitude',-180,180,'any',true))+'</div></details>'+
+    group(input('asof','Evidence through','date','required max="'+today()+'"'),num('k','Nearest records (K)',3,25,1),num('days','Lookback days',1,3650,1),num('size','Area tolerance (%)',1,100),num('bedgap','Bedroom tolerance',0,10),num('radius','Miles · 0 = same ZIP',0,100),num('lat','Latitude',-90,90,'any',true),num('lon','Longitude',-180,180,'any',true))+'</div></details>'+
     '<details><summary>Financing and operations · '+(inv?'Conventional':'FHA')+'</summary>'+group(num('years','Hold years',1,40,1),num('reserve','Cash reserve ($)'),num('stock','Fund return (%)',-30,40),num('hg','Price growth (%)',-15,25),num('g','Rent growth (%)',-15,25),num('v','Vacancy (%)',0,95),num('repairs','Repairs (% of price)',0,20),num('floor','Min. repairs ($/yr)'),num('mgmt','Management (%)',0,50))+'<p class="small muted">Other financing and cost assumptions follow the Landlord defaults. Insurance and tax inputs here are final, including any investor increases. Notes record details only. Unit rents reset on the same annual schedule.</p></details>'+
     '<h3>Offer requirements per owner</h3>'+group(num('target','Minimum ending gap ($)',-1e8),num('minFlow','Monthly '+(inv?'cash flow':'savings')+' ($)',-1e6),num('minReturn','Annual NPV hurdle (%)',0,50),select('require','Must pass',[['base','Base case'],['both','Base and stress']]))+'</form></div>'+
     '<div id="pr-results" class="stack" aria-live="polite"></div><div class="panel stack" id="pr-neighbors"></div><div class="panel stack" id="pr-list"></div></div>';
@@ -293,7 +294,7 @@ function render(root,ctx){
       // Avoid persisting auth parameters or tracking details attached to a listing.
       const safe={...d};
       if(safe.url){const url=new URL(safe.url);safe.url=url.origin+url.pathname}
-      const record={d:safe,result:last,key,metro:city.n,date:dateUTC(),inv};
+      const record={d:safe,result:last,key,metro:city.n,date:today(),inv};
       find('notice').textContent=persist([record,...saves])?'Saved in this browser.':'Unable to save locally.';
    }
    if(cmd==='load'&&saves[index]?.key===key){d=draft.d={...saves[index].d};mount();find('form').scrollIntoView({block:'nearest'})}
@@ -303,6 +304,6 @@ function render(root,ctx){
  mount();
 
 }
-window.Property={selected:()=>selected,render,parseCSV,knn,validation,underwriting};
+window.Property={selected:()=>selected,today,render,parseCSV,knn,validation,underwriting};
 })();
 
